@@ -232,7 +232,9 @@ def setup_val_datasets(cfg: DictConfig) -> tuple[Dataset, DataLoader, DataLoader
 
     val_batch_size = cfg.batch_size
     val_eval_batch_size = cfg.eval_batch_size
-    num_workers = cfg.num_workers
+    # val/eval loaders are persistent too: give them their own (small) worker count so that
+    # train + val + eval workers do not triple host RAM (161 val clips need few workers).
+    num_workers = cfg.get("val_num_workers", None) or cfg.num_workers
     pin_memory = cfg.pin_memory
     _, val_loader = construct_loader(
         dataset,

@@ -1004,25 +1004,35 @@ class Runner:
     def eval(self, audio_dir: Path, it: int, data_cfg: DictConfig) -> dict[str, float]:
         with torch.amp.autocast('cuda', enabled=False):
             if local_rank == 0:
-                from av_bench.evaluate import evaluate
-                from av_bench.extract import extract
-
+                # av-benchmark runs in a subprocess: its feature models (PaSST, CLAP, ImageBind, ...) left
+                # GPU memory allocated in the training process, and the next training step OOMed a 24 GB card.
+                import json, subprocess, sys
                 pred_cache = audio_dir / 'cache'
                 pred_cache.mkdir(parents=True, exist_ok=True)
-                extract(
-                    audio_path=audio_dir,
-                    output_path=pred_cache,
-                    device='cuda',
-                    batch_size=32,
-                    audio_length=float(getattr(self, 'duration_sec', 8.0)),
-                )
-                if not getattr(data_cfg, 'compute_metrics', True):
+                torch.cuda.empty_cache()
+                compute = bool(getattr(data_cfg, 'compute_metrics', True))
+                code = (
+                    "import json, sys\n"
+                    "from pathlib import Path\n"
+                    "from av_bench.extract import extract\n"
+                    "from av_bench.evaluate import evaluate\n"
+                    "a = json.loads(sys.argv[1])\n"
+                    "extract(audio_path=Path(a['audio']), output_path=Path(a['cache']), device='cuda',\n"
+                    "        batch_size=a['bs'], audio_length=a['len'])\n"
+                    "m = evaluate(gt_audio_cache=Path(a['gt']), pred_audio_cache=Path(a['cache'])) if a['compute'] else {}\n"
+                    "print('AVBENCH_METRICS ' + json.dumps({k: float(v) for k, v in m.items()}), flush=True)\n")
+                args = json.dumps(dict(audio=str(audio_dir), cache=str(pred_cache), gt=str(data_cfg.gt_cache),
+                                       bs=int(getattr(self.cfg, 'av_bench_batch_size', None) or 8),
+                                       len=float(getattr(self, 'duration_sec', 8.0)), compute=compute))
+                r = subprocess.run([sys.executable, '-c', code, args], capture_output=True, text=True)
+                line = [l for l in r.stdout.splitlines() if l.startswith('AVBENCH_METRICS ')]
+                if r.returncode != 0 or not line:
+                    self.log.warning(f'av-benchmark eval failed (rc={r.returncode}): {r.stderr[-2000:]}')
+                    return None
+                if not compute:
                     self.log.info(f'{data_cfg.tag}: prediction cache extracted; metric computation skipped')
                     return None
-                output_metrics = evaluate(
-                    gt_audio_cache=Path(data_cfg.gt_cache),
-                    pred_audio_cache=pred_cache
-                )
+                output_metrics = json.loads(line[-1][len('AVBENCH_METRICS '):])
                 for k, v in output_metrics.items():
                     self.log.log_scalar(f'{data_cfg.tag}/{k}', v, it)  # Also reaches W&B when configured.
                     self.log.info(f'{data_cfg.tag}/{k:<18}: {v:.6f}')
@@ -1137,8 +1147,9 @@ class Runner:
 
     def load_checkpoint(self, path):
         # This method loads everything and should be used to resume training
-        map_location = 'cuda:%d' % local_rank
-        checkpoint = torch.load(path, map_location={'cuda:0': map_location}, weights_only=True)
+        # Load to CPU: a GPU copy of weights+optimizer+EMA on top of the live model fragmented memory and
+        # the first step after resuming OOMed a 24 GB card at batch 64. load_state_dict moves state to the GPU.
+        checkpoint = torch.load(path, map_location='cpu', weights_only=True)
 
         it = checkpoint['it']
         weights = checkpoint['weights']
@@ -1153,6 +1164,8 @@ class Runner:
         self.optimizer.load_state_dict(optimizer)
         self.scheduler.load_state_dict(scheduler)
 
+        del checkpoint, weights, optimizer, scheduler
+        torch.cuda.empty_cache()
         self.log.info(f'Global iteration {it} loaded.')
         self.log.info('Network weights, optimizer states, and scheduler states loaded.')
 
