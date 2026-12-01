@@ -28,6 +28,9 @@ from pathlib import Path
 import librosa
 import numpy as np
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / 'pavas'))
+from core.data.object_conditions import _masked_moving_average  # noqa: E402
+
 IMPACT = ["basketball bounce", "bowling impact", "hammering nails", "bouncing on trampoline",
           "opening or closing car doors", "striking pool", "striking bowling", "forging swords",
           "chopping wood", "door slamming"]
@@ -36,8 +39,11 @@ FPS = 8                                        # PPE velocity frame rate
 DUR = 8.0
 
 
+SMOOTH = 0   # >1: speed = |moving average of the 3D velocity| over K present frames (PAVAS++ loader)
+
+
 def load_physics(ppe_root, vid):
-    """-> mass (O,), speed (O, T) with NaN where absent, labels. Raw PPE speed (scalar, as in PAVAS)."""
+    """-> mass (O,), speed (O, T) with NaN where absent. Raw PPE speed (as in PAVAS) unless SMOOTH > 1."""
     mj = Path(ppe_root) / 'mass' / vid / 'mass_estimation.json'
     vroot = Path(ppe_root) / 'velocity' / vid
     if not mj.exists() or not vroot.exists():
@@ -56,7 +62,13 @@ def load_physics(ppe_root, vid):
                 names[lid] = r['text_prompt']
                 ok = r.get('present_from') == '1' and r.get('present_to') == '1' and r['speed_mps'] not in ('', 'None')
                 if ok and np.isfinite(float(r['speed_mps'])):
-                    rows[lid][tf] = float(r['speed_mps'])
+                    if SMOOTH > 1:
+                        dt = float(r['dt_s'])
+                        c0 = np.array([float(r[k]) for k in ('cx_from', 'cy_from', 'cz_from')])
+                        c1 = np.array([float(r[k]) for k in ('cx_to', 'cy_to', 'cz_to')])
+                        rows[lid][tf] = (c1 - c0) / dt
+                    else:
+                        rows[lid][tf] = float(r['speed_mps'])
             except (KeyError, ValueError):
                 continue
         for lid, fr in rows.items():
@@ -66,10 +78,19 @@ def load_physics(ppe_root, vid):
                 m = float(m)
             except (TypeError, ValueError):
                 continue
-            s = np.full(int(FPS * DUR), np.nan)
-            for tf, v in fr.items():
-                if 0 <= tf < s.size:
-                    s[tf] = v
+            T = int(FPS * DUR)
+            if SMOOTH > 1:
+                vv, pm = np.zeros((1, T, 3), np.float32), np.zeros((1, T), bool)
+                for tf, v in fr.items():
+                    if 0 <= tf < T and np.all(np.isfinite(v)):
+                        vv[0, tf], pm[0, tf] = v, True
+                sm = _masked_moving_average(vv, pm, SMOOTH)[0]
+                s = np.where(pm[0], np.linalg.norm(sm, axis=-1), np.nan)
+            else:
+                s = np.full(T, np.nan)
+                for tf, v in fr.items():
+                    if 0 <= tf < s.size:
+                        s[tf] = v
             masses.append(min(max(m, 0.0), 10000.0)); speeds.append(s)
     if not masses:
         return None
@@ -177,9 +198,12 @@ def main():
     ap.add_argument('--delta', type=float, default=0.07, help='librosa peak-pick threshold')
     ap.add_argument('--rel', type=float, default=0.0, help='keep onsets >= rel * max strength in clip')
     ap.add_argument('--top_k', type=int, default=0, help='keep the k strongest onsets per clip (0 = all)')
+    ap.add_argument('--smooth', type=int, default=0, help='smoothed 3D speed over K frames (0 = raw PPE speed)')
     ap.add_argument('--out', default=None)
     a = ap.parse_args()
     ONSET.update(wait_s=a.wait_s, delta=a.delta, rel=a.rel, top_k=a.top_k)
+    global SMOOTH
+    SMOOTH = a.smooth
     keep = set(open(a.ids).read().split()) if a.ids else None
     clips = [(r['id'], r['label']) for r in csv.DictReader(open(a.tsv), delimiter='\t')
              if r['label'] in IMPACT and (keep is None or r['id'] in keep)]
