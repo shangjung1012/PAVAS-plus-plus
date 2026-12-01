@@ -1,0 +1,29 @@
+# @package _global_
+# PAVAS++ on VGGSound subset_impact20: identical recipe to train/pavas_impact20 (the PAVAS baseline),
+# plus the PAVAS++ physics conditioning:
+#   - smoothed 3D velocity vectors (speed + direction) instead of scalar speed
+#   - impulse J = m * |Δv| as a third Δ-modulation branch
+# Split physics guidance (phys_cfg_strength) is inference-only and works with either model.
+defaults:
+  - /train/pavas_impact20
+  - _self_
+
+exp_id: pavaspp_impact20
+
+object_velocity_mode: vector          # data loader: [|v|, vx, vy, vz] (see configs/data/impact20.yaml)
+object_velocity_smooth_kernel: 5      # frames (8 fps) of the centered moving average
+
+object_cond:
+  velocity_vector: true
+  impulse:
+    enable: true
+    lambda: 1.0
+    use_log1p: true
+    fourier: true
+    # log1p(J) stats on the train split, from tools/pavas_pp/compute_impulse_stats.py
+    log_mean: 0.0
+    log_std: 1.0
+
+hydra:
+  run:
+    dir: /project/shangjung/runs/${exp_id}

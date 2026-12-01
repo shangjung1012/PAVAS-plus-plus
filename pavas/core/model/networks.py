@@ -103,6 +103,7 @@ class PreprocessedConditions:
     # Object conditions.
     obj_frame_mass: Optional[torch.Tensor] = None   # (B, T_latent_or_obj, Dh)
     obj_frame_vel: Optional[torch.Tensor] = None    # (B, T_latent_or_obj, Dh)
+    obj_frame_imp: Optional[torch.Tensor] = None    # (B, T_latent_or_obj, Dh)  PAVAS++ impulse branch
     obj_global_c: Optional[torch.Tensor] = None     # (B, Dh)
 
 # Partially from https://github.com/facebookresearch/DiT
@@ -136,6 +137,22 @@ class MMAudio(nn.Module):
         self.arch_debug = bool(architecture_debug)
         self.use_delta_mod = bool(use_delta_mod)
         self.multiply_mass_vel = bool(multiply_mass_vel)
+        # PAVAS++ switches (object_cond.velocity_vector / object_cond.impulse.enable). Both default off,
+        # which leaves the PAVAS architecture unchanged.
+        _oc0 = {}
+        try:
+            from omegaconf import DictConfig as _DC, OmegaConf as _OC  # type: ignore
+            if isinstance(object_cond_cfg, _DC):
+                _oc0 = _OC.to_container(object_cond_cfg, resolve=True) or {}
+            elif isinstance(object_cond_cfg, dict):
+                _oc0 = object_cond_cfg
+        except Exception:
+            _oc0 = object_cond_cfg if isinstance(object_cond_cfg, dict) else {}
+        _imp0 = _oc0.get('impulse', {}) or {}
+        self.oc_velocity_vector = bool(_oc0.get('velocity_vector', False))
+        self.oc_impulse = bool(_imp0.get('enable', False))
+        if self.oc_impulse and not self.use_delta_mod:
+            raise ValueError('object_cond.impulse.enable requires use_delta_mod=true')
         # Adapter for p = m ⊙ v.
         self.p_norm = nn.LayerNorm(hidden_dim, elementwise_affine=True)
         self.p_gain = nn.Parameter(torch.tensor(0.1))  # small initial gain
@@ -217,12 +234,13 @@ class MMAudio(nn.Module):
                        num_heads,
                        mlp_ratio=mlp_ratio,
                        pre_only=(i == depth - fused_depth - 1),
-                       use_delta_mod_latent=self.use_delta_mod) for i in range(depth - fused_depth)
+                       use_delta_mod_latent=self.use_delta_mod,
+                       use_delta_imp_latent=self.oc_impulse) for i in range(depth - fused_depth)
         ])
 
         self.fused_blocks = nn.ModuleList([
             MMDitSingleBlock(hidden_dim, num_heads, mlp_ratio=mlp_ratio, kernel_size=3, padding=1,
-                             use_delta_mod=self.use_delta_mod)
+                             use_delta_mod=self.use_delta_mod, use_delta_imp=self.oc_impulse)
             for i in range(fused_depth)
         ])
 
@@ -470,6 +488,41 @@ class MMAudio(nn.Module):
 
         self.mass_embed = _make_scalar_encoder(f_enable_mass)
         self.velocity_embed = _make_scalar_encoder(f_enable_vel)
+
+        # ---------------- PAVAS++ ----------------
+        # (1) Velocity direction: unit vector of the smoothed 3D velocity, added to the speed embedding.
+        #     Zero-initialised, so training starts from the scalar-speed model.
+        if self.oc_velocity_vector:
+            self.vel_dir_proj = nn.Linear(3, hidden_dim)
+            nn.init.zeros_(self.vel_dir_proj.weight)
+            nn.init.zeros_(self.vel_dir_proj.bias)
+        else:
+            self.vel_dir_proj = None
+        # (2) Impulse J = m * |Δv| per object and frame: third FiLM branch on the object features,
+        #     pooled over objects, fed to the transformer as a third Δ-modulation (alpha_j).
+        imp_cfg = oc.get('impulse', {}) if isinstance(oc, dict) else {}
+        imp_cfg = imp_cfg or {}
+        self.oc_lambda_imp = float(imp_cfg.get('lambda', 1.0))
+        self.oc_imp_use_log1p = bool(imp_cfg.get('use_log1p', True))
+        self.register_buffer('oc_imp_log_mean', torch.tensor(float(imp_cfg.get('log_mean', 0.0)), dtype=torch.float32))
+        self.register_buffer('oc_imp_log_std', torch.tensor(float(imp_cfg.get('log_std', 1.0)), dtype=torch.float32))
+        if self.oc_impulse:
+            self.impulse_embed = _make_scalar_encoder(bool(imp_cfg.get('fourier', True)))
+            self.imp_to_affine = nn.Linear(hidden_dim, 2 * hidden_dim)
+            self.imp_fuse_norm = nn.LayerNorm(hidden_dim, elementwise_affine=False)
+            self.empty_obj_frame_imp = nn.Parameter(torch.zeros(1, 1, hidden_dim))
+            nn.init.normal_(self.empty_obj_frame_imp, std=0.02)
+            self.imp_gate_mlp = nn.Sequential(nn.Linear(hidden_dim, gate_hidden), nn.SiLU(),
+                                              nn.Linear(gate_hidden, 1))
+            nn.init.constant_(self.imp_gate_mlp[-1].bias, 0.5)
+            if self.oc_ts_enable:
+                k = self.oc_ts_kernel if self.oc_ts_kernel % 2 == 1 else (self.oc_ts_kernel + 1)
+                self.imp_temporal_smooth = nn.Conv1d(hidden_dim, hidden_dim, kernel_size=k, padding=k // 2,
+                                                     groups=hidden_dim, bias=False)
+                nn.init.zeros_(self.imp_temporal_smooth.weight)
+            else:
+                self.imp_temporal_smooth = None
+        # -----------------------------------------
         # --------------------------------------------------------------------------------
 
     @staticmethod
@@ -599,7 +652,7 @@ class MMAudio(nn.Module):
             return pc
 
         # frame-wise mass / vel
-        frame_mass, frame_vel = self._build_framewise_object_features(cond)
+        frame_mass, frame_vel, frame_imp = self._build_framewise_object_features(cond)
         obj_global_c = self._encode_object_conditions(cond) if self.oc_use_global else None
 
         # Apply object_null_mask in a graph-friendly vectorized form.
@@ -611,6 +664,9 @@ class MMAudio(nn.Module):
             if frame_vel is not None:
                 token_vel = self.empty_obj_frame_vel.expand(bs, frame_vel.size(1), -1)
                 frame_vel = torch.where(m, token_vel, frame_vel)
+            if frame_imp is not None:
+                token_imp = self.empty_obj_frame_imp.expand(bs, frame_imp.size(1), -1)
+                frame_imp = torch.where(m, token_imp, frame_imp)
             if obj_global_c is not None:
                 mg = object_null_mask.view(bs, 1)  # (B,1)
                 token_global = self.empty_obj_global.expand(bs, -1)
@@ -618,6 +674,7 @@ class MMAudio(nn.Module):
 
         pc.obj_frame_mass = frame_mass
         pc.obj_frame_vel = frame_vel
+        pc.obj_frame_imp = frame_imp
         pc.obj_global_c = obj_global_c
         return pc
 
@@ -637,6 +694,8 @@ class MMAudio(nn.Module):
                     try:
                         stats[f"delta/alpha_m/joint_{i}"] = float(lb.alpha_m.detach().cpu().item())
                         stats[f"delta/alpha_v/joint_{i}"] = float(lb.alpha_v.detach().cpu().item())
+                        if getattr(lb, "alpha_j", None) is not None:
+                            stats[f"delta/alpha_j/joint_{i}"] = float(lb.alpha_j.detach().cpu().item())
                     except Exception:
                         pass
 
@@ -646,6 +705,8 @@ class MMAudio(nn.Module):
                     try:
                         stats[f"delta/alpha_m/fused_{i}"] = float(fb.alpha_m.detach().cpu().item())
                         stats[f"delta/alpha_v/fused_{i}"] = float(fb.alpha_v.detach().cpu().item())
+                        if getattr(fb, "alpha_j", None) is not None:
+                            stats[f"delta/alpha_j/fused_{i}"] = float(fb.alpha_j.detach().cpu().item())
                     except Exception:
                         pass
 
@@ -659,6 +720,10 @@ class MMAudio(nn.Module):
             if v_vals:
                 stats["delta/alpha_v/mean"] = float(sum(v_vals) / len(v_vals))
                 stats["delta/alpha_v/max"] = float(max(v_vals))
+            j_vals = [v for k, v in stats.items() if "/alpha_j/" in k]
+            if j_vals:
+                stats["delta/alpha_j/mean"] = float(sum(j_vals) / len(j_vals))
+                stats["delta/alpha_j/max"] = float(max(j_vals))
 
         # Log the interaction gain.
         try:
@@ -697,8 +762,14 @@ class MMAudio(nn.Module):
         extended_c_base = global_c + sync_f  # (B,N_latent,Dh)
         fam_delta = None
         fvl_delta = None
+        fim_delta = None
 
         if self.use_delta_mod:
+            fim = conditions.obj_frame_imp
+            if fim is not None and fim.shape[1] != latent.shape[1]:
+                fim = F.interpolate(fim.transpose(1, 2), size=latent.shape[1],
+                                    mode='nearest-exact').transpose(1, 2)
+            fim_delta = fim if self.oc_impulse else None
             # Δ-mode: pass fam/fvl through residual branches; do not add to base
             fam = conditions.obj_frame_mass
             fvl = conditions.obj_frame_vel
@@ -752,10 +823,11 @@ class MMAudio(nn.Module):
                                            global_c, extended_c_base,
                                            self.latent_rot, self.clip_rot,
                                            extended_c_mass=fam_delta,
-                                           extended_c_vel=fvl_delta)
+                                           extended_c_vel=fvl_delta,
+                                           extended_c_imp=fim_delta)
         for block in self.fused_blocks:
             latent = block(latent, extended_c_base, self.latent_rot,
-                           cond_m=fam_delta, cond_v=fvl_delta)
+                           cond_m=fam_delta, cond_v=fvl_delta, cond_j=fim_delta)
 
         flow = self.final_layer(latent, global_c)
         return flow
@@ -836,7 +908,7 @@ class MMAudio(nn.Module):
             _warn_object_condition_failure('global_object_feature_failed', exc)
             return None
 
-    def _build_framewise_object_features(self, cond: dict) -> tuple[Optional[torch.Tensor], Optional[torch.Tensor]]:
+    def _build_framewise_object_features(self, cond: dict) -> tuple[Optional[torch.Tensor], Optional[torch.Tensor], Optional[torch.Tensor]]:
         """
         Build a frame-aligned `(B, T, D_hidden)` feature and add it to `clip_f`.
         Expected `cond` inputs:
@@ -855,7 +927,7 @@ class MMAudio(nn.Module):
         vel_missing = cond.get('velocity_missing')  # (B,O,T) bool optional (frames where object absent)
 
         if clip_patches is None:
-            return None, None
+            return None, None, None
         if clip_patches.shape[-1] != self.patch_to_hidden.in_features:
             raise ValueError(
                 f"Expected {self.patch_to_hidden.in_features}-dim CLIP patch tokens, "
@@ -1022,6 +1094,15 @@ class MMAudio(nn.Module):
 
                 # Fourier or Linear fallback
                 v_emb = self.velocity_embed(v_in_star)  # (B,O,T,1)->(B,O,T,Dh)
+
+                # PAVAS++: add the direction of the smoothed 3D velocity (unit vector; 0 when static/absent)
+                if self.vel_dir_proj is not None and velocity_f.shape[-1] >= 4:
+                    spd = velocity_f[..., 0:1]
+                    d = velocity_f[..., 1:4] / spd.clamp_min(1e-3)
+                    d = d * (spd > 1e-3).to(d.dtype)
+                    if presence is not None:
+                        d = d * presence.to(d.dtype).unsqueeze(-1)
+                    v_emb = v_emb + self.vel_dir_proj(d.to(v_emb.dtype))
                 
                 # Replace missing frames with vel_occ_token AFTER embedding, BEFORE FiLM
                 if vel_missing is not None:
@@ -1068,22 +1149,64 @@ class MMAudio(nn.Module):
             else:
                 f_vel_t = None
 
+            # ---------------------- IMPULSE branch (PAVAS++) ----------------------
+            f_imp_t = None
+            if self.oc_impulse and (velocity_f is not None) and (mass_f is not None):
+                f_imp_t = self._impulse_branch(f_obj_h, velocity_f, mass_f, presence, w_pres)
+
             # normalize each branch separately (if exists) - post pooling
             f_mass_t = self.mass_fuse_norm(f_mass_t) if isinstance(f_mass_t, torch.Tensor) else None
             f_vel_t = self.vel_fuse_norm(f_vel_t) if isinstance(f_vel_t, torch.Tensor) else None
+            f_imp_t = self.imp_fuse_norm(f_imp_t) if isinstance(f_imp_t, torch.Tensor) else None
 
             # apply lambda scales from config
             if isinstance(f_mass_t, torch.Tensor):
                 f_mass_t = f_mass_t * self.oc_lambda_mass
             if isinstance(f_vel_t, torch.Tensor):
                 f_vel_t = f_vel_t * self.oc_lambda_vel
-            return f_mass_t, f_vel_t
+            if isinstance(f_imp_t, torch.Tensor):
+                f_imp_t = f_imp_t * self.oc_lambda_imp
+            return f_mass_t, f_vel_t, f_imp_t
 
         except Exception as exc:
             if self.arch_debug:
                 raise RuntimeError("Failed to build framewise object features") from exc
             _warn_object_condition_failure('framewise_object_feature_failed', exc)
-            return None, None
+            return None, None, None
+
+    def impulse_raw(self, velocity_f: torch.Tensor, mass_f: torch.Tensor,
+                    presence: Optional[torch.Tensor]) -> tuple[torch.Tensor, torch.Tensor]:
+        """PAVAS++ impulse J = m * |Δv| per object and frame (raw units, kg·m/s).
+
+        Δv at frame t is v_t - v_{t-1} of the (smoothed 3D) velocity, valid only when the object is present
+        in both frames; with scalar velocity input |Δspeed| is used. Returns (J (B,O,T), valid (B,O,T))."""
+        vel = velocity_f[..., 1:4] if velocity_f.shape[-1] >= 4 else velocity_f[..., 0:1]
+        pres = presence if presence is not None else (velocity_f[..., 0].abs() > 0)
+        valid = pres[:, :, 1:] & pres[:, :, :-1]                                   # (B,O,T-1)
+        dv = (vel[:, :, 1:] - vel[:, :, :-1]).float().norm(dim=-1) * valid.float()  # (B,O,T-1)
+        dv = F.pad(dv, (1, 0))
+        valid = F.pad(valid, (1, 0), value=False)
+        m = mass_f[..., 0:1].float().clamp_min(0.0)                                # (B,O,1)
+        if self.oc_runtime_mass_clip is not None:
+            m = m.clamp_max(self.oc_runtime_mass_clip)
+        return m * dv, valid
+
+    def _impulse_branch(self, f_obj_h, velocity_f, mass_f, presence, w_pres) -> torch.Tensor:
+        J, valid = self.impulse_raw(velocity_f, mass_f, presence)
+        j = torch.log1p(J) if self.oc_imp_use_log1p else J
+        j = (j - self.oc_imp_log_mean) / self.oc_imp_log_std.clamp_min(self.oc_norm_eps)
+        if self.oc_norm_clip is not None:
+            j = j.clamp(-float(self.oc_norm_clip), float(self.oc_norm_clip))
+        j = (j * valid.to(j.dtype)).unsqueeze(-1).to(f_obj_h.dtype)               # (B,O,T,1)
+        j_emb = self.impulse_embed(j)                                              # (B,O,T,Dh)
+        j_shift, j_scale = self.imp_to_affine(j_emb).chunk(2, dim=-1)
+        f_imp_obj = f_obj_h * (1 + 0.5 * torch.tanh(j_scale)) + 0.5 * torch.tanh(j_shift)
+        if self.imp_temporal_smooth is not None:
+            B_, O_, T_, Dh_ = f_imp_obj.shape
+            x = f_imp_obj.reshape(B_ * O_, T_, Dh_).transpose(1, 2)
+            f_imp_obj = (x + self.imp_temporal_smooth(x)).transpose(1, 2).reshape(B_, O_, T_, Dh_)
+        g = torch.sigmoid(self.imp_gate_mlp(f_imp_obj)) * (0.5 + 0.5 * w_pres.unsqueeze(-1))
+        return (f_imp_obj * g).sum(dim=1) / g.sum(dim=1).clamp_min(1e-5)           # (B,T,Dh)
 
     def get_empty_string_sequence(self, bs: int) -> torch.Tensor:
         return self.empty_string_feat.unsqueeze(0).expand(bs, -1, -1)
@@ -1124,6 +1247,8 @@ class MMAudio(nn.Module):
         base.obj_frame_vel = self.empty_obj_frame_vel.expand(
             bs, self._latent_seq_len, -1
         )
+        if self.oc_impulse:
+            base.obj_frame_imp = self.empty_obj_frame_imp.expand(bs, self._latent_seq_len, -1)
         base.obj_global_c = self.empty_obj_global.expand(bs, -1)
         return base
 
@@ -1132,8 +1257,24 @@ class MMAudio(nn.Module):
                     latent: torch.Tensor,
                     conditions: PreprocessedConditions,
                     empty_conditions: PreprocessedConditions,
-                    cfg_strength: float) -> torch.Tensor:
+                    cfg_strength: float,
+                    noobj_conditions: Optional[PreprocessedConditions] = None,
+                    phys_cfg_strength: Optional[float] = None) -> torch.Tensor:
+        """CFG velocity.
+
+        PAVAS (default): v = v_u + w * (v_c - v_u), one scale for video, text and physics together.
+        PAVAS++ split guidance (noobj_conditions and phys_cfg_strength given):
+            v = v_u + w * (v_n - v_u) + w_phys * (v_c - v_n)
+        where v_n keeps video/text but drops the object conditions (the object-dropout path used in
+        training, null_object_condition_probability). One extra forward pass per step; w_phys == w
+        reproduces the joint CFG exactly.
+        """
         t = t * torch.ones(len(latent), device=latent.device, dtype=latent.dtype)
+        if noobj_conditions is not None and phys_cfg_strength is not None:
+            v_c = self.predict_flow(latent, t, conditions)
+            v_n = self.predict_flow(latent, t, noobj_conditions)
+            v_u = self.predict_flow(latent, t, empty_conditions)
+            return v_u + cfg_strength * (v_n - v_u) + phys_cfg_strength * (v_c - v_n)
         if cfg_strength < 1.0:
             return self.predict_flow(latent, t, conditions)
         # Difference between the object-conditioned path and the empty path.

@@ -313,6 +313,9 @@ class ExtractedVGG(Dataset):
                     tv=tv,
                     patch_grid_hw=patch_grid_hw,
                     enable_patch_attn=bool(oc.get('enable_patch_attn', False)),
+                    # PAVAS++: 'vector' gives smoothed 3D velocity [|v|, vx, vy, vz] per frame
+                    velocity_mode=str(oc.get('velocity_mode', 'scalar')),
+                    velocity_smooth_kernel=int(oc.get('velocity_smooth_kernel', 5)),
                 )
                 if all(getattr(obj, key) is None for key in ('velocity_f', 'mass_f', 'presence', 'obj_patch_attn')):
                     _warn_condition_gap('object_inputs_absent_or_no_moving', video_id)

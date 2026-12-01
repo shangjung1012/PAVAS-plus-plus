@@ -104,11 +104,14 @@ class MMDitSingleBlock(nn.Module):
                  pre_only: bool = False,
                  kernel_size: int = 7,
                  padding: int = 3,
-                 use_delta_mod: bool = False):
+                 use_delta_mod: bool = False,
+                 use_delta_imp: bool = False):
         super().__init__()
         self.norm1 = nn.LayerNorm(dim, elementwise_affine=False)
         self.attn = SelfAttention(dim, nhead)
         self.use_delta_mod = bool(use_delta_mod)
+        # PAVAS++: third Δ-modulation branch for the impulse condition J = m·|Δv|
+        self.use_delta_imp = bool(use_delta_mod and use_delta_imp)
 
         self.pre_only = pre_only
         if pre_only:
@@ -150,16 +153,23 @@ class MMDitSingleBlock(nn.Module):
             self.adaLN_modulation_v = None
             self.alpha_m = None
             self.alpha_v = None
+        if self.use_delta_imp:
+            self.adaLN_modulation_j = AdaLNMixer(dim, out_factor)
+            self.alpha_j = nn.Parameter(torch.full((1,), 0.05))
+        else:
+            self.adaLN_modulation_j = None
+            self.alpha_j = None
         # -------------------------------------------------------------------------
 
     def _mix_modulation(self,
                         base: torch.Tensor,
                         c_m: Optional[torch.Tensor],
-                        c_v: Optional[torch.Tensor]) -> torch.Tensor:
+                        c_v: Optional[torch.Tensor],
+                        c_j: Optional[torch.Tensor] = None) -> torch.Tensor:
         """
         base:      (B, D*) or (B, N, D*) from adaLN_modulation(c)
-        c_m/c_v:   optional mass/vel condition tensors aligned with c
-        returns:   base + alpha_m * Δ_m + alpha_v * Δ_v
+        c_m/c_v/c_j: optional mass/vel/impulse condition tensors aligned with c
+        returns:   base + alpha_m * Δ_m + alpha_v * Δ_v (+ alpha_j * Δ_j)
         """
         if not self.use_delta_mod:
             return base
@@ -168,15 +178,18 @@ class MMDitSingleBlock(nn.Module):
             delta = delta + self.alpha_m * self.adaLN_modulation_m(c_m)
         if (c_v is not None) and (self.adaLN_modulation_v is not None):
             delta = delta + self.alpha_v * self.adaLN_modulation_v(c_v)
+        if (c_j is not None) and (self.adaLN_modulation_j is not None):
+            delta = delta + self.alpha_j * self.adaLN_modulation_j(c_j)
         return base + delta
 
     def pre_attention(self, x: torch.Tensor, c: torch.Tensor, rot: Optional[torch.Tensor],
                       c_m: Optional[torch.Tensor] = None,
-                      c_v: Optional[torch.Tensor] = None):
+                      c_v: Optional[torch.Tensor] = None,
+                      c_j: Optional[torch.Tensor] = None):
         # x: BS * N * D
         # cond: BS * D
         modulation_base = self.adaLN_modulation(c)
-        modulation = self._mix_modulation(modulation_base, c_m, c_v)
+        modulation = self._mix_modulation(modulation_base, c_m, c_v, c_j)
         if self.pre_only:
             (shift_msa, scale_msa) = modulation.chunk(2, dim=-1)
             gate_msa = shift_mlp = scale_mlp = gate_mlp = None
@@ -202,10 +215,11 @@ class MMDitSingleBlock(nn.Module):
     def forward(self, x: torch.Tensor, cond: torch.Tensor,
                 rot: Optional[torch.Tensor],
                 cond_m: Optional[torch.Tensor] = None,
-                cond_v: Optional[torch.Tensor] = None) -> torch.Tensor:
+                cond_v: Optional[torch.Tensor] = None,
+                cond_j: Optional[torch.Tensor] = None) -> torch.Tensor:
         # x: BS * N * D
         # cond: BS * D
-        x_qkv, x_conditions = self.pre_attention(x, cond, rot, c_m=cond_m, c_v=cond_v)
+        x_qkv, x_conditions = self.pre_attention(x, cond, rot, c_m=cond_m, c_v=cond_v, c_j=cond_j)
         attn_out = attention(*x_qkv)
         x = self.post_attention(x, attn_out, x_conditions)
 
@@ -215,7 +229,8 @@ class MMDitSingleBlock(nn.Module):
 class JointBlock(nn.Module):
 
     def __init__(self, dim: int, nhead: int, mlp_ratio: float = 4.0, pre_only: bool = False,
-                 use_delta_mod_latent: bool = False):
+                 use_delta_mod_latent: bool = False,
+                 use_delta_imp_latent: bool = False):
         super().__init__()
         self.pre_only = pre_only
         self.latent_block = MMDitSingleBlock(dim,
@@ -224,7 +239,8 @@ class JointBlock(nn.Module):
                                              pre_only=False,
                                              kernel_size=3,
                                              padding=1,
-                                             use_delta_mod=use_delta_mod_latent)
+                                             use_delta_mod=use_delta_mod_latent,
+                                             use_delta_imp=use_delta_imp_latent)
         self.clip_block = MMDitSingleBlock(dim,
                                            nhead,
                                            mlp_ratio,
@@ -237,7 +253,8 @@ class JointBlock(nn.Module):
                 global_c: torch.Tensor, extended_c_base: torch.Tensor, latent_rot: torch.Tensor,
                 clip_rot: torch.Tensor,
                 extended_c_mass: Optional[torch.Tensor] = None,
-                extended_c_vel: Optional[torch.Tensor] = None) -> tuple[torch.Tensor, torch.Tensor, torch.Tensor]:
+                extended_c_vel: Optional[torch.Tensor] = None,
+                extended_c_imp: Optional[torch.Tensor] = None) -> tuple[torch.Tensor, torch.Tensor, torch.Tensor]:
         # latent: BS * N1 * D
         # clip_f: BS * N2 * D
         # c: BS * (1/N) * D
@@ -245,7 +262,8 @@ class JointBlock(nn.Module):
                                                        extended_c_base,
                                                        latent_rot,
                                                        c_m=extended_c_mass,
-                                                       c_v=extended_c_vel)
+                                                       c_v=extended_c_vel,
+                                                       c_j=extended_c_imp)
         c_qkv, c_mod = self.clip_block.pre_attention(clip_f, global_c, clip_rot)
         t_qkv, t_mod = self.text_block.pre_attention(text_f, global_c, rot=None)
 

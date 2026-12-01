@@ -146,6 +146,9 @@ class Runner:
         # Separate classifier-free dropout probability for object conditions (mass/velocity/patch)
         self.null_object_condition_probability = float(getattr(cfg, 'null_object_condition_probability', 0.0))
         self.cfg_strength = cfg.cfg_strength
+        # PAVAS++ split guidance: separate CFG scale for the physics (object) conditions; None = joint CFG.
+        _pcs = getattr(cfg, 'phys_cfg_strength', None)
+        self.phys_cfg_strength = None if _pcs is None else float(_pcs)
 
         # setting up logging
         # self.log = log
@@ -240,6 +243,23 @@ class Runner:
             self.log.data_timer = PartialTimeEstimator(self.num_iterations, 1, ema_alpha=0.9)
         else:
             self.enter_val()
+
+    def _cfg_ode_wrapper(self, clip_f, sync_f, text_f, cond: Optional[dict], bs: int):
+        """ODE velocity function with CFG; split physics guidance when phys_cfg_strength is set."""
+        net = self.network.module
+        try:
+            conditions = net.preprocess_conditions(clip_f, sync_f, text_f, cond=cond, object_null_mask=None)
+        except TypeError:
+            conditions = net.preprocess_conditions(clip_f, sync_f, text_f)
+        empty_conditions = net.get_empty_conditions(bs)
+        noobj_conditions = None
+        if self.phys_cfg_strength is not None and cond:
+            null_all = torch.ones(bs, dtype=torch.bool, device=clip_f.device)
+            noobj_conditions = net.preprocess_conditions(clip_f, sync_f, text_f, cond=cond,
+                                                         object_null_mask=null_all)
+        return lambda t, x: net.ode_wrapper(t, x, conditions, empty_conditions, self.cfg_strength,
+                                            noobj_conditions=noobj_conditions,
+                                            phys_cfg_strength=self.phys_cfg_strength)
 
     def _extract_object_cond(self, data) -> dict:
         """
@@ -543,18 +563,10 @@ class Runner:
                     sync_f = unmasked_sync_f[0:1]
                     text_f = unmasked_text_f[0:1]
                     # Try creating conditions with `cond`; fall back if unsupported.
-                    try:
-                        conditions = self.network.module.preprocess_conditions(
-                            clip_f, sync_f, text_f,
-                            cond=unmasked_cond,
-                            object_null_mask=None
-                        )
-                    except TypeError:
-                        # Backward-compatibility fallback when the `cond` argument is unsupported.
-                        conditions = self.network.module.preprocess_conditions(clip_f, sync_f, text_f)
-                    empty_conditions = self.network.module.get_empty_conditions(x0.shape[0])
-                    cfg_ode_wrapper = lambda t, x: self.network.module.ode_wrapper(
-                        t, x, conditions, empty_conditions, self.cfg_strength)
+                    # slice the object conditions to the single logged sample (upstream passed the full batch
+                    # here, which raised a size mismatch and skipped the sampled-audio log)
+                    cond1 = {k: (v[0:1] if torch.is_tensor(v) else v) for k, v in (unmasked_cond or {}).items()}
+                    cfg_ode_wrapper = self._cfg_ode_wrapper(clip_f, sync_f, text_f, cond1, x0.shape[0])
                         
                     x1_hat = self.fm.to_data(cfg_ode_wrapper, x0)
                     x1_hat = self.network.module.unnormalize(x1_hat)
@@ -826,17 +838,7 @@ class Runner:
             cond = self._extract_object_cond(data)
             # Try creating conditions with `cond`; fall back if unsupported.
 
-            try:
-                conditions = self.network.module.preprocess_conditions(
-                    clip_f, sync_f, text_f,
-                    cond=cond,
-                    object_null_mask=None
-                )
-            except TypeError:
-                conditions = self.network.module.preprocess_conditions(clip_f, sync_f, text_f)
-            empty_conditions = self.network.module.get_empty_conditions(x0.shape[0])
-            cfg_ode_wrapper = lambda t, x: self.network.module.ode_wrapper(
-                t, x, conditions, empty_conditions, self.cfg_strength)
+            cfg_ode_wrapper = self._cfg_ode_wrapper(clip_f, sync_f, text_f, cond, x0.shape[0])
                 
             x1_hat = self.fm.to_data(cfg_ode_wrapper, x0)
             x1_hat = self.network.module.unnormalize(x1_hat)
@@ -917,14 +919,7 @@ class Runner:
                             cond_sub['video_exist'] = video_exist[:n]
                         except Exception:
                             pass
-                        try:
-                            conditions = self.network.module.preprocess_conditions(
-                                clip_sub, sync_sub, text_sub, cond=cond_sub, object_null_mask=None)
-                        except TypeError:
-                            conditions = self.network.module.preprocess_conditions(clip_sub, sync_sub, text_sub)
-                        empty_conditions = self.network.module.get_empty_conditions(x0.shape[0])
-                        cfg_ode_wrapper = lambda t_, x_: self.network.module.ode_wrapper(
-                            t_, x_, conditions, empty_conditions, self.cfg_strength)
+                        cfg_ode_wrapper = self._cfg_ode_wrapper(clip_sub, sync_sub, text_sub, cond_sub, x0.shape[0])
                         x1_pred = self.fm.to_data(cfg_ode_wrapper, x0)
                         x1_pred = self.network.module.unnormalize(x1_pred)
                         mel_pred = self.features.decode(x1_pred)

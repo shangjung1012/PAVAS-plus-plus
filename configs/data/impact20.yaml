@@ -24,6 +24,9 @@ ExtractedVGG:
     velocity_root: ${ppe_root}/velocity
     seg_root: ${ppe_root}/segmentation
     skip_no_prompt: true
+    # PAVAS++: 'vector' loads smoothed 3D velocity [|v|,vx,vy,vz]; top-level key, default scalar (PAVAS)
+    velocity_mode: ${oc.select:object_velocity_mode,scalar}
+    velocity_smooth_kernel: ${oc.select:object_velocity_smooth_kernel,5}
   clip_patches:
     tsv: ${feat_root}/clip_patches/train/vgg-patches.tsv
     npy: ${feat_root}/clip_patches/train/vgg-patches/clip_patches.npy
@@ -42,6 +45,9 @@ ExtractedVGG_test:
     velocity_root: ${ppe_root}/velocity
     seg_root: ${ppe_root}/segmentation
     skip_no_prompt: true
+    # PAVAS++: 'vector' loads smoothed 3D velocity [|v|,vx,vy,vz]; top-level key, default scalar (PAVAS)
+    velocity_mode: ${oc.select:object_velocity_mode,scalar}
+    velocity_smooth_kernel: ${oc.select:object_velocity_smooth_kernel,5}
   clip_patches:
     tsv: ${feat_root}/clip_patches/test/vgg-patches.tsv
     npy: ${feat_root}/clip_patches/test/vgg-patches/clip_patches.npy
@@ -60,6 +66,9 @@ ExtractedVGG_val:
     velocity_root: ${ppe_root}/velocity
     seg_root: ${ppe_root}/segmentation
     skip_no_prompt: true
+    # PAVAS++: 'vector' loads smoothed 3D velocity [|v|,vx,vy,vz]; top-level key, default scalar (PAVAS)
+    velocity_mode: ${oc.select:object_velocity_mode,scalar}
+    velocity_smooth_kernel: ${oc.select:object_velocity_smooth_kernel,5}
   clip_patches:
     tsv: ${feat_root}/clip_patches/val/vgg-patches.tsv
     npy: ${feat_root}/clip_patches/val/vgg-patches/clip_patches.npy
