@@ -76,13 +76,21 @@ def load_physics(ppe_root, vid):
     return np.array(masses), np.stack(speeds)
 
 
+ONSET = dict(wait_s=0.25, delta=0.07, rel=0.0, top_k=0)
+
+
 def onsets(path):
     y, _ = librosa.load(path, sr=SR, mono=True, duration=DUR)
     S = librosa.power_to_db(librosa.feature.melspectrogram(y=y, sr=SR, n_fft=NFFT, hop_length=HOP, n_mels=NMELS,
                                                            fmin=27.5, fmax=SR / 2))
     # SuperFlux: spectral flux against a frequency max-filtered reference `lag` frames back
     odf = librosa.onset.onset_strength(S=S, sr=SR, hop_length=HOP, lag=2, max_size=3)
-    on = librosa.onset.onset_detect(onset_envelope=odf, sr=SR, hop_length=HOP, units='frames', backtrack=False)
+    on = librosa.onset.onset_detect(onset_envelope=odf, sr=SR, hop_length=HOP, units='frames', backtrack=False,
+                                    wait=max(1, int(ONSET['wait_s'] * SR / HOP)), delta=ONSET['delta'])
+    if len(on) and ONSET['rel'] > 0:      # keep impact-like onsets: strength >= rel * strongest in the clip
+        on = on[odf[on] >= ONSET['rel'] * odf[on].max()]
+    if ONSET['top_k'] > 0 and len(on) > ONSET['top_k']:
+        on = np.sort(on[np.argsort(odf[on])[::-1][:ONSET['top_k']]])
     return librosa.frames_to_time(on, sr=SR, hop_length=HOP), odf[on]
 
 
@@ -165,8 +173,13 @@ def main():
     ap.add_argument('--assoc', choices=['max', 'sum'], default='max')
     ap.add_argument('--min_events', type=int, default=2)
     ap.add_argument('--noise', type=float, nargs='*', default=[])
+    ap.add_argument('--wait_s', type=float, default=0.25, help='min onset separation (s)')
+    ap.add_argument('--delta', type=float, default=0.07, help='librosa peak-pick threshold')
+    ap.add_argument('--rel', type=float, default=0.0, help='keep onsets >= rel * max strength in clip')
+    ap.add_argument('--top_k', type=int, default=0, help='keep the k strongest onsets per clip (0 = all)')
     ap.add_argument('--out', default=None)
     a = ap.parse_args()
+    ONSET.update(wait_s=a.wait_s, delta=a.delta, rel=a.rel, top_k=a.top_k)
     keep = set(open(a.ids).read().split()) if a.ids else None
     clips = [(r['id'], r['label']) for r in csv.DictReader(open(a.tsv), delimiter='\t')
              if r['label'] in IMPACT and (keep is None or r['id'] in keep)]
