@@ -504,9 +504,9 @@ class MMAudio(nn.Module):
         imp_cfg = imp_cfg or {}
         self.oc_lambda_imp = float(imp_cfg.get('lambda', 1.0))
         self.oc_imp_use_log1p = bool(imp_cfg.get('use_log1p', True))
-        self.register_buffer('oc_imp_log_mean', torch.tensor(float(imp_cfg.get('log_mean', 0.0)), dtype=torch.float32))
-        self.register_buffer('oc_imp_log_std', torch.tensor(float(imp_cfg.get('log_std', 1.0)), dtype=torch.float32))
         if self.oc_impulse:
+            self.register_buffer('oc_imp_log_mean', torch.tensor(float(imp_cfg.get('log_mean', 0.0)), dtype=torch.float32))
+            self.register_buffer('oc_imp_log_std', torch.tensor(float(imp_cfg.get('log_std', 1.0)), dtype=torch.float32))
             self.impulse_embed = _make_scalar_encoder(bool(imp_cfg.get('fourier', True)))
             self.imp_to_affine = nn.Linear(hidden_dim, 2 * hidden_dim)
             self.imp_fuse_norm = nn.LayerNorm(hidden_dim, elementwise_affine=False)
