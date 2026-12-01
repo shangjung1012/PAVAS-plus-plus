@@ -9,6 +9,7 @@ ST=$PP/logs/status.log
 CLAIM=$PP/claims/pavaspp_train
 READY_FILE=${READY_FILE:-/tmp/shangjung/vggsound/.complete}
 GPU_CANDIDATES=${GPU_CANDIDATES:-"0 1"}
+MAXG=${MAXG:-2}   # GPUs to take (1 or 2)
 log(){ echo "[$(date "+%F %T")] [$(hostname -s)] launcher(pavaspp): $*" | tee -a $ST; }
 nfree(){ [ "$(nvidia-smi --query-compute-apps=pid --format=csv,noheader -i $1 | grep -c .)" = 0 ]; }
 log "waiting (ready file $READY_FILE, GPUs $GPU_CANDIDATES${WAIT_PATTERN:+, pattern '$WAIT_PATTERN'})"
@@ -18,10 +19,10 @@ while true; do
     free=(); for g in $GPU_CANDIDATES; do nfree $g && free+=($g); done
     if [ ${#free[@]} -gt 0 ]; then
       mkdir $CLAIM 2>/dev/null || continue
-      echo "$(hostname -s) GPUs ${free[*]:0:2} $(date "+%F %T")" > $CLAIM/owner
-      log "claimed; starting PAVAS++ on GPU pool '${free[*]:0:2}'"
+      echo "$(hostname -s) GPUs ${free[*]:0:$MAXG} $(date "+%F %T")" > $CLAIM/owner
+      log "claimed; starting PAVAS++ on GPU pool '${free[*]:0:$MAXG}'"
       exec env RUN_NAME=pavaspp_impact20 CODE=/project/shangjung/PAVAS-plus-plus CONFIG=train/pavaspp_impact20 \
-        GPU_POOL="${free[*]:0:2}" bash $PP/supervise_train.sh
+        GPU_POOL="${free[*]:0:$MAXG}" bash $PP/supervise_train.sh
     fi
   fi
   sleep 30
