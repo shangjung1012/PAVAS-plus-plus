@@ -1,0 +1,45 @@
+# @package _global_
+# PAVAS baseline fine-tuned from MMAudio small_16k on VGGSound subset_impact20.
+#   torchrun --standalone --nproc_per_node=2 train.py --config-name train/pavas_impact20 \
+#     weights=/project/shangjung/PAVAS/weights/mmaudio_small_16k.pth
+# Everything not set here is identical to configs/train/finetune.yaml (the paper's recipe).
+defaults:
+  - /train/finetune
+  - override /data: impact20
+  - _self_
+
+exp_id: pavas_impact20
+model: small_16k
+
+# data roots (see configs/data/impact20.yaml)
+feat_root: /project/data/vggsound
+ppe_root: /project/data/vggsound/ppe
+gt_root: /project/data/vggsound/av_benchmark_cache
+
+hydra:
+  run:
+    dir: /project/shangjung/runs/${exp_id}
+
+# --- schedule rescaled for ~8.5k training clips (paper: 30k it x 512 on full VGGSound, ~85 epochs) ---
+# Global batch (train.py divides by #GPUs; no grad accumulation). 64 = 2 x 4090 at 32/GPU.
+batch_size: 64
+eval_batch_size: 32
+num_iterations: 10_000          # ~75 epochs at ~133 it/epoch
+learning_rate: 1.0e-5
+linear_warmup_steps: 500
+lr_schedule: step
+lr_schedule_steps: [7_000, 9_000]   # same 2/3 and 9/10 positions as the paper's [20k, 26k] of 30k
+lr_schedule_gamma: 0.1
+
+val_interval: 500               # val loss on 161 val clips
+eval_interval: 1_000            # generate val audio + av-benchmark metrics
+save_eval_interval: 5_000
+eval_max_batches: null          # full val set (6 batches)
+save_weights_interval: 2_500
+save_checkpoint_interval: 2_500
+log_extra_interval: 2_500
+
+ema:
+  checkpoint_every: 1_000
+
+num_workers: 8

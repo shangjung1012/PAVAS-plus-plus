@@ -1,0 +1,20 @@
+# @package _global_
+# Evaluate a PAVAS model trained on subset_impact20 on its test split (982 clips).
+#   torchrun --standalone --nproc_per_node=1 evaluate.py --config-name eval/pavas_impact20 \
+#     +test.weight_path=/project/shangjung/runs/pavas_impact20/pavas_impact20_last.pth
+defaults:
+  - /eval/eval
+  - override /data: impact20
+  - _self_
+
+exp_id: pavas_impact20_eval
+model: small_16k
+use_delta_mod: true
+
+feat_root: /project/data/vggsound
+ppe_root: /project/data/vggsound/ppe
+gt_root: /project/data/vggsound/av_benchmark_cache
+
+hydra:
+  run:
+    dir: /project/shangjung/runs/eval/${exp_id}

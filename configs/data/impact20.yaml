@@ -1,0 +1,66 @@
+# PAVAS++ data config: VGGSound subset_impact20 (10 VGG-Impact + 10 non-impact classes).
+# Same layout as configs/data/base.yaml; every path derives from three top-level keys set in the
+# train/eval config (override on the command line, e.g. feat_root=/tmp/shangjung/vggsound when the
+# features are copied to local NVMe):
+#   feat_root: holds mmaudio_cache/ and clip_patches/
+#   ppe_root:  holds mass/, velocity/, segmentation/
+#   gt_root:   av-benchmark ground-truth caches (vggsound-val/, vggsound-test/)
+defaults:
+  - base   # keep every other base.yaml entry (raw VGGSound, audio sets) untouched
+  - _self_
+
+finetune:
+  enabled: true
+  split: train
+
+ExtractedVGG:
+  tag: train
+  tsv: ${feat_root}/mmaudio_cache/vgg-train.tsv
+  memmap_dir: ${feat_root}/mmaudio_cache/vgg-train
+  object_cond:
+    enabled: true
+    enable_patch_attn: true
+    mass_root: ${ppe_root}/mass
+    velocity_root: ${ppe_root}/velocity
+    seg_root: ${ppe_root}/segmentation
+    skip_no_prompt: true
+  clip_patches:
+    tsv: ${feat_root}/clip_patches/train/vgg-patches.tsv
+    npy: ${feat_root}/clip_patches/train/vgg-patches/clip_patches.npy
+    cache_items: 128
+
+ExtractedVGG_test:
+  tag: test
+  gt_cache: ${gt_root}/vggsound-test
+  output_subdir: null
+  tsv: ${feat_root}/mmaudio_cache/vgg-test.tsv
+  memmap_dir: ${feat_root}/mmaudio_cache/vgg-test
+  object_cond:
+    enabled: true
+    enable_patch_attn: true
+    mass_root: ${ppe_root}/mass
+    velocity_root: ${ppe_root}/velocity
+    seg_root: ${ppe_root}/segmentation
+    skip_no_prompt: true
+  clip_patches:
+    tsv: ${feat_root}/clip_patches/test/vgg-patches.tsv
+    npy: ${feat_root}/clip_patches/test/vgg-patches/clip_patches.npy
+    cache_items: 128
+
+ExtractedVGG_val:
+  tag: val
+  gt_cache: ${gt_root}/vggsound-val
+  output_subdir: val
+  tsv: ${feat_root}/mmaudio_cache/vgg-val.tsv
+  memmap_dir: ${feat_root}/mmaudio_cache/vgg-val
+  object_cond:
+    enabled: true
+    enable_patch_attn: true
+    mass_root: ${ppe_root}/mass
+    velocity_root: ${ppe_root}/velocity
+    seg_root: ${ppe_root}/segmentation
+    skip_no_prompt: true
+  clip_patches:
+    tsv: ${feat_root}/clip_patches/val/vgg-patches.tsv
+    npy: ${feat_root}/clip_patches/val/vgg-patches/clip_patches.npy
+    cache_items: 128
