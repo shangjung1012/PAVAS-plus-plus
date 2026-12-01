@@ -67,6 +67,8 @@ wandb:
 
 # object-conditional modulation (mass/velocity and patch-wise options)
 object_cond:
+  # PAVAS++ controllability test: multiply the raw PPE mass / velocity at inference (1.0 = off)
+  inference_scale: { mass: 1.0, velocity: 1.0 }
   lambda_mass: 1.0   # scale for mass-conditioned branch added to frame-wise context
   lambda_vel: 1.0    # scale for velocity-conditioned branch added to frame-wise context
   use_global: false  # do not use global object-conditioned vector (only frame-wise mass/velocity injection)

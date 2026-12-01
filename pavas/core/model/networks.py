@@ -500,6 +500,10 @@ class MMAudio(nn.Module):
             self.vel_dir_proj = None
         # (2) Impulse J = m * |Δv| per object and frame: third FiLM branch on the object features,
         #     pooled over objects, fed to the transformer as a third Δ-modulation (alpha_j).
+        # Controllability test (inference only): scale the raw PPE mass / velocity before encoding.
+        isc = (oc.get('inference_scale', {}) if isinstance(oc, dict) else {}) or {}
+        self.oc_scale_mass = float(isc.get('mass', 1.0))
+        self.oc_scale_vel = float(isc.get('velocity', 1.0))
         imp_cfg = oc.get('impulse', {}) if isinstance(oc, dict) else {}
         imp_cfg = imp_cfg or {}
         self.oc_lambda_imp = float(imp_cfg.get('lambda', 1.0))
@@ -925,6 +929,10 @@ class MMAudio(nn.Module):
         velocity_f = cond.get('velocity_f')
         empty_mask = cond.get('obj_empty_mask')  # (B,) bool optional
         vel_missing = cond.get('velocity_missing')  # (B,O,T) bool optional (frames where object absent)
+        if mass_f is not None and self.oc_scale_mass != 1.0:
+            mass_f = mass_f * self.oc_scale_mass
+        if velocity_f is not None and self.oc_scale_vel != 1.0:
+            velocity_f = velocity_f * self.oc_scale_vel
 
         if clip_patches is None:
             return None, None, None
