@@ -1,0 +1,11 @@
+# @package _global_
+# Evaluate a PAVAS++ model on the subset_impact20 test split. Add phys_cfg_strength=<w> for split
+# physics guidance (unset = joint CFG with cfg_strength).
+#   torchrun --standalone --nproc_per_node=1 evaluate.py --config-name eval/pavaspp_impact20 \
+#     +test.weight_path=/project/shangjung/runs/pavaspp_impact20/pavaspp_impact20_ema_final.pth
+defaults:
+  - /eval/pavas_impact20
+  - /pavaspp/physics
+  - _self_
+
+exp_id: pavaspp_impact20_eval
