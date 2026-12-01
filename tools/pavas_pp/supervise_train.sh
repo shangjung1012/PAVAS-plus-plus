@@ -37,6 +37,9 @@ start(){ # start on both pool GPUs if free, else one; returns 1 if none free
   for i in $(seq 30); do [ -s $L/train.pgid ] && break; sleep 2; done
   log "started on GPU $G ($W train workers/GPU, pgid $(pg)); resumes from ckpt_last if present"; }
 n=0; c=0; noswitch_until=0
+if ! alive; then   # nothing running yet: start right away (fresh run or resume from ckpt_last)
+  until start; do sleep 30; done
+fi
 log "watching training (pgid $(pg), GPU $(gpus))"
 while true; do
   while alive; do
