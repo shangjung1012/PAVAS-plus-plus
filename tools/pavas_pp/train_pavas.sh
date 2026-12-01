@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # PAVAS baseline fine-tune on subset_impact20, on gpu3 with all data on node-local NVMe.
 #   GPUS=0,1 bash train_pavas.sh [extra hydra overrides...]
+#   PAVAS++: CODE=/project/shangjung/PAVAS-plus-plus CONFIG=train/pavaspp_impact20 RUN_NAME=pavaspp_impact20 GPUS=2 bash train_pavas.sh ...
 # Run dir is local (/tmp/shangjung/runs/<run name>): the NAS intermittently rejects writes, which must
 # not kill training. A background loop mirrors the run dir to /project/shangjung/runs/ every 10 min.
 # NOTE: env.sh exports EXP (another project), so the run name variable is RUN_NAME, never EXP.
@@ -10,15 +11,17 @@ conda activate pavas
 export CUDA_VISIBLE_DEVICES=${GPUS:-0,1} OMP_NUM_THREADS=2 PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True   # batch 64 on one 24 GB card is near the limit
 NG=$(echo $CUDA_VISIBLE_DEVICES | tr , '\n' | wc -l)
 NAME=${RUN_NAME:-pavas_impact20}
+CODE=${CODE:-/project/shangjung/PAVAS}
+CONFIG=${CONFIG:-train/pavas_impact20}
 D=/tmp/shangjung/vggsound
 RUN=/tmp/shangjung/runs/$NAME
 L=/tmp/shangjung/pavas_logs
 mkdir -p $RUN /project/shangjung/runs
 ( while sleep 600; do rsync -a $RUN /project/shangjung/runs/ 2>/dev/null; done ) &
 SYNC=$!
-cd /project/shangjung/PAVAS
+cd $CODE
 # own session: survives a tmux/ssh hangup; its pgid is written for the switch watcher
-setsid torchrun --standalone --nproc_per_node=$NG train.py --config-name train/pavas_impact20 \
+setsid torchrun --standalone --nproc_per_node=$NG train.py --config-name $CONFIG \
   exp_id=$NAME weights=/project/shangjung/PAVAS/weights/mmaudio_small_16k.pth \
   feat_root=$D ppe_root=$D/ppe gt_root=$D/av_benchmark_cache hydra.run.dir=$RUN \
   num_workers=${NUM_WORKERS:-8} "$@" &   # data loading is CPU-bound (~0.44 s/sample: npz masks + patch attention)
