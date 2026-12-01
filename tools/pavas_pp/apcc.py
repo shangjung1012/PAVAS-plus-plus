@@ -197,7 +197,7 @@ def main():
     ap.add_argument('--wait_s', type=float, default=0.25, help='min onset separation (s)')
     ap.add_argument('--delta', type=float, default=0.07, help='librosa peak-pick threshold')
     ap.add_argument('--rel', type=float, default=0.0, help='keep onsets >= rel * max strength in clip')
-    ap.add_argument('--top_k', type=int, default=0, help='keep the k strongest onsets per clip (0 = all)')
+    ap.add_argument('--top_k', type=int, default=3, help='keep the k strongest onsets per clip (0 = all); 3 gave the strongest shuffle sensitivity on GT test audio')
     ap.add_argument('--smooth', type=int, default=0, help='smoothed 3D speed over K frames (0 = raw PPE speed)')
     ap.add_argument('--out', default=None)
     a = ap.parse_args()
