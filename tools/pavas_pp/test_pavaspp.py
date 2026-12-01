@@ -129,6 +129,12 @@ def main():
     out = net.predict_flow(x, t, pc)
     assert out.shape == x.shape and torch.isfinite(out).all()
     out.pow(2).mean().backward()
+    named = dict(net.named_parameters())
+    for name in ['velocity_embed.proj.0.weight', 'vel_to_affine.weight', 'mass_embed.proj.0.weight',
+                 'fused_blocks.0.adaLN_modulation_v.proj.3.weight', 'fused_blocks.0.alpha_v']:
+        gr = named[name].grad
+        print(f'    grad |{name}| = {None if gr is None else float(gr.abs().sum()):.3e}, '
+              f'param |.| = {float(named[name].abs().sum()):.3e}')
     for name in ['vel_dir_proj.weight', 'impulse_embed.proj.0.weight', 'imp_to_affine.weight',
                  'fused_blocks.0.alpha_j', 'joint_blocks.0.latent_block.adaLN_modulation_j.proj.3.weight']:
         gr = dict(net.named_parameters())[name].grad
