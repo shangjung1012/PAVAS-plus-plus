@@ -1,0 +1,18 @@
+# @package _global_
+# Greatest Hits test clips (tools/pavas_pp/gh_prepare.py + gh_features.sh) as the evaluation split.
+# Use on top of an eval config:  evaluate.py --config-name eval/pavas_impact20 +data_gh=gh_test ... (see eval/gh_*.yaml)
+gh_root: /project/data/greatest_hits/pavaspp
+data:
+  ExtractedVGG_test:
+    tag: gh-test
+    gt_cache: ${gh_root}/av_benchmark_cache/gh-test
+    output_subdir: null
+    tsv: ${gh_root}/mmaudio_cache/vgg-gh-test.tsv
+    memmap_dir: ${gh_root}/mmaudio_cache/vgg-gh-test
+    object_cond:
+      mass_root: ${gh_root}/ppe/mass
+      velocity_root: ${gh_root}/ppe/velocity
+      seg_root: ${gh_root}/ppe/segmentation
+    clip_patches:
+      tsv: ${gh_root}/clip_patches/gh-test/vgg-patches.tsv
+      npy: ${gh_root}/clip_patches/gh-test/vgg-patches/clip_patches.npy

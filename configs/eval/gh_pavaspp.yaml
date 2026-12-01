@@ -1,0 +1,9 @@
+# @package _global_
+# Greatest Hits test clips with the pavaspp model (generation + av-benchmark; onset metrics via
+# tools/pavas_pp/gh_onset_metrics.py on the generated audio).
+defaults:
+  - /eval/pavaspp_impact20
+  - /data/gh_test
+  - _self_
+
+exp_id: gh_pavaspp_eval
