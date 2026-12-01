@@ -115,7 +115,15 @@ def main():
     print(f'[4] PAVAS++ adds {len(new)} tensors, e.g. {new[:4]} ... ; params '
           f'{sum(p.numel() for p in base.parameters()) / 1e6:.2f}M -> {sum(p.numel() for p in net.parameters()) / 1e6:.2f}M')
     assert not (set(base.state_dict()) - set(net.state_dict()))
-    # make the zero-initialised parts non-trivial so gradients reach every new module
+    # A fresh MMAudio has a zero-initialised output layer (no gradient reaches anything inside):
+    # start from the baseline weights like training does, else randomise the output layer.
+    if a.baseline_ckpt:
+        net.load_weights(sd)
+    else:
+        with torch.no_grad():
+            net.final_layer.conv.weight.normal_(std=0.02)
+            net.final_layer.adaLN_modulation[-1].weight.normal_(std=0.02)
+    # make the zero-initialised PAVAS++ parts non-trivial so gradients reach every new module
     with torch.no_grad():
         net.vel_dir_proj.weight.normal_(std=0.02)
         for blk in list(net.fused_blocks) + [b.latent_block for b in net.joint_blocks]:
