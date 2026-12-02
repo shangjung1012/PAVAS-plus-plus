@@ -9,6 +9,9 @@ set -u
 source /home_nfs/shangjung/env.sh >/dev/null 2>&1
 conda activate pavas
 export CUDA_VISIBLE_DEVICES=${GPUS:-0,1} OMP_NUM_THREADS=2 PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True   # batch 64 on one 24 GB card is near the limit
+# rank 0 runs av-benchmark alone at every eval (several minutes) while the other rank waits in the
+# next all-reduce: the default 480 s NCCL heartbeat watchdog aborted a 2-GPU run there.
+export TORCH_NCCL_HEARTBEAT_TIMEOUT_SEC=7200
 NG=$(echo $CUDA_VISIBLE_DEVICES | tr , '\n' | wc -l)
 NAME=${RUN_NAME:-pavas_impact20}
 CODE=${CODE:-/project/shangjung/PAVAS}

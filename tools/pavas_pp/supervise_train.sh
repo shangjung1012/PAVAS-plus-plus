@@ -15,6 +15,7 @@ RUN=/tmp/shangjung/runs/$RUN_NAME
 export RUN_NAME CODE=${CODE:-/project/shangjung/PAVAS} CONFIG=${CONFIG:-train/pavas_impact20}
 read -r GA GB <<< "${GPU_POOL:-0 1}"     # GB empty = single-GPU pool
 W1=${W1:-14}; W2=${W2:-8}                 # train workers per GPU on 1 / 2 GPUs
+MIN_GPUS=${MIN_GPUS:-1}                   # 2: never fall back to one GPU (model does not fit at batch 64)
 ST=/project/shangjung/pavas_pp/logs/status.log
 MAXRESTART=${MAXRESTART:-6}; SWITCH_MAX=${SWITCH_MAX:-8000}; FREE_POLLS=${FREE_POLLS:-12}
 ARGS=${ARGS:-"+val_num_workers=3 save_checkpoint_interval=1000"}
@@ -24,12 +25,17 @@ alive(){ kill -0 -- -$(pg) 2>/dev/null; }
 nfree(){ [ "$(nvidia-smi --query-compute-apps=pid --format=csv,noheader -i $1 | grep -c .)" = 0 ]; }
 curit(){ grep -ahoE "it +[0-9]+:" $(ls -t $RUN/train-*-rank0.log 2>/dev/null | head -1) 2>/dev/null | tail -1 | grep -oE "[0-9]+"; }
 gpus(){ tr '\0' '\n' < /proc/$(pg)/environ 2>/dev/null | sed -n 's/^CUDA_VISIBLE_DEVICES=//p'; }
+# leftovers: torchrun ranks (and their DataLoader workers) run in their own process groups, so a
+# rank that dies on its own can leave workers holding GPU memory. Match this run's command line.
+reap(){ local ps_; ps_=$(pgrep -u $(id -u) -f "train.py --config-name $CONFIG exp_id=$RUN_NAME "); [ -n "$ps_" ] || return 0
+  kill -TERM $ps_ 2>/dev/null; sleep 10; kill -KILL $ps_ 2>/dev/null; sleep 3; }
 stop(){ local p=$(pg); kill -TERM -- -$p 2>/dev/null
   for i in $(seq 60); do kill -0 -- -$p 2>/dev/null || break; sleep 2; done
-  kill -KILL -- -$p 2>/dev/null; tmux kill-session -t pavas_train 2>/dev/null; sleep 5; }
+  kill -KILL -- -$p 2>/dev/null; tmux kill-session -t pavas_train 2>/dev/null; reap; sleep 5; }
 start(){ # start on both pool GPUs if free, else one; returns 1 if none free
   local G W
   if [ -n "$GB" ] && nfree $GA && nfree $GB; then G=$GA,$GB W=$W2
+  elif [ "$MIN_GPUS" -ge 2 ]; then return 1
   elif [ -n "$GB" ] && nfree $GB; then G=$GB W=$W1
   elif nfree $GA; then G=$GA W=$W1; else return 1; fi
   mv $L/train_pavas.log $L/train_pavas.log.$(date +%m%d_%H%M%S) 2>/dev/null; rm -f $L/train.pgid
@@ -66,7 +72,7 @@ while true; do
   if ls $RUN/*_ema_final.pth >/dev/null 2>&1; then log "TRAINING DONE ($(ls $RUN/*_ema_final.pth))"; exit 0; fi
   n=$((n+1)); [ $n -gt $MAXRESTART ] && { log "training died $n times, giving up"; exit 1; }
   log "training died at it $(curit) (restart $n/$MAXRESTART): $(grep -av UserWarning $L/train_pavas.log | tail -2 | tr '\n' ' ' | cut -c1-300)"
-  tmux kill-session -t pavas_train 2>/dev/null
+  tmux kill-session -t pavas_train 2>/dev/null; reap
   sleep 120
   until start; do sleep 30; done
 done
