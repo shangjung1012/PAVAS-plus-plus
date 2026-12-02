@@ -11,13 +11,13 @@ ME="$(hostname -s):gpu${GPU:?set GPU}"
 log(){ echo "[$(date '+%F %T')] [$ME] eval_queue: $*" | tee -a $PP/logs/status.log; }
 log "worker start ($JOBS)"
 while true; do
-  picked=0
+  picked=0; waiting=0
   while read -r name config weights rest; do
     [ -z "${name:-}" ] && continue; [ "${name:0:1}" = "#" ] && continue
     [ -f $Q/done/$name ] && continue
-    [ -f "$weights" ] || continue                                   # not trained yet
-    case $config in eval/gh_*) [ -f /project/data/greatest_hits/pavaspp/done/avbench ] || continue ;; esac   # GH inputs not ready
     [ "$(cat $Q/tries/$name 2>/dev/null || echo 0)" -ge 2 ] && continue   # failed twice: leave it
+    [ -f "$weights" ] || { waiting=1; continue; }                   # not trained yet: wait for it
+    case $config in eval/gh_*) [ -f /project/data/greatest_hits/pavaspp/done/avbench ] || { waiting=1; continue; } ;; esac   # GH inputs not ready
     mkdir $Q/claims/$name 2>/dev/null || continue
     picked=1
     log "$name: start ($config $rest)"
@@ -30,5 +30,8 @@ while true; do
     fi
     break   # re-read the job file after every job (jobs may be appended while workers run)
   done < $JOBS
-  [ $picked = 0 ] && { log "no unclaimed jobs left; worker end"; exit 0; }
+  if [ $picked = 0 ]; then
+    [ $waiting = 0 ] && { log "no unclaimed jobs left; worker end"; exit 0; }
+    sleep 300   # some jobs still wait for weights / GH inputs
+  fi
 done

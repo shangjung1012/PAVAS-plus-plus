@@ -7,11 +7,14 @@
 set -u
 source /home_nfs/shangjung/env.sh >/dev/null 2>&1
 conda activate pavas
+# EVAL_HOME: alternative HOME for av-benchmark model caches (~/.cache/audioldm_eval, ~/.cache/torch),
+# e.g. /dev/shm/shangjung/home on nodes whose home disk is full.
+[ -n "${EVAL_HOME:-}" ] && export HOME=$EVAL_HOME
 export CUDA_VISIBLE_DEVICES=${GPU:?set GPU} OMP_NUM_THREADS=4 PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True
 NAME=${NAME:?set NAME}; WEIGHTS=${WEIGHTS:?set WEIGHTS}
 CODE=${CODE:-/project/shangjung/PAVAS-plus-plus}
 CONFIG=${CONFIG:-eval/pavas_impact20}
-OUT=/tmp/shangjung/eval/$NAME
+OUT=${OUT_BASE:-/tmp/shangjung/eval}/$NAME
 mkdir -p $OUT /project/shangjung/runs/eval
 cd $CODE
 PORT=$((20000 + RANDOM % 20000))
