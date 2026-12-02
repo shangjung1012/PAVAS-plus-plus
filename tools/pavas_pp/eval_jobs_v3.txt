@@ -1,4 +1,16 @@
 # v3 models (gain augmentation). Velocity sweep = controllability curve (ideal: +6 dB per doubling).
+# v4 (level path) first; every v4 job needs object_cond.level_path=true to build the model
+t_pavaspp4           eval/pavaspp_impact20  /dev/shm/shangjung/runs/pavaspp4_impact20/pavaspp4_impact20_ema_final.pth object_cond.level_path=true
+t_pavaspp4_v4        eval/pavaspp_impact20  /dev/shm/shangjung/runs/pavaspp4_impact20/pavaspp4_impact20_ema_final.pth object_cond.level_path=true object_cond.inference_scale.velocity=4
+t_pavaspp4_v025      eval/pavaspp_impact20  /dev/shm/shangjung/runs/pavaspp4_impact20/pavaspp4_impact20_ema_final.pth object_cond.level_path=true object_cond.inference_scale.velocity=0.25
+t_pavaspp4_v2        eval/pavaspp_impact20  /dev/shm/shangjung/runs/pavaspp4_impact20/pavaspp4_impact20_ema_final.pth object_cond.level_path=true object_cond.inference_scale.velocity=2
+t_pavaspp4_v05       eval/pavaspp_impact20  /dev/shm/shangjung/runs/pavaspp4_impact20/pavaspp4_impact20_ema_final.pth object_cond.level_path=true object_cond.inference_scale.velocity=0.5
+gh_pavaspp4          eval/gh_pavaspp        /dev/shm/shangjung/runs/pavaspp4_impact20/pavaspp4_impact20_ema_final.pth object_cond.level_path=true
+gh_pavaspp4_v4       eval/gh_pavaspp        /dev/shm/shangjung/runs/pavaspp4_impact20/pavaspp4_impact20_ema_final.pth object_cond.level_path=true object_cond.inference_scale.velocity=4
+gh_pavaspp4_v025     eval/gh_pavaspp        /dev/shm/shangjung/runs/pavaspp4_impact20/pavaspp4_impact20_ema_final.pth object_cond.level_path=true object_cond.inference_scale.velocity=0.25
+t_pavaspp4_mv0       eval/pavaspp_impact20  /dev/shm/shangjung/runs/pavaspp4_impact20/pavaspp4_impact20_ema_final.pth object_cond.level_path=true object_cond.inference_scale.mass=0.0 object_cond.inference_scale.velocity=0.0
+t_pavaspp4_m4        eval/pavaspp_impact20  /dev/shm/shangjung/runs/pavaspp4_impact20/pavaspp4_impact20_ema_final.pth object_cond.level_path=true object_cond.inference_scale.mass=4
+t_pavaspp4_phys7     eval/pavaspp_impact20  /dev/shm/shangjung/runs/pavaspp4_impact20/pavaspp4_impact20_ema_final.pth object_cond.level_path=true +phys_cfg_strength=7.0
 t_pavaspp3           eval/pavaspp_impact20  /dev/shm/shangjung/runs/pavaspp3_impact20/pavaspp3_impact20_ema_final.pth
 t_pavas3             eval/pavas_impact20    /dev/shm/shangjung/runs/pavas3_impact20/pavas3_impact20_ema_final.pth
 t_pavaspp3_v4        eval/pavaspp_impact20  /dev/shm/shangjung/runs/pavaspp3_impact20/pavaspp3_impact20_ema_final.pth object_cond.inference_scale.velocity=4
