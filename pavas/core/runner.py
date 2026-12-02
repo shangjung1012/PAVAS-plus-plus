@@ -147,6 +147,20 @@ class Runner:
         self.null_object_condition_probability = float(getattr(cfg, 'null_object_condition_probability', 0.0))
         # PAVAS++ transient-weighted flow-matching loss (0 = plain FM loss)
         self.transient_loss_weight = float(getattr(cfg, 'transient_loss_weight', 0.0) or 0.0)
+        # PAVAS++ physics-consistent gain augmentation (see gain_augment); needs the VAE encoder
+        ga = getattr(cfg, 'gain_aug', None) or {}
+        self.gain_aug_prob = float(ga.get('prob', 0.0) or 0.0) if for_training else 0.0
+        self.gain_aug_db = (float(ga.get('min_db', -9.0)), float(ga.get('max_db', 6.0)))
+        self.gain_ae = None
+        if self.gain_aug_prob > 0:
+            from core.ext.autoencoder.autoencoder import AutoEncoderModule
+            assert mode == '16k', 'gain augmentation is implemented for the 16k log10-mel VAE'
+            self.gain_ae = AutoEncoderModule(vae_ckpt_path=cfg['vae_16k_ckpt'],
+                                             vocoder_ckpt_path=cfg['bigvgan_vocoder_ckpt'],
+                                             mode='16k', need_vae_encoder=True)
+            del self.gain_ae.vocoder
+            self.gain_ae = self.gain_ae.cuda().eval()
+            info_if_rank_zero(self.log, f'gain_aug: prob {self.gain_aug_prob}, gain {self.gain_aug_db} dB')
         self.cfg_strength = cfg.cfg_strength
         # PAVAS++ split guidance: separate CFG scale for the physics (object) conditions; None = joint CFG.
         _pcs = getattr(cfg, 'phys_cfg_strength', None)
@@ -300,6 +314,10 @@ class Runner:
         *,
         cond: Optional[dict] = None,
     ) -> tuple[torch.Tensor, torch.Tensor, torch.Tensor, torch.Tensor]:
+        cond = cond or {}
+        aug_sel = None
+        if self.gain_aug_prob > 0:
+            a_mean, a_std, cond, aug_sel = self.gain_augment(a_mean, a_std, cond)
         # sample
         a_randn = torch.empty_like(a_mean).normal_(generator=self.rng)
         x1 = a_mean + a_std * a_randn
@@ -320,6 +338,8 @@ class Runner:
         # classifier-free training
         samples = torch.rand(bs, device=x1.device, generator=self.rng)
         null_video = (samples < self.null_condition_probability)
+        if aug_sel is not None:
+            null_video = null_video & ~aug_sel   # the gain is only explained by the physics input
         if null_video.any():
             vmask = null_video.view(-1, 1, 1)
             empty_clip = (self.network.module.empty_clip_feat
@@ -352,6 +372,8 @@ class Runner:
                     live_video = live_video & video_exist_mask
                 samples_obj = torch.rand(bs, device=x1.device, generator=self.rng)
                 obj_drop_live = (samples_obj < self.null_object_condition_probability) & live_video
+                if aug_sel is not None:
+                    obj_drop_live = obj_drop_live & ~aug_sel
                 # Disable object conditions for non-live samples or dropped live samples.
                 object_null_mask = (~live_video) | obj_drop_live
             cond['object_null_mask'] = object_null_mask
@@ -366,6 +388,39 @@ class Runner:
             loss = self.fm.loss(pred_v, x0, x1)
         mean_loss = loss.mean()
         return x1, loss, mean_loss, t
+
+    @torch.no_grad()
+    def gain_augment(self, a_mean, a_std, cond):
+        """Physics-consistent gain augmentation. For a random subset of samples that have object
+        physics, scale the target audio amplitude by g and the object velocities by the same g
+        (impact sound pressure ~ impact speed; the impulse J = m|dv| scales with it). Video and text
+        carry no information about g, so the model can only explain the level change through the
+        physics input. In latent space: decode -> log10 mel + g_dB/20 (floor re-clamped) -> encode.
+        Returns (a_mean, a_std, cond, selected mask)."""
+        bs = a_mean.shape[0]
+        v = cond.get('velocity_f')
+        pres = cond.get('presence_mask')
+        if v is None or pres is None:
+            return a_mean, a_std, cond, None
+        has_phys = pres.flatten(1).any(dim=1) & (v.flatten(1).abs().sum(dim=1) > 0)
+        sel = (torch.rand(bs, device=a_mean.device, generator=self.rng) < self.gain_aug_prob) & has_phys
+        if not sel.any():
+            return a_mean, a_std, cond, sel
+        lo, hi = self.gain_aug_db
+        g_db = torch.rand(int(sel.sum()), device=a_mean.device, generator=self.rng) * (hi - lo) + lo
+        floor = math.log10(1e-5)
+        z = a_mean[sel].float().transpose(1, 2)                       # (n, C, T)
+        mel = self.gain_ae.decode(z)
+        mel = (mel + (g_db / 20.0).view(-1, 1, 1)).clamp(min=floor)
+        post = self.gain_ae.encode(mel)
+        a_mean = a_mean.clone(); a_std = a_std.clone()
+        a_mean[sel] = post.mean.transpose(1, 2).to(a_mean.dtype)
+        a_std[sel] = post.std.transpose(1, 2).to(a_std.dtype)
+        g_lin = (10.0 ** (g_db / 20.0)).to(v.dtype)
+        v = v.clone()
+        v[sel] = v[sel] * g_lin.view(-1, *([1] * (v.dim() - 1)))
+        cond = dict(cond); cond['velocity_f'] = v
+        return a_mean, a_std, cond, sel
 
     def transient_weighted_loss(self, pred_v: torch.Tensor, x0: torch.Tensor, x1: torch.Tensor) -> torch.Tensor:
         """Flow-matching loss with more weight on latent frames where the target audio changes fast

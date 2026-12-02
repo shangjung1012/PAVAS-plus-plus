@@ -78,6 +78,25 @@ def main():
         torch.cuda.synchronize()
         print(f'[3] decode+encode, batch {a.n}: {(time.time() - t) / 5 * 1000:.0f} ms')
 
+    # 4. Runner.gain_augment on these latents with fake physics: levels and velocities move together
+    from core.runner import Runner
+    fake = type('R', (), {})()
+    fake.gain_ae, fake.gain_aug_prob, fake.gain_aug_db = ae, 1.0, (-9.0, 6.0)
+    fake.rng = torch.Generator(device=dev).manual_seed(0)
+    B = z.shape[0]
+    v = torch.rand(B, 3, 64, 4, device=dev) + 0.1
+    pres = torch.ones(B, 3, 64, dtype=torch.bool, device=dev)
+    pres[:4] = False                                           # no physics -> must not be augmented
+    m2, s2, c2, sel = Runner.gain_augment(fake, z, torch.ones_like(z) * 0.1, dict(velocity_f=v, presence_mask=pres))
+    with torch.inference_mode():
+        lvl = lambda zz: to_db(ae.decode(zz.transpose(1, 2))).clamp(min=-100).mean(dim=(1, 2))
+        d_lvl = (lvl(m2) - lvl(z))[sel]
+        r = (c2['velocity_f'] / v).flatten(1).mean(1)[sel]
+    expect = to_db(torch.log10(r))
+    print(f'[4] gain_augment: {int(sel.sum())}/{B} augmented (none of the 4 without physics: {not bool(sel[:4].any())}); '
+          f'velocity ratio in dB vs mean mel level change: corr {float(torch.corrcoef(torch.stack([expect, d_lvl]))[0, 1]):.3f}, '
+          f'mean |diff| {float((expect - d_lvl).abs().mean()):.2f} dB')
+
 
 if __name__ == '__main__':
     main()

@@ -155,6 +155,7 @@ null_object_condition_probability: 0.1
 # PAVAS++ v2 recipe (train/pavaspp2_impact20): physics-module LR multiplier, transient-weighted FM loss
 phys_lr_mult: 1.0
 transient_loss_weight: 0.0
+gain_aug: { prob: 0.0, min_db: -9.0, max_db: 6.0 }   # v3: physics-consistent gain augmentation (runner.gain_augment)
 
 cfg_strength: 4.5
 

@@ -1,0 +1,15 @@
+# @package _global_
+# PAVAS baseline with the same v3 recipe as train/pavaspp3_impact20 (zero-init Δ-modulation, physics LR
+# x10, gain augmentation, 5k it) but none of the PAVAS++ model changes and no transient loss.
+defaults:
+  - /train/pavas2_impact20
+  - _self_
+
+exp_id: pavas3_impact20
+gain_aug: { prob: 0.5, min_db: -9.0, max_db: 6.0 }
+num_iterations: 5_000
+lr_schedule_steps: [3_500, 4_500]
+eval_interval: 2_500
+save_eval_interval: 5_000
+save_weights_interval: 2_500
+save_checkpoint_interval: 1_000

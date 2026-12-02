@@ -6,9 +6,11 @@
 set -u
 PP=/project/shangjung/pavas_pp
 JOBS=${JOBS:-$PP/eval_jobs.txt}
-Q=$PP/evalq; mkdir -p $Q/claims $Q/done $Q/logs $Q/tries
+# QDIR: queue state (claims/done/logs/tries); node-local when all workers share one node and the NAS
+# refuses new files (it intermittently does).
+Q=${QDIR:-$PP/evalq}; mkdir -p $Q/claims $Q/done $Q/logs $Q/tries
 ME="$(hostname -s):gpu${GPU:?set GPU}"
-log(){ echo "[$(date '+%F %T')] [$ME] eval_queue: $*" | tee -a $PP/logs/status.log; }
+log(){ echo "[$(date '+%F %T')] [$ME] eval_queue: $*" | tee -a $Q/queue.log >> $PP/logs/status.log; }
 log "worker start ($JOBS)"
 while true; do
   picked=0; waiting=0
@@ -21,7 +23,7 @@ while true; do
     mkdir $Q/claims/$name 2>/dev/null || continue
     picked=1
     log "$name: start ($config $rest)"
-    if GPU=$GPU NAME=$name WEIGHTS=$weights CONFIG=$config bash $PP/eval_test.sh $rest < /dev/null > $Q/logs/$name.log 2>&1 \
+    if GPU=$GPU NAME=$name WEIGHTS=$weights CONFIG=$config bash ${EVAL_TEST:-$PP/eval_test.sh} $rest < /dev/null > $Q/logs/$name.log 2>&1 \
        && grep -q "Test metrics" $Q/logs/$name.log; then
       touch $Q/done/$name; log "$name: DONE"
     else

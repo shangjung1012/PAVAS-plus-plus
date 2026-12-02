@@ -1,0 +1,18 @@
+# @package _global_
+# PAVAS++ v3 = v2 (zero-init Δ-modulation, physics LR x10, transient-weighted loss)
+# + physics-consistent gain augmentation: for half of the samples with object physics, the target audio
+#   is scaled by g in [-9, +6] dB and every object velocity by the same g (sound pressure ~ impact speed).
+#   Video/text cannot explain g, so the level has to come from the physics input -> a working
+#   velocity/impulse knob at inference. 5k iterations (v2 overfits after ~3k).
+defaults:
+  - /train/pavaspp2_impact20
+  - _self_
+
+exp_id: pavaspp3_impact20
+gain_aug: { prob: 0.5, min_db: -9.0, max_db: 6.0 }
+num_iterations: 5_000
+lr_schedule_steps: [3_500, 4_500]
+eval_interval: 2_500
+save_eval_interval: 5_000
+save_weights_interval: 2_500
+save_checkpoint_interval: 1_000
