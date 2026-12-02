@@ -152,7 +152,20 @@ class Runner:
         self.gain_aug_prob = float(ga.get('prob', 0.0) or 0.0) if for_training else 0.0
         self.gain_aug_db = (float(ga.get('min_db', -9.0)), float(ga.get('max_db', 6.0)))
         self.gain_ae = None
-        if self.gain_aug_prob > 0:
+        self.gain_cache = None
+        # v5: t of augmented samples drawn from logit-normal(t_mean, t_scale): small t forces the level
+        # to come from the conditions (at larger t the global level is readable from x_t itself)
+        self.gain_aug_t = (ga.get('t_mean', None), float(ga.get('t_scale', 1.0)))
+        if self.gain_aug_prob > 0 and ga.get('cache', None):
+            # v5: precomputed latents of the exactly gain-scaled audio (tools/pavas_pp/precompute_gain_latents.py)
+            import json as _json
+            meta = _json.load(open(Path(ga['cache']) / 'train_gain_meta.json'))
+            lat = np.load(Path(ga['cache']) / 'train_gain_latents.npy', mmap_mode='r')
+            self.gain_cache = {'lat': lat, 'gains': torch.tensor(meta['gains_db']),
+                               'row': {v: i for i, (v, ok) in enumerate(zip(meta['ids'], meta['ok'])) if ok}}
+            info_if_rank_zero(self.log, f"gain_aug cache: {len(self.gain_cache['row'])} clips x gains {meta['gains_db']} dB, "
+                                        f"t ~ logit-normal{self.gain_aug_t}")
+        elif self.gain_aug_prob > 0:
             from core.ext.autoencoder.autoencoder import AutoEncoderModule
             assert mode == '16k', 'gain augmentation is implemented for the 16k log10-mel VAE'
             self.gain_ae = AutoEncoderModule(vae_ckpt_path=cfg['vae_16k_ckpt'],
@@ -317,7 +330,7 @@ class Runner:
         cond = cond or {}
         aug_sel = None
         if self.gain_aug_prob > 0:
-            a_mean, a_std, cond, aug_sel = self.gain_augment(a_mean, a_std, cond)
+            a_mean, a_std, cond, aug_sel = self.gain_augment(a_mean, a_std, cond, ids=cond.pop('_ids', None))
         # sample
         a_randn = torch.empty_like(a_mean).normal_(generator=self.rng)
         x1 = a_mean + a_std * a_randn
@@ -330,6 +343,9 @@ class Runner:
                               generator=self.rng,
                               m=self.log_normal_sampling_mean,
                               s=self.log_normal_sampling_scale)
+        if aug_sel is not None and aug_sel.any() and self.gain_aug_t[0] is not None:
+            t_aug = log_normal_sample(x1, generator=self.rng, m=float(self.gain_aug_t[0]), s=self.gain_aug_t[1])
+            t = torch.where(aug_sel, t_aug, t)
         x0, x1, xt, (clip_f, sync_f, text_f) = self.fm.get_x0_xt_c(x1,
                                                                    t,
                                                                    Cs=[clip_f, sync_f, text_f],
@@ -390,7 +406,7 @@ class Runner:
         return x1, loss, mean_loss, t
 
     @torch.no_grad()
-    def gain_augment(self, a_mean, a_std, cond):
+    def gain_augment(self, a_mean, a_std, cond, ids=None):
         """Physics-consistent gain augmentation. For a random subset of samples that have object
         physics, scale the target audio amplitude by g and the object velocities by the same g
         (impact sound pressure ~ impact speed; the impulse J = m|dv| scales with it). Video and text
@@ -404,7 +420,23 @@ class Runner:
             return a_mean, a_std, cond, None
         has_phys = pres.flatten(1).any(dim=1) & (v.flatten(1).abs().sum(dim=1) > 0)
         sel = (torch.rand(bs, device=a_mean.device, generator=self.rng) < self.gain_aug_prob) & has_phys
+        if self.gain_cache is not None:
+            rows = [self.gain_cache['row'].get(str(i), -1) for i in (ids or [None] * bs)]
+            sel = sel & torch.tensor([r >= 0 for r in rows], device=sel.device)
         if not sel.any():
+            return a_mean, a_std, cond, sel
+        if self.gain_cache is not None:
+            idx = sel.nonzero().flatten().tolist()
+            K = len(self.gain_cache['gains'])
+            k = torch.randint(0, K, (len(idx),), generator=self.rng, device=sel.device).cpu()
+            z = np.stack([self.gain_cache['lat'][rows[i], int(kk)] for i, kk in zip(idx, k)])
+            a_mean = a_mean.clone()
+            a_mean[sel] = torch.from_numpy(z.astype(np.float32)).to(a_mean.device, a_mean.dtype)
+            g_db = self.gain_cache['gains'][k].to(a_mean.device)
+            g_lin = (10.0 ** (g_db / 20.0)).to(v.dtype)
+            v = v.clone()
+            v[sel] = v[sel] * g_lin.view(-1, *([1] * (v.dim() - 1)))
+            cond = dict(cond); cond['velocity_f'] = v
             return a_mean, a_std, cond, sel
         lo, hi = self.gain_aug_db
         g_db = torch.rand(int(sel.sum()), device=a_mean.device, generator=self.rng) * (hi - lo) + lo
@@ -540,6 +572,8 @@ class Runner:
 
             # Extract object conditions.
             cond = self._extract_object_cond(data)
+            if self.gain_cache is not None:
+                cond['_ids'] = list(data['id'])
             # Keep video_exist in cond so it can be used for object CFG masking.
             try:
                 cond['video_exist'] = video_exist  # (B,) bool
@@ -551,7 +585,7 @@ class Runner:
                 unmasked_clip_f = clip_f.clone()
                 unmasked_sync_f = sync_f.clone()
                 unmasked_text_f = text_f.clone()
-                unmasked_cond = {k: v.clone() for k, v in cond.items()}
+                unmasked_cond = {k: (v.clone() if torch.is_tensor(v) else v) for k, v in cond.items() if k != "_ids"}
             # Forward / loss timing (excludes optimizer update)
             with io_timer('forward_train'):
                 x1, loss, mean_loss, t = self.train_fn(clip_f, sync_f, text_f, a_mean, a_std, cond=cond)

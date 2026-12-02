@@ -1,0 +1,9 @@
+# @package _global_
+# PAVAS baseline with the same v5 gain augmentation (precomputed exact-gain latents, small-t sampling for
+# augmented samples) but the original PAVAS architecture (no level path, no PAVAS++ changes).
+defaults:
+  - /train/pavas3_impact20
+  - _self_
+
+exp_id: pavas5_impact20
+gain_aug: { prob: 0.5, cache: '${feat_root}/gain_cache', t_mean: -1.5, t_scale: 1.0 }

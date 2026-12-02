@@ -1,0 +1,12 @@
+# @package _global_
+# PAVAS++ v5 = v4 (zero-init Δ-mod, physics LR x10, transient loss, level path) with the gain augmentation
+# fixed: (1) targets are precomputed latents of the exactly gain-scaled audio (mel + g/20 before the VAE
+# encoder; tools/pavas_pp/precompute_gain_latents.py), no lossy decode/encode round trip; (2) augmented
+# samples draw t from logit-normal(-1.5, 1): the global level is readable from x_t at moderate t, so
+# only small-t training forces it to come from the physics input (v3/v4 learned no level control).
+defaults:
+  - /train/pavaspp4_impact20
+  - _self_
+
+exp_id: pavaspp5_impact20
+gain_aug: { prob: 0.5, cache: '${feat_root}/gain_cache', t_mean: -1.5, t_scale: 1.0 }
