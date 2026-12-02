@@ -1,0 +1,18 @@
+# v3 models (gain augmentation). Velocity sweep = controllability curve (ideal: +6 dB per doubling).
+t_pavaspp3           eval/pavaspp_impact20  /dev/shm/shangjung/runs/pavaspp3_impact20/pavaspp3_impact20_ema_final.pth
+t_pavas3             eval/pavas_impact20    /dev/shm/shangjung/runs/pavas3_impact20/pavas3_impact20_ema_final.pth
+t_pavaspp3_v4        eval/pavaspp_impact20  /dev/shm/shangjung/runs/pavaspp3_impact20/pavaspp3_impact20_ema_final.pth object_cond.inference_scale.velocity=4
+t_pavas3_v4          eval/pavas_impact20    /dev/shm/shangjung/runs/pavas3_impact20/pavas3_impact20_ema_final.pth object_cond.inference_scale.velocity=4
+t_pavaspp3_v025      eval/pavaspp_impact20  /dev/shm/shangjung/runs/pavaspp3_impact20/pavaspp3_impact20_ema_final.pth object_cond.inference_scale.velocity=0.25
+t_pavas3_v025        eval/pavas_impact20    /dev/shm/shangjung/runs/pavas3_impact20/pavas3_impact20_ema_final.pth object_cond.inference_scale.velocity=0.25
+t_pavaspp3_v2        eval/pavaspp_impact20  /dev/shm/shangjung/runs/pavaspp3_impact20/pavaspp3_impact20_ema_final.pth object_cond.inference_scale.velocity=2
+t_pavas3_v2          eval/pavas_impact20    /dev/shm/shangjung/runs/pavas3_impact20/pavas3_impact20_ema_final.pth object_cond.inference_scale.velocity=2
+t_pavaspp3_v05       eval/pavaspp_impact20  /dev/shm/shangjung/runs/pavaspp3_impact20/pavaspp3_impact20_ema_final.pth object_cond.inference_scale.velocity=0.5
+t_pavas3_v05         eval/pavas_impact20    /dev/shm/shangjung/runs/pavas3_impact20/pavas3_impact20_ema_final.pth object_cond.inference_scale.velocity=0.5
+gh_pavaspp3          eval/gh_pavaspp        /dev/shm/shangjung/runs/pavaspp3_impact20/pavaspp3_impact20_ema_final.pth
+gh_pavas3            eval/gh_pavas          /dev/shm/shangjung/runs/pavas3_impact20/pavas3_impact20_ema_final.pth
+t_pavaspp3_mv0       eval/pavaspp_impact20  /dev/shm/shangjung/runs/pavaspp3_impact20/pavaspp3_impact20_ema_final.pth object_cond.inference_scale.mass=0.0 object_cond.inference_scale.velocity=0.0
+t_pavas3_mv0         eval/pavas_impact20    /dev/shm/shangjung/runs/pavas3_impact20/pavas3_impact20_ema_final.pth object_cond.inference_scale.mass=0.0 object_cond.inference_scale.velocity=0.0
+t_pavaspp3_phys7     eval/pavaspp_impact20  /dev/shm/shangjung/runs/pavaspp3_impact20/pavaspp3_impact20_ema_final.pth +phys_cfg_strength=7.0
+gh_pavaspp3_v4       eval/gh_pavaspp        /dev/shm/shangjung/runs/pavaspp3_impact20/pavaspp3_impact20_ema_final.pth object_cond.inference_scale.velocity=4
+gh_pavaspp3_v025     eval/gh_pavaspp        /dev/shm/shangjung/runs/pavaspp3_impact20/pavaspp3_impact20_ema_final.pth object_cond.inference_scale.velocity=0.25
