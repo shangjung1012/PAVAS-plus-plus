@@ -192,6 +192,22 @@ def main():
     l1 = Runner.transient_weighted_loss(fake, pv, x0, x1)
     print(f'    transient loss: beta=0 equals FM loss; beta=1 weighted {l1.mean():.3f} vs plain {err.mean():.3f}, '
           f'frame-100 error weight share {float(err[:, 100].mean() / err.mean()):.2f}x')
+    # 7. v2 Δ-modulation zero init: physics has no effect at init, but gradients reach the Δ outputs
+    oc3, cfg3 = oc_cfg('train/pavaspp2_impact20')
+    net3 = get_my_mmaudio('small_16k', object_cond_cfg=oc3, use_delta_mod=cfg3.use_delta_mod)
+    with torch.no_grad():
+        net3.final_layer.conv.weight.normal_(std=0.02)
+        net3.final_layer.adaLN_modulation[-1].weight.normal_(std=0.02)
+    clip, sync, text, cond, x, t = fake_inputs(net3, objs)
+    pc3 = net3.preprocess_conditions(clip, sync, text, cond=cond)
+    pn3 = net3.preprocess_conditions(clip, sync, text, cond=cond, object_null_mask=torch.ones(2, dtype=torch.bool))
+    o_c, o_n = net3.predict_flow(x, t, pc3), net3.predict_flow(x, t, pn3)
+    d0 = float((o_c - o_n).abs().max())
+    o_c.pow(2).mean().backward()
+    g = net3.fused_blocks[0].adaLN_modulation_j.proj[-1].weight.grad
+    a = float(net3.fused_blocks[0].alpha_m)
+    print(f'[7] v2 init: alpha {a}, |out(phys) - out(no phys)| = {d0:.2e}, grad |Δ_j out| = {float(g.abs().sum()):.3e}')
+    assert d0 < 1e-5 and a == 1.0 and g.abs().sum() > 0
     print('ALL OK')
 
 

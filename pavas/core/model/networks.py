@@ -527,6 +527,27 @@ class MMAudio(nn.Module):
             else:
                 self.imp_temporal_smooth = None
         # -----------------------------------------
+        # Δ-modulation init (PAVAS++ v2). initialize_weights() above re-initialises every nn.Linear with
+        # xavier, which overwrites AdaLNMixer's intended zero init: the Δ branches then inject random
+        # modulation from step 0 and training shrinks alpha to suppress it (v1: 0.05 -> 0.039; with a
+        # 10x physics LR: 0.05 -> 0.009 in 2k steps). delta_init.zero restores the zero init of the
+        # output layers (adaLN-Zero: no effect at start, the branch grows only where it helps) and
+        # delta_init.alpha sets the gates. Only matters when training from MMAudio weights.
+        dinit = (oc.get('delta_init', {}) if isinstance(oc, dict) else {}) or {}
+        if bool(dinit.get('zero', False)):
+            from core.model.transformer_layers import AdaLNMixer
+            n_zero = 0
+            for mod in self.modules():
+                if isinstance(mod, AdaLNMixer):
+                    nn.init.zeros_(mod.proj[-1].weight); nn.init.zeros_(mod.proj[-1].bias); n_zero += 1
+            a0 = dinit.get('alpha', None)
+            if a0 is not None:
+                for name, prm in self.named_parameters():
+                    if name.rsplit('.', 1)[-1] in ('alpha_m', 'alpha_v', 'alpha_j'):
+                        with torch.no_grad():
+                            prm.fill_(float(a0))
+            if self._is_main_process():
+                log.info(f'delta_init: zeroed {n_zero} AdaLNMixer output layers, alpha={a0}')
         # --------------------------------------------------------------------------------
 
     @staticmethod

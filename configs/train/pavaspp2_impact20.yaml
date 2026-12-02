@@ -11,6 +11,9 @@ defaults:
 
 exp_id: pavaspp2_impact20
 phys_lr_mult: 10.0
+# Δ-modulation output layers zero-initialised (xavier overwrote them in v1), gates at 1 (adaLN-Zero)
+object_cond:
+  delta_init: { zero: true, alpha: 1.0 }
 transient_loss_weight: 1.0
 num_iterations: 20_000
 lr_schedule_steps: [14_000, 18_000]
