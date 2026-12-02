@@ -15,3 +15,9 @@ t_pavaspp_v2       eval/pavaspp_impact20  /project/shangjung/runs/pavaspp_impact
 t_pavaspp_v05      eval/pavaspp_impact20  /project/shangjung/runs/pavaspp_impact20/pavaspp_impact20_ema_final.pth object_cond.inference_scale.velocity=0.5
 t_pavas_m2         eval/pavas_impact20    /project/shangjung/runs/pavas_impact20/pavas_impact20_ema_final.pth object_cond.inference_scale.mass=2.0
 t_pavas_v2         eval/pavas_impact20    /project/shangjung/runs/pavas_impact20/pavas_impact20_ema_final.pth object_cond.inference_scale.velocity=2.0
+# strong-lever sweep (is the physics branch used at all?)
+t_pavaspp_phys15   eval/pavaspp_impact20  /project/shangjung/runs/pavaspp_impact20/pavaspp_impact20_ema_final.pth +phys_cfg_strength=15.0
+t_pavaspp_mv0      eval/pavaspp_impact20  /project/shangjung/runs/pavaspp_impact20/pavaspp_impact20_ema_final.pth object_cond.inference_scale.mass=0.0 object_cond.inference_scale.velocity=0.0
+t_pavaspp_m5       eval/pavaspp_impact20  /project/shangjung/runs/pavaspp_impact20/pavaspp_impact20_ema_final.pth object_cond.inference_scale.mass=5.0
+t_pavaspp_v5       eval/pavaspp_impact20  /project/shangjung/runs/pavaspp_impact20/pavaspp_impact20_ema_final.pth object_cond.inference_scale.velocity=5.0
+gh_pavaspp_phys15  eval/gh_pavaspp        /project/shangjung/runs/pavaspp_impact20/pavaspp_impact20_ema_final.pth +phys_cfg_strength=15.0
