@@ -176,7 +176,8 @@ def main():
         phys = [names[id(p)] for g in groups[1:] for p in g['params']]
         nphys = sum(p.numel() for g in groups[1:] for p in g['params'])
         assert len(groups) == 3 and groups[1]['lr'] == cfg2.learning_rate * cfg2.phys_lr_mult
-        assert sum(len(g['params']) for g in groups) == len(list(net2.parameters()))
+        ntrain = len([p for p in net2.parameters() if p.requires_grad])
+        assert sum(len(g['params']) for g in groups) == ntrain, (sum(len(g['params']) for g in groups), ntrain, len(list(net2.parameters())))
         assert not any(n.startswith(('joint_blocks.0.latent_block.attn', 'audio_input_proj', 'final_layer')) for n in phys)
         print(f'[6] {name}: {len(phys)} physics tensors ({nphys / 1e6:.1f}M) at lr x{cfg2.phys_lr_mult}, '
               f'no-decay {[names[id(p)] for p in groups[2]["params"]][:4]} ...; transient_loss_weight {cfg2.transient_loss_weight}')
