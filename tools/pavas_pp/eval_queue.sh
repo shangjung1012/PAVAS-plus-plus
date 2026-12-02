@@ -20,7 +20,7 @@ while true; do
     mkdir $Q/claims/$name 2>/dev/null || continue
     picked=1
     log "$name: start ($config $rest)"
-    if GPU=$GPU NAME=$name WEIGHTS=$weights CONFIG=$config bash $PP/eval_test.sh $rest > $Q/logs/$name.log 2>&1 \
+    if GPU=$GPU NAME=$name WEIGHTS=$weights CONFIG=$config bash $PP/eval_test.sh $rest < /dev/null > $Q/logs/$name.log 2>&1 \
        && grep -q "Test metrics" $Q/logs/$name.log; then
       touch $Q/done/$name; log "$name: DONE"
     else
