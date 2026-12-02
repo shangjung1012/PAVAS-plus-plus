@@ -17,6 +17,8 @@ from core.utils.dist_utils import local_rank
 # Object-condition builder.
 from core.data.object_conditions import build_vggsound_val_inputs_all_prompts
 import time
+import hashlib
+import os
 
 log = logging.getLogger()
 _condition_gap_counts = defaultdict(int)
@@ -305,7 +307,7 @@ class ExtractedVGG(Dataset):
 
                 # Always merge all prompts (multi-prompt default)
                 t_obj0 = time.perf_counter() if ENABLE_IO_PROFILE else None
-                obj = build_vggsound_val_inputs_all_prompts(
+                obj_kw = dict(
                     video_id=video_id,
                     mass_root=oc['mass_root'],
                     velocity_root=oc['velocity_root'],
@@ -317,6 +319,7 @@ class ExtractedVGG(Dataset):
                     velocity_mode=str(oc.get('velocity_mode', 'scalar')),
                     velocity_smooth_kernel=int(oc.get('velocity_smooth_kernel', 5)),
                 )
+                obj = _cached_object_inputs(obj_kw)
                 if all(getattr(obj, key) is None for key in ('velocity_f', 'mass_f', 'presence', 'obj_patch_attn')):
                     _warn_condition_gap('object_inputs_absent_or_no_moving', video_id)
                 if t_obj0 is not None:
@@ -349,3 +352,28 @@ class ExtractedVGG(Dataset):
 
     def __len__(self):
         return len(self.ids)
+
+
+def _cached_object_inputs(kw: dict):
+    """build_vggsound_val_inputs_all_prompts with an optional on-disk cache (env PAVAS_OBJ_CACHE = dir).
+    The build is deterministic but CPU-heavy (segmentation masks -> patch attention, ~0.4 s/sample) and
+    is otherwise repeated every epoch. Entries are keyed by every argument that changes the result."""
+    root = os.environ.get('PAVAS_OBJ_CACHE')
+    if not root:
+        return build_vggsound_val_inputs_all_prompts(**kw)
+    key = hashlib.sha1(repr(sorted((k, str(v)) for k, v in kw.items())).encode()).hexdigest()[:16]
+    path = Path(root) / f"{kw['video_id']}__{key}.pt"
+    if path.exists():
+        try:
+            return torch.load(path, weights_only=False)
+        except Exception:
+            pass
+    obj = build_vggsound_val_inputs_all_prompts(**kw)
+    try:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        tmp = path.with_suffix(f'.tmp{os.getpid()}')
+        torch.save(obj, tmp)
+        os.replace(tmp, path)
+    except Exception:
+        pass
+    return obj
