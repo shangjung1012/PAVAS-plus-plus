@@ -151,6 +151,9 @@ sampling:
 # classifier-free guidance
 null_condition_probability: 0.1
 null_object_condition_probability: 0.1
+# PAVAS++ v2 recipe (train/pavaspp2_impact20): physics-module LR multiplier, transient-weighted FM loss
+phys_lr_mult: 1.0
+transient_loss_weight: 0.0
 
 cfg_strength: 4.5
 

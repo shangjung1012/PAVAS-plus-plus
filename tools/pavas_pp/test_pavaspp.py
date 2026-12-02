@@ -164,6 +164,33 @@ def main():
     print(f'[5] split(w_phys=w) vs joint max|diff| = {err:.2e}; w_phys=8 changes output by '
           f'{float((stronger - joint).abs().mean()):.3e}')
     assert err < 1e-4
+    # 6. v2 recipe: physics LR group + transient-weighted loss ---------------------------------
+    from core.model.utils.parameter_groups import get_parameter_groups
+    from core.model.flow_matching import FlowMatching
+    from core.runner import Runner
+    for name in ['train/pavas2_impact20', 'train/pavaspp2_impact20']:
+        oc2, cfg2 = oc_cfg(name)
+        net2 = get_my_mmaudio('small_16k', object_cond_cfg=oc2, use_delta_mod=cfg2.use_delta_mod)
+        groups = get_parameter_groups(net2, cfg2)
+        names = {id(p): n for n, p in net2.named_parameters()}
+        phys = [names[id(p)] for g in groups[1:] for p in g['params']]
+        nphys = sum(p.numel() for g in groups[1:] for p in g['params'])
+        assert len(groups) == 3 and groups[1]['lr'] == cfg2.learning_rate * cfg2.phys_lr_mult
+        assert sum(len(g['params']) for g in groups) == len(list(net2.parameters()))
+        assert not any(n.startswith(('joint_blocks.0.latent_block.attn', 'audio_input_proj', 'final_layer')) for n in phys)
+        print(f'[6] {name}: {len(phys)} physics tensors ({nphys / 1e6:.1f}M) at lr x{cfg2.phys_lr_mult}, '
+              f'no-decay {[names[id(p)] for p in groups[2]["params"]][:4]} ...; transient_loss_weight {cfg2.transient_loss_weight}')
+    fake = type('R', (), {})(); fake.fm = FlowMatching(); B, N, C = 3, 250, 20
+    pv, x0, x1 = torch.randn(B, N, C), torch.randn(B, N, C), torch.randn(B, N, C)
+    fake.transient_loss_weight = 0.0
+    l0 = Runner.transient_weighted_loss(fake, pv, x0, x1)
+    assert torch.allclose(l0, fake.fm.loss(pv, x0, x1), atol=1e-6)
+    fake.transient_loss_weight = 1.0
+    x1[:, 100] += 10.0   # a transient at frame 100
+    err = (pv - x1 + x0).pow(2).mean(-1)
+    l1 = Runner.transient_weighted_loss(fake, pv, x0, x1)
+    print(f'    transient loss: beta=0 equals FM loss; beta=1 weighted {l1.mean():.3f} vs plain {err.mean():.3f}, '
+          f'frame-100 error weight share {float(err[:, 100].mean() / err.mean()):.2f}x')
     print('ALL OK')
 
 

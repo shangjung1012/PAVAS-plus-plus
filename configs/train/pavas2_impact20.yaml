@@ -1,0 +1,15 @@
+# @package _global_
+# PAVAS baseline with the v2 physics-LR recipe (phys_lr_mult, 20k it) but no PAVAS++ changes and no
+# transient loss: the fair baseline for train/pavaspp2_impact20.
+defaults:
+  - /train/pavas_impact20
+  - _self_
+
+exp_id: pavas2_impact20
+phys_lr_mult: 10.0
+num_iterations: 20_000
+lr_schedule_steps: [14_000, 18_000]
+eval_interval: 2_500
+save_eval_interval: 10_000
+save_weights_interval: 5_000
+save_checkpoint_interval: 1_000

@@ -1,0 +1,20 @@
+# @package _global_
+# PAVAS++ v2: PAVAS++ with a training recipe that makes the physics branch actually learn.
+# v1 diagnosis (10k it at lr 1e-5): the zero/small-init physics modules barely moved (alpha 0.05 -> 0.039,
+# vel_dir_proj |w| ~ 4e-4); scaling m,v by 0..5 at inference changed the audio by < 0.3 dB.
+#  - phys_lr_mult: physics modules (FiLM branches, Δ-modulation, alpha gates) train at 10x the backbone LR
+#  - transient_loss_weight: flow-matching loss up-weighted on fast-changing (impact) latent frames
+#  - 20k iterations (schedule positions as before)
+defaults:
+  - /train/pavaspp_impact20
+  - _self_
+
+exp_id: pavaspp2_impact20
+phys_lr_mult: 10.0
+transient_loss_weight: 1.0
+num_iterations: 20_000
+lr_schedule_steps: [14_000, 18_000]
+eval_interval: 2_500
+save_eval_interval: 10_000
+save_weights_interval: 5_000
+save_checkpoint_interval: 1_000

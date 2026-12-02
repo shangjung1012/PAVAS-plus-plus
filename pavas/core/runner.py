@@ -145,6 +145,8 @@ class Runner:
         self.null_condition_probability = cfg.null_condition_probability
         # Separate classifier-free dropout probability for object conditions (mass/velocity/patch)
         self.null_object_condition_probability = float(getattr(cfg, 'null_object_condition_probability', 0.0))
+        # PAVAS++ transient-weighted flow-matching loss (0 = plain FM loss)
+        self.transient_loss_weight = float(getattr(cfg, 'transient_loss_weight', 0.0) or 0.0)
         self.cfg_strength = cfg.cfg_strength
         # PAVAS++ split guidance: separate CFG scale for the physics (object) conditions; None = joint CFG.
         _pcs = getattr(cfg, 'phys_cfg_strength', None)
@@ -358,9 +360,26 @@ class Runner:
         except TypeError:
             pred_v = self.network(xt, clip_f, sync_f, text_f, t)
 
-        loss = self.fm.loss(pred_v, x0, x1)
+        if self.transient_loss_weight > 0:
+            loss = self.transient_weighted_loss(pred_v, x0, x1)
+        else:
+            loss = self.fm.loss(pred_v, x0, x1)
         mean_loss = loss.mean()
         return x1, loss, mean_loss, t
+
+    def transient_weighted_loss(self, pred_v: torch.Tensor, x0: torch.Tensor, x1: torch.Tensor) -> torch.Tensor:
+        """Flow-matching loss with more weight on latent frames where the target audio changes fast
+        (impact transients). x1: (B, N, C) normalised target latents. Per frame
+            d_n = ||x1[n] - x1[n-1]||,  w_n = 1 + beta * d_n / mean_n(d),  w normalised to mean 1,
+        so the total loss scale stays that of the plain FM loss. Returns the per-sample loss (B,)."""
+        target_v = x1 - (1 - self.fm.min_sigma) * x0
+        err = (pred_v - target_v).pow(2).mean(dim=-1)                       # (B, N)
+        with torch.no_grad():
+            d = (x1[:, 1:] - x1[:, :-1]).norm(dim=-1)                       # (B, N-1)
+            d = torch.cat([d[:, :1], d], dim=1)                             # (B, N)
+            w = 1 + self.transient_loss_weight * d / d.mean(dim=1, keepdim=True).clamp_min(1e-6)
+            w = w / w.mean(dim=1, keepdim=True)
+        return (w * err).mean(dim=1)
 
     def val_fn(
         self,
