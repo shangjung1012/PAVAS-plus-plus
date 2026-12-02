@@ -1,0 +1,11 @@
+# @package _global_
+# PAVAS++ v4 = v3 (gain augmentation) + level path: per-frame log speed / log impulse through a
+# zero-initialised linear map into the adaLN conditioning, so a velocity scale g becomes an additive
+# log g and the level control is monotone and extrapolates (v3's periodic Fourier speed encoding could not).
+defaults:
+  - /train/pavaspp3_impact20
+  - _self_
+
+exp_id: pavaspp4_impact20
+object_cond:
+  level_path: true

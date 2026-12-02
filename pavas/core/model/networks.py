@@ -105,6 +105,7 @@ class PreprocessedConditions:
     obj_frame_vel: Optional[torch.Tensor] = None    # (B, T_latent_or_obj, Dh)
     obj_frame_imp: Optional[torch.Tensor] = None    # (B, T_latent_or_obj, Dh)  PAVAS++ impulse branch
     obj_global_c: Optional[torch.Tensor] = None     # (B, Dh)
+    obj_level: Optional[torch.Tensor] = None        # (B, T_obj, 3) PAVAS++ v4 log-energy features
 
 # Partially from https://github.com/facebookresearch/DiT
 class MMAudio(nn.Module):
@@ -527,6 +528,17 @@ class MMAudio(nn.Module):
             else:
                 self.imp_temporal_smooth = None
         # -----------------------------------------
+        # PAVAS++ v4 level path: per-frame [log pooled speed, log pooled impulse, object present] ->
+        # zero-initialised Linear -> added to the per-token adaLN conditioning of every block. The Fourier
+        # encoders above are periodic in the (z-scored) speed, so scaling the speed gives an unrelated
+        # embedding and no monotone level control can be learned; here a speed scale g is an additive
+        # shift log g, which a linear map turns into a level change (dB ~ 20 log10 v) that extrapolates.
+        self.oc_level_path = bool(oc.get('level_path', False)) if isinstance(oc, dict) else False
+        if self.oc_level_path:
+            self.level_proj = nn.Linear(3, hidden_dim)
+            nn.init.zeros_(self.level_proj.weight); nn.init.zeros_(self.level_proj.bias)
+        else:
+            self.level_proj = None
         # Δ-modulation init (PAVAS++ v2). initialize_weights() above re-initialises every nn.Linear with
         # xavier, which overwrites AdaLNMixer's intended zero init: the Δ branches then inject random
         # modulation from step 0 and training shrinks alpha to suppress it (v1: 0.05 -> 0.039; with a
@@ -678,6 +690,7 @@ class MMAudio(nn.Module):
 
         # frame-wise mass / vel
         frame_mass, frame_vel, frame_imp = self._build_framewise_object_features(cond)
+        obj_level = self._level_features(cond) if self.level_proj is not None else None
         obj_global_c = self._encode_object_conditions(cond) if self.oc_use_global else None
 
         # Apply object_null_mask in a graph-friendly vectorized form.
@@ -692,6 +705,8 @@ class MMAudio(nn.Module):
             if frame_imp is not None:
                 token_imp = self.empty_obj_frame_imp.expand(bs, frame_imp.size(1), -1)
                 frame_imp = torch.where(m, token_imp, frame_imp)
+            if obj_level is not None:
+                obj_level = obj_level * (~object_null_mask).to(obj_level.dtype).view(bs, 1, 1)
             if obj_global_c is not None:
                 mg = object_null_mask.view(bs, 1)  # (B,1)
                 token_global = self.empty_obj_global.expand(bs, -1)
@@ -701,6 +716,7 @@ class MMAudio(nn.Module):
         pc.obj_frame_vel = frame_vel
         pc.obj_frame_imp = frame_imp
         pc.obj_global_c = obj_global_c
+        pc.obj_level = obj_level
         return pc
 
     def get_delta_gate_stats(self) -> dict[str, float]:
@@ -785,6 +801,10 @@ class MMAudio(nn.Module):
 
         # Prepare base and optional Δ-residuals
         extended_c_base = global_c + sync_f  # (B,N_latent,Dh)
+        if self.level_proj is not None and getattr(conditions, 'obj_level', None) is not None:
+            lv = conditions.obj_level.transpose(1, 2)
+            lv = F.interpolate(lv.float(), size=latent.shape[1], mode='linear', align_corners=False).transpose(1, 2)
+            extended_c_base = extended_c_base + self.level_proj(lv.to(extended_c_base.dtype))
         fam_delta = None
         fvl_delta = None
         fim_delta = None
@@ -1202,6 +1222,24 @@ class MMAudio(nn.Module):
                 raise RuntimeError("Failed to build framewise object features") from exc
             _warn_object_condition_failure('framewise_object_feature_failed', exc)
             return None, None, None
+
+    def _level_features(self, cond: dict) -> Optional[torch.Tensor]:
+        """(B, T, 3): log of the max object speed, log of the max impulse J (both +0.05 offset), and an
+        any-object-present flag, per object frame; zeros where no object is present. Applies the
+        inference-time mass / velocity scales like the main object branch."""
+        v, m, pres = cond.get('velocity_f'), cond.get('mass_f'), cond.get('presence_mask')
+        if v is None or m is None:
+            return None
+        v = v.float() * self.oc_scale_vel
+        m = m.float() * self.oc_scale_mass
+        pres = pres if pres is not None else (v[..., 0].abs() > 0)
+        pf = pres.float()
+        spd = (v[..., 0].clamp_min(0.0) * pf).amax(dim=1)                    # (B,T)
+        J, valid = self.impulse_raw(v, m, pres)
+        jm = (J * valid.float()).amax(dim=1)                                  # (B,T)
+        anyp = pf.amax(dim=1)                                                 # (B,T)
+        feats = torch.stack([torch.log(spd + 0.05), torch.log(jm + 0.05), anyp], dim=-1)
+        return feats * anyp.unsqueeze(-1)
 
     def impulse_raw(self, velocity_f: torch.Tensor, mass_f: torch.Tensor,
                     presence: Optional[torch.Tensor]) -> tuple[torch.Tensor, torch.Tensor]:

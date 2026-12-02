@@ -69,6 +69,7 @@ wandb:
 object_cond:
   # PAVAS++ controllability test: multiply the raw PPE mass / velocity at inference (1.0 = off)
   inference_scale: { mass: 1.0, velocity: 1.0 }
+  level_path: false   # v4: log-speed / log-impulse level path (networks.MMAudio._level_features)
   delta_init: { zero: false, alpha: null }   # v2: zero-init Δ-modulation outputs (see networks.py)
   lambda_mass: 1.0   # scale for mass-conditioned branch added to frame-wise context
   lambda_vel: 1.0    # scale for velocity-conditioned branch added to frame-wise context

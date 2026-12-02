@@ -208,6 +208,22 @@ def main():
     a = float(net3.fused_blocks[0].alpha_m)
     print(f'[7] v2 init: alpha {a}, |out(phys) - out(no phys)| = {d0:.2e}, grad |Δ_j out| = {float(g.abs().sum()):.3e}')
     assert d0 < 1e-5 and a == 1.0 and g.abs().sum() > 0
+    # 8. v4 level path: zero effect at init; a velocity scale g shifts the speed feature by log g
+    oc4, cfg4 = oc_cfg('train/pavaspp4_impact20')
+    net4 = get_my_mmaudio('small_16k', object_cond_cfg=oc4, use_delta_mod=cfg4.use_delta_mod)
+    assert net4.level_proj is not None and float(net4.level_proj.weight.abs().sum()) == 0
+    clip, sync, text, cond, x, t = fake_inputs(net4, objs)
+    lv1 = net4._level_features(cond)
+    net4.oc_scale_vel = 2.0
+    lv2 = net4._level_features(cond)
+    net4.oc_scale_vel = 1.0
+    on = lv1[..., 2] > 0
+    sh = (lv2[..., 0] - lv1[..., 0])[on]
+    big = (lv1[..., 0][on] > 0.5)
+    print(f'[8] v4 level features {tuple(lv1.shape)}: present frames {int(on.sum())}; x2 speed shifts log-speed by '
+          f'{float(sh[big].mean()):.3f} (log 2 = {float(np.log(2)):.3f}) on fast frames; null mask zeroes it: '
+          f'{bool((net4.preprocess_conditions(clip, sync, text, cond=cond, object_null_mask=torch.ones(2, dtype=torch.bool)).obj_level == 0).all())}')
+    assert abs(float(sh[big].mean()) - float(np.log(2))) < 0.05
     print('ALL OK')
 
 
