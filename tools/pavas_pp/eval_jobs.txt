@@ -1,0 +1,17 @@
+# name  config  weights  [overrides]      (cfg_strength 4.5 everywhere; EMA-synthesised final weights)
+t_pavas            eval/pavas_impact20    /project/shangjung/runs/pavas_impact20/pavas_impact20_ema_final.pth
+t_pavaspp          eval/pavaspp_impact20  /project/shangjung/runs/pavaspp_impact20/pavaspp_impact20_ema_final.pth
+gh_pavas           eval/gh_pavas          /project/shangjung/runs/pavas_impact20/pavas_impact20_ema_final.pth
+gh_pavaspp         eval/gh_pavaspp        /project/shangjung/runs/pavaspp_impact20/pavaspp_impact20_ema_final.pth
+t_mmaudio          eval/pavas_impact20    /project/shangjung/PAVAS/weights/mmaudio_small_16k.pth use_delta_mod=false data.ExtractedVGG_test.object_cond.enabled=false
+t_pavaspp_phys7    eval/pavaspp_impact20  /project/shangjung/runs/pavaspp_impact20/pavaspp_impact20_ema_final.pth +phys_cfg_strength=7.0
+t_pavaspp_phys2    eval/pavaspp_impact20  /project/shangjung/runs/pavaspp_impact20/pavaspp_impact20_ema_final.pth +phys_cfg_strength=2.0
+t_pavas_phys7      eval/pavas_impact20    /project/shangjung/runs/pavas_impact20/pavas_impact20_ema_final.pth +phys_cfg_strength=7.0
+gh_pavaspp_phys7   eval/gh_pavaspp        /project/shangjung/runs/pavaspp_impact20/pavaspp_impact20_ema_final.pth +phys_cfg_strength=7.0
+gh_mmaudio         eval/gh_pavas          /project/shangjung/PAVAS/weights/mmaudio_small_16k.pth use_delta_mod=false data.ExtractedVGG_test.object_cond.enabled=false
+t_pavaspp_m2       eval/pavaspp_impact20  /project/shangjung/runs/pavaspp_impact20/pavaspp_impact20_ema_final.pth object_cond.inference_scale.mass=2.0
+t_pavaspp_m05      eval/pavaspp_impact20  /project/shangjung/runs/pavaspp_impact20/pavaspp_impact20_ema_final.pth object_cond.inference_scale.mass=0.5
+t_pavaspp_v2       eval/pavaspp_impact20  /project/shangjung/runs/pavaspp_impact20/pavaspp_impact20_ema_final.pth object_cond.inference_scale.velocity=2.0
+t_pavaspp_v05      eval/pavaspp_impact20  /project/shangjung/runs/pavaspp_impact20/pavaspp_impact20_ema_final.pth object_cond.inference_scale.velocity=0.5
+t_pavas_m2         eval/pavas_impact20    /project/shangjung/runs/pavas_impact20/pavas_impact20_ema_final.pth object_cond.inference_scale.mass=2.0
+t_pavas_v2         eval/pavas_impact20    /project/shangjung/runs/pavas_impact20/pavas_impact20_ema_final.pth object_cond.inference_scale.velocity=2.0
