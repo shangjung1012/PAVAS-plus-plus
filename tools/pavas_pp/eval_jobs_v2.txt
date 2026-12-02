@@ -1,0 +1,16 @@
+# v2 models (zero-init Δ-modulation, physics LR x10, 20k it; PAVAS++ v2 adds transient-weighted loss).
+# Weights live on gpu7's /dev/shm, so run the workers on gpu7 (EVAL_HOME / OUT_BASE in /dev/shm).
+t_pavaspp2         eval/pavaspp_impact20  /dev/shm/shangjung/runs/pavaspp2_impact20/pavaspp2_impact20_ema_final.pth
+t_pavas2           eval/pavas_impact20    /dev/shm/shangjung/runs/pavas2_impact20/pavas2_impact20_ema_final.pth
+gh_pavaspp2        eval/gh_pavaspp        /dev/shm/shangjung/runs/pavaspp2_impact20/pavaspp2_impact20_ema_final.pth
+gh_pavas2          eval/gh_pavas          /dev/shm/shangjung/runs/pavas2_impact20/pavas2_impact20_ema_final.pth
+t_pavaspp2_mv0     eval/pavaspp_impact20  /dev/shm/shangjung/runs/pavaspp2_impact20/pavaspp2_impact20_ema_final.pth object_cond.inference_scale.mass=0.0 object_cond.inference_scale.velocity=0.0
+t_pavas2_mv0       eval/pavas_impact20    /dev/shm/shangjung/runs/pavas2_impact20/pavas2_impact20_ema_final.pth object_cond.inference_scale.mass=0.0 object_cond.inference_scale.velocity=0.0
+t_pavaspp2_m2      eval/pavaspp_impact20  /dev/shm/shangjung/runs/pavaspp2_impact20/pavaspp2_impact20_ema_final.pth object_cond.inference_scale.mass=2.0
+t_pavaspp2_m05     eval/pavaspp_impact20  /dev/shm/shangjung/runs/pavaspp2_impact20/pavaspp2_impact20_ema_final.pth object_cond.inference_scale.mass=0.5
+t_pavaspp2_v2      eval/pavaspp_impact20  /dev/shm/shangjung/runs/pavaspp2_impact20/pavaspp2_impact20_ema_final.pth object_cond.inference_scale.velocity=2.0
+t_pavaspp2_v05     eval/pavaspp_impact20  /dev/shm/shangjung/runs/pavaspp2_impact20/pavaspp2_impact20_ema_final.pth object_cond.inference_scale.velocity=0.5
+t_pavaspp2_phys7   eval/pavaspp_impact20  /dev/shm/shangjung/runs/pavaspp2_impact20/pavaspp2_impact20_ema_final.pth +phys_cfg_strength=7.0
+gh_pavaspp2_phys7  eval/gh_pavaspp        /dev/shm/shangjung/runs/pavaspp2_impact20/pavaspp2_impact20_ema_final.pth +phys_cfg_strength=7.0
+t_pavaspp2_phys2   eval/pavaspp_impact20  /dev/shm/shangjung/runs/pavaspp2_impact20/pavaspp2_impact20_ema_final.pth +phys_cfg_strength=2.0
+t_pavas2_m2        eval/pavas_impact20    /dev/shm/shangjung/runs/pavas2_impact20/pavas2_impact20_ema_final.pth object_cond.inference_scale.mass=2.0
