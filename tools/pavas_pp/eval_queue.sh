@@ -16,6 +16,7 @@ while true; do
     [ -z "${name:-}" ] && continue; [ "${name:0:1}" = "#" ] && continue
     [ -f $Q/done/$name ] && continue
     [ -f "$weights" ] || continue                                   # not trained yet
+    case $config in eval/gh_*) [ -f /project/data/greatest_hits/pavaspp/done/avbench ] || continue ;; esac   # GH inputs not ready
     [ "$(cat $Q/tries/$name 2>/dev/null || echo 0)" -ge 2 ] && continue   # failed twice: leave it
     mkdir $Q/claims/$name 2>/dev/null || continue
     picked=1
