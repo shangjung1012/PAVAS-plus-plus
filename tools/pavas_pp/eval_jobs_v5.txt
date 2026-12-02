@@ -1,0 +1,18 @@
+# v5 models: controllability curve (velocity x0.25..x4), quality at x1, GH demo, baseline knob
+t_pavaspp5          eval/pavaspp_impact20  /dev/shm/shangjung/runs/pavaspp5_impact20/pavaspp5_impact20_ema_final.pth object_cond.level_path=true
+t_pavas5            eval/pavas_impact20    /dev/shm/shangjung/runs/pavas5_impact20/pavas5_impact20_ema_final.pth
+t_pavaspp5_v4      eval/pavaspp_impact20  /dev/shm/shangjung/runs/pavaspp5_impact20/pavaspp5_impact20_ema_final.pth object_cond.level_path=true object_cond.inference_scale.velocity=4
+t_pavaspp5_v025      eval/pavaspp_impact20  /dev/shm/shangjung/runs/pavaspp5_impact20/pavaspp5_impact20_ema_final.pth object_cond.level_path=true object_cond.inference_scale.velocity=0.25
+t_pavaspp5_v2      eval/pavaspp_impact20  /dev/shm/shangjung/runs/pavaspp5_impact20/pavaspp5_impact20_ema_final.pth object_cond.level_path=true object_cond.inference_scale.velocity=2
+t_pavaspp5_v05      eval/pavaspp_impact20  /dev/shm/shangjung/runs/pavaspp5_impact20/pavaspp5_impact20_ema_final.pth object_cond.level_path=true object_cond.inference_scale.velocity=0.5
+t_pavas5_v4        eval/pavas_impact20    /dev/shm/shangjung/runs/pavas5_impact20/pavas5_impact20_ema_final.pth object_cond.inference_scale.velocity=4
+t_pavas5_v025        eval/pavas_impact20    /dev/shm/shangjung/runs/pavas5_impact20/pavas5_impact20_ema_final.pth object_cond.inference_scale.velocity=0.25
+gh_pavaspp5         eval/gh_pavaspp        /dev/shm/shangjung/runs/pavaspp5_impact20/pavaspp5_impact20_ema_final.pth object_cond.level_path=true
+gh_pavaspp5_v4      eval/gh_pavaspp        /dev/shm/shangjung/runs/pavaspp5_impact20/pavaspp5_impact20_ema_final.pth object_cond.level_path=true object_cond.inference_scale.velocity=4
+gh_pavaspp5_v025    eval/gh_pavaspp        /dev/shm/shangjung/runs/pavaspp5_impact20/pavaspp5_impact20_ema_final.pth object_cond.level_path=true object_cond.inference_scale.velocity=0.25
+gh_pavas5           eval/gh_pavas          /dev/shm/shangjung/runs/pavas5_impact20/pavas5_impact20_ema_final.pth
+t_pavaspp5_mv0      eval/pavaspp_impact20  /dev/shm/shangjung/runs/pavaspp5_impact20/pavaspp5_impact20_ema_final.pth object_cond.level_path=true object_cond.inference_scale.mass=0.0 object_cond.inference_scale.velocity=0.0
+t_pavaspp5_m4       eval/pavaspp_impact20  /dev/shm/shangjung/runs/pavaspp5_impact20/pavaspp5_impact20_ema_final.pth object_cond.level_path=true object_cond.inference_scale.mass=4
+t_pavaspp5_phys7    eval/pavaspp_impact20  /dev/shm/shangjung/runs/pavaspp5_impact20/pavaspp5_impact20_ema_final.pth object_cond.level_path=true +phys_cfg_strength=7.0
+t_pavas5_v2        eval/pavas_impact20    /dev/shm/shangjung/runs/pavas5_impact20/pavas5_impact20_ema_final.pth object_cond.inference_scale.velocity=2
+t_pavas5_v05        eval/pavas_impact20    /dev/shm/shangjung/runs/pavas5_impact20/pavas5_impact20_ema_final.pth object_cond.inference_scale.velocity=0.5
