@@ -12,6 +12,7 @@ conda activate pavas
 # EVAL_HOME: alternative HOME holding the av-benchmark model caches (~/.cache) for the in-training evals.
 TR=${TRAIN_ROOT:-/tmp/shangjung}
 [ -n "${EVAL_HOME:-}" ] && export HOME=$EVAL_HOME
+export PAVAS_OBJ_CACHE=${PAVAS_OBJ_CACHE:-$TR/objcache}   # per-clip object-condition cache (see extracted_vgg.py)
 export CUDA_VISIBLE_DEVICES=${GPUS:-0,1} OMP_NUM_THREADS=2 PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True   # batch 64 on one 24 GB card is near the limit
 # rank 0 runs av-benchmark alone at every eval (several minutes) while the other rank waits in the
 # next all-reduce: the default 480 s NCCL heartbeat watchdog aborted a 2-GPU run there.
