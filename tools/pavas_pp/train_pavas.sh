@@ -8,6 +8,10 @@
 set -u
 source /home_nfs/shangjung/env.sh >/dev/null 2>&1
 conda activate pavas
+# TRAIN_ROOT: node-local base for data, run dirs and logs (/dev/shm/shangjung on gpu7, whose disks are full).
+# EVAL_HOME: alternative HOME holding the av-benchmark model caches (~/.cache) for the in-training evals.
+TR=${TRAIN_ROOT:-/tmp/shangjung}
+[ -n "${EVAL_HOME:-}" ] && export HOME=$EVAL_HOME
 export CUDA_VISIBLE_DEVICES=${GPUS:-0,1} OMP_NUM_THREADS=2 PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True   # batch 64 on one 24 GB card is near the limit
 # rank 0 runs av-benchmark alone at every eval (several minutes) while the other rank waits in the
 # next all-reduce: the default 480 s NCCL heartbeat watchdog aborted a 2-GPU run there.
@@ -16,10 +20,10 @@ NG=$(echo $CUDA_VISIBLE_DEVICES | tr , '\n' | wc -l)
 NAME=${RUN_NAME:-pavas_impact20}
 CODE=${CODE:-/project/shangjung/PAVAS}
 CONFIG=${CONFIG:-train/pavas_impact20}
-D=/tmp/shangjung/vggsound
-RUN=/tmp/shangjung/runs/$NAME
-L=/tmp/shangjung/pavas_logs
-mkdir -p $RUN /project/shangjung/runs
+D=$TR/vggsound
+RUN=$TR/runs/$NAME
+L=$TR/pavas_logs/$NAME   # per run: several runs may share a node
+mkdir -p $RUN $L /project/shangjung/runs
 ( while sleep 600; do rsync -a $RUN /project/shangjung/runs/ 2>/dev/null; done ) &
 SYNC=$!
 cd $CODE

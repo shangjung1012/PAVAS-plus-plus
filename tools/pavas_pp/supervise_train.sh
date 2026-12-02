@@ -9,10 +9,12 @@
 # Generic use (defaults = the PAVAS baseline on gpu3 GPU 0/1):
 #   RUN_NAME=pavaspp_impact20 CODE=/project/shangjung/PAVAS-plus-plus CONFIG=train/pavaspp_impact20 \
 #   GPU_POOL="2" bash supervise_train.sh      # one-GPU pool: no 2-GPU switching
-L=/tmp/shangjung/pavas_logs
 RUN_NAME=${RUN_NAME:-pavas_impact20}
-RUN=/tmp/shangjung/runs/$RUN_NAME
-export RUN_NAME CODE=${CODE:-/project/shangjung/PAVAS} CONFIG=${CONFIG:-train/pavas_impact20}
+TR=${TRAIN_ROOT:-/tmp/shangjung}          # node-local base (see train_pavas.sh); EVAL_HOME is passed through
+L=$TR/pavas_logs/$RUN_NAME; mkdir -p $L
+RUN=$TR/runs/$RUN_NAME
+TS=pavas_train_$RUN_NAME                  # tmux session of the training process
+export RUN_NAME TRAIN_ROOT=$TR CODE=${CODE:-/project/shangjung/PAVAS} CONFIG=${CONFIG:-train/pavas_impact20}
 read -r GA GB <<< "${GPU_POOL:-0 1}"     # GB empty = single-GPU pool
 W1=${W1:-14}; W2=${W2:-8}                 # train workers per GPU on 1 / 2 GPUs
 MIN_GPUS=${MIN_GPUS:-1}                   # 2: never fall back to one GPU (model does not fit at batch 64)
@@ -31,7 +33,7 @@ reap(){ local ps_; ps_=$(pgrep -u $(id -u) -f "train.py --config-name $CONFIG ex
   kill -TERM $ps_ 2>/dev/null; sleep 10; kill -KILL $ps_ 2>/dev/null; sleep 3; }
 stop(){ local p=$(pg); kill -TERM -- -$p 2>/dev/null
   for i in $(seq 60); do kill -0 -- -$p 2>/dev/null || break; sleep 2; done
-  kill -KILL -- -$p 2>/dev/null; tmux kill-session -t pavas_train 2>/dev/null; reap; sleep 5; }
+  kill -KILL -- -$p 2>/dev/null; tmux kill-session -t $TS 2>/dev/null; reap; sleep 5; }
 start(){ # start on both pool GPUs if free, else one; returns 1 if none free
   local G W
   if [ -n "$GB" ] && nfree $GA && nfree $GB; then G=$GA,$GB W=$W2
@@ -39,7 +41,7 @@ start(){ # start on both pool GPUs if free, else one; returns 1 if none free
   elif [ -n "$GB" ] && nfree $GB; then G=$GB W=$W1
   elif nfree $GA; then G=$GA W=$W1; else return 1; fi
   mv $L/train_pavas.log $L/train_pavas.log.$(date +%m%d_%H%M%S) 2>/dev/null; rm -f $L/train.pgid
-  tmux new-session -d -s pavas_train "env GPUS=$G NUM_WORKERS=$W RUN_NAME=$RUN_NAME CODE=$CODE CONFIG=$CONFIG bash /project/shangjung/pavas_pp/train_pavas.sh $ARGS > $L/train_pavas.log 2>&1"
+  tmux new-session -d -s $TS "env GPUS=$G NUM_WORKERS=$W RUN_NAME=$RUN_NAME CODE=$CODE CONFIG=$CONFIG TRAIN_ROOT=$TR EVAL_HOME=${EVAL_HOME:-} bash /project/shangjung/pavas_pp/train_pavas.sh $ARGS > $L/train_pavas.log 2>&1"
   for i in $(seq 30); do [ -s $L/train.pgid ] && break; sleep 2; done
   log "started on GPU $G ($W train workers/GPU, pgid $(pg)); resumes from ckpt_last if present"; }
 n=0; c=0; noswitch_until=0
@@ -72,7 +74,7 @@ while true; do
   if ls $RUN/*_ema_final.pth >/dev/null 2>&1; then log "TRAINING DONE ($(ls $RUN/*_ema_final.pth))"; exit 0; fi
   n=$((n+1)); [ $n -gt $MAXRESTART ] && { log "training died $n times, giving up"; exit 1; }
   log "training died at it $(curit) (restart $n/$MAXRESTART): $(grep -av UserWarning $L/train_pavas.log | tail -2 | tr '\n' ' ' | cut -c1-300)"
-  tmux kill-session -t pavas_train 2>/dev/null; reap
+  tmux kill-session -t $TS 2>/dev/null; reap
   sleep 120
   until start; do sleep 30; done
 done
