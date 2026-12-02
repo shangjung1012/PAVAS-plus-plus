@@ -145,7 +145,6 @@ def znorm(x):
 
 def apcc(clips, audio_of, ppe_root, pre, assoc, min_ev, shuffle=False, noise=0.0, seed=0):
     rng = np.random.default_rng(seed)
-    per_class = defaultdict(lambda: ([], []))
     n_vid = n_ev = 0
     pool = []
     for vid, label in clips:
@@ -166,10 +165,30 @@ def apcc(clips, audio_of, ppe_root, pre, assoc, min_ev, shuffle=False, noise=0.0
         k = 0
         for i, (lab, zE, zy) in enumerate(pool):
             pool[i] = (lab, allE[k:k + len(zE)], zy); k += len(zE)
+    LAST['pool'] = pool
+    return class_corr(pool), n_vid, n_ev
+
+
+LAST = {}
+
+
+def class_corr(pool):
+    per_class = defaultdict(lambda: ([], []))
     for lab, zE, zy in pool:
         per_class[lab][0].extend(zE); per_class[lab][1].extend(zy)
-    res = {c: float(np.corrcoef(e, y)[0, 1]) for c, (e, y) in per_class.items() if len(e) >= 3}
-    return res, n_vid, n_ev
+    return {c: float(np.corrcoef(e, y)[0, 1]) for c, (e, y) in per_class.items() if len(e) >= 3}
+
+
+def boot_delta(pool_gt, pool_m, n=300, seed=0):
+    """Bootstrap over videos (within the GT and the model pools): mean and std of APCC-Δ."""
+    rng = np.random.default_rng(seed)
+    out = []
+    for _ in range(n):
+        g = class_corr([pool_gt[i] for i in rng.integers(0, len(pool_gt), len(pool_gt))])
+        m = class_corr([pool_m[i] for i in rng.integers(0, len(pool_m), len(pool_m))])
+        cs = [c for c in g if c in m]
+        out.append(np.mean([abs(g[c] - m[c]) for c in cs]))
+    return float(np.mean(out)), float(np.std(out))
 
 
 def finder(d):
@@ -209,6 +228,7 @@ def main():
              if r['label'] in IMPACT and (keep is None or r['id'] in keep)]
     kw = dict(ppe_root=a.ppe_root, pre=a.pre, assoc=a.assoc, min_ev=a.min_events)
     gt, nv, ne = apcc(clips, finder(a.gt_dir), **kw)
+    pool_gt = LAST['pool']
     out = {'settings': vars(a), 'clips': len(clips), 'gt': {'videos': nv, 'events': ne, 'apcc': gt}, 'models': {}}
     print(f'GT: {nv} videos, {ne} events; APCC_GT mean {np.mean(list(gt.values())):.3f}')
 
@@ -217,6 +237,8 @@ def main():
         return float(np.mean([abs(gt[c] - m[c]) for c in cs])) if cs else float('nan')
     sh, _, _ = apcc(clips, finder(a.gt_dir), shuffle=True, **kw)
     out['gt_shuffled_delta'] = delta(sh)
+    out['gt_vs_gt_boot'] = boot_delta(pool_gt, pool_gt, seed=1)   # resampling noise floor
+    print(f'  noise floor: GT vs bootstrap-resampled GT  APCC-Δ = {out["gt_vs_gt_boot"][0]:.3f} ± {out["gt_vs_gt_boot"][1]:.3f}')
     print(f'  sanity: GT audio vs class-shuffled ΔE  APCC-Δ = {delta(sh):.3f} (0 = no sensitivity)')
     for s in a.noise:
         nz, _, _ = apcc(clips, finder(a.gt_dir), noise=s, **kw)
@@ -224,8 +246,10 @@ def main():
         print(f'  sanity: GT audio, lognormal noise σ={s} on m,v  APCC-Δ = {delta(nz):.3f}')
     for d in a.pred_dir:
         m, nv, ne = apcc(clips, finder(d), **kw)
-        out['models'][d] = {'videos': nv, 'events': ne, 'apcc': m, 'apcc_delta': delta(m)}
-        print(f'{d}: {nv} videos, {ne} events; APCC-Δ = {delta(m):.3f}')
+        bm, bs = boot_delta(pool_gt, LAST['pool'])
+        out['models'][d] = {'videos': nv, 'events': ne, 'apcc': m, 'apcc_delta': delta(m),
+                            'apcc_delta_boot_mean': bm, 'apcc_delta_boot_std': bs}
+        print(f'{d}: {nv} videos, {ne} events; APCC-Δ = {delta(m):.3f}  (bootstrap {bm:.3f} ± {bs:.3f})')
     if a.out:
         Path(a.out).write_text(json.dumps(out, indent=2) + '\n')
 
