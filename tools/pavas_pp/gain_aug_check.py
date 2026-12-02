@@ -88,6 +88,14 @@ def main():
     pres = torch.ones(B, 3, 64, dtype=torch.bool, device=dev)
     pres[:4] = False                                           # no physics -> must not be augmented
     m2, s2, c2, sel = Runner.gain_augment(fake, z, torch.ones_like(z) * 0.1, dict(velocity_f=v, presence_mask=pres))
+    # same call inside bf16 autocast, as in Runner.train_pass
+    fake.rng = torch.Generator(device=dev).manual_seed(0)
+    with torch.amp.autocast('cuda', dtype=torch.bfloat16):
+        m3, _, _, sel3 = Runner.gain_augment(fake, z, torch.ones_like(z) * 0.1, dict(velocity_f=v, presence_mask=pres))
+    with torch.inference_mode():
+        mel_a = ae.decode(m2.transpose(1, 2)); mel_b = ae.decode(m3.transpose(1, 2))
+    print(f'[5] bf16 autocast vs fp32 augmented targets: mel |diff| {float(to_db((mel_a - mel_b).abs()).mean()):.2f} dB, '
+          f'latent |diff|/std {float((m2 - m3).abs().mean() / z.std()):.3f}')
     with torch.inference_mode():
         lvl = lambda zz: to_db(ae.decode(zz.transpose(1, 2))).clamp(min=-100).mean(dim=(1, 2))
         d_lvl = (lvl(m2) - lvl(z))[sel]

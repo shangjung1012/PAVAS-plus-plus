@@ -25,7 +25,10 @@ import torch
 import torchaudio
 from tensordict import TensorDict
 from torch.utils.data import DataLoader, Dataset
-from torchaudio.io import StreamingMediaDecoder
+try:
+    from torchaudio.io import StreamingMediaDecoder
+except ImportError:   # older torchaudio (pavas env)
+    from torchaudio.io import StreamReader as StreamingMediaDecoder
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / 'pavas'))
