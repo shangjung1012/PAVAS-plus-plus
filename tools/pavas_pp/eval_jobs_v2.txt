@@ -1,5 +1,17 @@
 # v2 models (zero-init Δ-modulation, physics LR x10, 20k it; PAVAS++ v2 adds transient-weighted loss).
 # Weights live on gpu7's /dev/shm, so run the workers on gpu7 (EVAL_HOME / OUT_BASE in /dev/shm).
+# primary v2 models = post-hoc EMA at step 3000 (both runs): physics metrics + controllability
+gh_pavaspp2_s3k        eval/gh_pavaspp        /dev/shm/shangjung/snap/pavaspp2_ema_s3000.pth
+gh_pavas2_s3k          eval/gh_pavas          /dev/shm/shangjung/snap/pavas2_ema_s3000.pth
+t_pavaspp2_s3k_m2      eval/pavaspp_impact20  /dev/shm/shangjung/snap/pavaspp2_ema_s3000.pth object_cond.inference_scale.mass=2.0
+t_pavaspp2_s3k_v2      eval/pavaspp_impact20  /dev/shm/shangjung/snap/pavaspp2_ema_s3000.pth object_cond.inference_scale.velocity=2.0
+t_pavaspp2_s3k_m05     eval/pavaspp_impact20  /dev/shm/shangjung/snap/pavaspp2_ema_s3000.pth object_cond.inference_scale.mass=0.5
+t_pavaspp2_s3k_v05     eval/pavaspp_impact20  /dev/shm/shangjung/snap/pavaspp2_ema_s3000.pth object_cond.inference_scale.velocity=0.5
+t_pavaspp2_s3k_phys7   eval/pavaspp_impact20  /dev/shm/shangjung/snap/pavaspp2_ema_s3000.pth +phys_cfg_strength=7.0
+gh_pavaspp2_s3k_phys7  eval/gh_pavaspp        /dev/shm/shangjung/snap/pavaspp2_ema_s3000.pth +phys_cfg_strength=7.0
+t_pavas2_s3k_mv0       eval/pavas_impact20    /dev/shm/shangjung/snap/pavas2_ema_s3000.pth object_cond.inference_scale.mass=0.0 object_cond.inference_scale.velocity=0.0
+gh_pavaspp2_s6k        eval/gh_pavaspp        /dev/shm/shangjung/snap/pavaspp2_ema_s6000.pth
+gh_pavas2_s6k          eval/gh_pavas          /dev/shm/shangjung/snap/pavas2_ema_s6000.pth
 # early-stopped post-hoc EMA (val loss rises from ~it 500; FD from ~it 2.5-5k): evaluate first
 t_pavaspp2_s3k     eval/pavaspp_impact20  /dev/shm/shangjung/snap/pavaspp2_ema_s3000.pth
 t_pavas2_s3k       eval/pavas_impact20    /dev/shm/shangjung/snap/pavas2_ema_s3000.pth
