@@ -8,3 +8,27 @@ t_pavaspp5_v0125    eval/pavaspp_impact20  /dev/shm/shangjung/runs/pavaspp5_impa
 t_pavas5_v0125      eval/pavas_impact20    /dev/shm/shangjung/runs/pavas5_impact20/pavas5_impact20_ema_final.pth object_cond.inference_scale.velocity=0.125
 t_pavaspp5_h025     eval/pavaspp_impact20  /dev/shm/shangjung/runs/pavaspp5_impact20/pavaspp5_impact20_ema_final.pth object_cond.level_path=true object_cond.inference_scale.velocity=0.25 object_cond.inference_scale.vel_from=0.5
 t_pavas5_h025       eval/pavas_impact20    /dev/shm/shangjung/runs/pavas5_impact20/pavas5_impact20_ema_final.pth object_cond.inference_scale.velocity=0.25 object_cond.inference_scale.vel_from=0.5
+# v6/v7: impulse knob (mass / velocity), local edits, material controls (appended; workers wait for the weights)
+t_pavaspp6           eval/pavaspp_impact20  /dev/shm/shangjung/runs/pavaspp6_impact20/pavaspp6_impact20_ema_final.pth object_cond.level_path=true 
+t_pavaspp6_m4        eval/pavaspp_impact20  /dev/shm/shangjung/runs/pavaspp6_impact20/pavaspp6_impact20_ema_final.pth object_cond.level_path=true object_cond.inference_scale.mass=4
+t_pavaspp6_m025      eval/pavaspp_impact20  /dev/shm/shangjung/runs/pavaspp6_impact20/pavaspp6_impact20_ema_final.pth object_cond.level_path=true object_cond.inference_scale.mass=0.25
+t_pavaspp6_v4        eval/pavaspp_impact20  /dev/shm/shangjung/runs/pavaspp6_impact20/pavaspp6_impact20_ema_final.pth object_cond.level_path=true object_cond.inference_scale.velocity=4
+t_pavaspp6_v025      eval/pavaspp_impact20  /dev/shm/shangjung/runs/pavaspp6_impact20/pavaspp6_impact20_ema_final.pth object_cond.level_path=true object_cond.inference_scale.velocity=0.25
+t_pavaspp7           eval/pavaspp_impact20  /dev/shm/shangjung/runs/pavaspp7_impact20/pavaspp7_impact20_ema_final.pth object_cond.level_path=true object_cond.timbre_path=true 
+t_pavaspp7_m4        eval/pavaspp_impact20  /dev/shm/shangjung/runs/pavaspp7_impact20/pavaspp7_impact20_ema_final.pth object_cond.level_path=true object_cond.timbre_path=true object_cond.inference_scale.mass=4
+t_pavaspp7_m025      eval/pavaspp_impact20  /dev/shm/shangjung/runs/pavaspp7_impact20/pavaspp7_impact20_ema_final.pth object_cond.level_path=true object_cond.timbre_path=true object_cond.inference_scale.mass=0.25
+t_pavaspp7_v4        eval/pavaspp_impact20  /dev/shm/shangjung/runs/pavaspp7_impact20/pavaspp7_impact20_ema_final.pth object_cond.level_path=true object_cond.timbre_path=true object_cond.inference_scale.velocity=4
+t_pavaspp7_v025      eval/pavaspp_impact20  /dev/shm/shangjung/runs/pavaspp7_impact20/pavaspp7_impact20_ema_final.pth object_cond.level_path=true object_cond.timbre_path=true object_cond.inference_scale.velocity=0.25
+t_pavaspp7_h4        eval/pavaspp_impact20  /dev/shm/shangjung/runs/pavaspp7_impact20/pavaspp7_impact20_ema_final.pth object_cond.level_path=true object_cond.timbre_path=true object_cond.inference_scale.velocity=4 object_cond.inference_scale.vel_from=0.5
+t_pavaspp7_h025      eval/pavaspp_impact20  /dev/shm/shangjung/runs/pavaspp7_impact20/pavaspp7_impact20_ema_final.pth object_cond.level_path=true object_cond.timbre_path=true object_cond.inference_scale.velocity=0.25 object_cond.inference_scale.vel_from=0.5
+t_pavaspp7_p7        eval/pavaspp_impact20  /dev/shm/shangjung/runs/pavaspp7_impact20/pavaspp7_impact20_ema_final.pth object_cond.level_path=true object_cond.timbre_path=true object_cond.inference_scale.timbre=[0.5833,0.0]
+t_pavaspp7_pm7       eval/pavaspp_impact20  /dev/shm/shangjung/runs/pavaspp7_impact20/pavaspp7_impact20_ema_final.pth object_cond.level_path=true object_cond.timbre_path=true object_cond.inference_scale.timbre=[-0.5833,0.0]
+t_pavaspp7_d80       eval/pavaspp_impact20  /dev/shm/shangjung/runs/pavaspp7_impact20/pavaspp7_impact20_ema_final.pth object_cond.level_path=true object_cond.timbre_path=true object_cond.inference_scale.timbre=[0.0,2.0]
+t_pavaspp7_dm15      eval/pavaspp_impact20  /dev/shm/shangjung/runs/pavaspp7_impact20/pavaspp7_impact20_ema_final.pth object_cond.level_path=true object_cond.timbre_path=true object_cond.inference_scale.timbre=[0.0,-0.375]
+t_pavas6             eval/pavas_impact20    /dev/shm/shangjung/runs/pavas6_impact20/pavas6_impact20_ema_final.pth 
+t_pavas6_m4          eval/pavas_impact20    /dev/shm/shangjung/runs/pavas6_impact20/pavas6_impact20_ema_final.pth object_cond.inference_scale.mass=4
+t_pavas6_m025        eval/pavas_impact20    /dev/shm/shangjung/runs/pavas6_impact20/pavas6_impact20_ema_final.pth object_cond.inference_scale.mass=0.25
+t_pavas6_v4          eval/pavas_impact20    /dev/shm/shangjung/runs/pavas6_impact20/pavas6_impact20_ema_final.pth object_cond.inference_scale.velocity=4
+t_pavas6_v025        eval/pavas_impact20    /dev/shm/shangjung/runs/pavas6_impact20/pavas6_impact20_ema_final.pth object_cond.inference_scale.velocity=0.25
+t_pavas6_h4          eval/pavas_impact20    /dev/shm/shangjung/runs/pavas6_impact20/pavas6_impact20_ema_final.pth object_cond.inference_scale.velocity=4 object_cond.inference_scale.vel_from=0.5
+t_pavas6_h025        eval/pavas_impact20    /dev/shm/shangjung/runs/pavas6_impact20/pavas6_impact20_ema_final.pth object_cond.inference_scale.velocity=0.25 object_cond.inference_scale.vel_from=0.5
