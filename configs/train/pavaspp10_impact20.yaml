@@ -1,0 +1,11 @@
+# @package _global_
+# PAVAS++ v10 = v9 with impulse-equivalent input: the controlled mass reaches every velocity-driven
+# branch as the speed scaled by m_c / m_video (mass branch keeps the video mass), so momentum and impulse
+# in the model equal m_c * v and m_c |dv|: mass and velocity act on the level only through the impulse.
+defaults:
+  - /train/pavaspp9_impact20
+  - _self_
+
+exp_id: pavaspp10_impact20
+object_cond:
+  impulse_equiv: true

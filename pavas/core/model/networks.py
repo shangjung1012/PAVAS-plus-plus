@@ -545,6 +545,13 @@ class MMAudio(nn.Module):
         # the frame-wise mass / impulse branches stays the one estimated from the video; the controlled mass
         # comes in as cond['mass_level'] (training augmentation) or via inference_scale.mass.
         self.oc_mass_level_only = bool(oc.get('mass_level_only', False)) if isinstance(oc, dict) else False
+        # v10: impulse-equivalent input. The sound level depends on the impulse J = m |dv|, so a controlled
+        # mass m_c (cond.mass_level or inference_scale.mass) enters every velocity-driven branch as the speed
+        # scaled by m_c / m_video, while the mass branch keeps the video mass: momentum m_video * v * r = m_c v
+        # and impulse m_video |d(v r)| = m_c |dv|, i.e. mass and velocity act on the sound only through J.
+        self.oc_impulse_equiv = bool(oc.get('impulse_equiv', False)) if isinstance(oc, dict) else False
+        if self.oc_impulse_equiv:
+            self.oc_mass_level_only = True
         if self.oc_level_path:
             self.level_proj = nn.Linear(4 if self.oc_level_momentum else 3, hidden_dim)
             nn.init.zeros_(self.level_proj.weight); nn.init.zeros_(self.level_proj.bias)
@@ -1007,6 +1014,10 @@ class MMAudio(nn.Module):
             mass_f = mass_f * self.oc_scale_mass
         if velocity_f is not None and self.oc_scale_vel != 1.0:
             velocity_f = self._scale_velocity(velocity_f)
+        if velocity_f is not None and self.oc_impulse_equiv:
+            r = self._impulse_ratio(cond)
+            if r is not None:
+                velocity_f = velocity_f * r.unsqueeze(-1).to(velocity_f.dtype)
 
         if clip_patches is None:
             return None, None, None
@@ -1256,6 +1267,16 @@ class MMAudio(nn.Module):
             _warn_object_condition_failure('framewise_object_feature_failed', exc)
             return None, None, None
 
+    def _impulse_ratio(self, cond: dict) -> Optional[torch.Tensor]:
+        """(B, O, 1): controlled mass / video mass (1 where the video mass is not positive), or None."""
+        mv = cond.get('mass_f')
+        if mv is None:
+            return None
+        mc = cond.get('mass_level')
+        mc = (mv if mc is None else mc).float() * self.oc_scale_mass
+        mv = mv.float()
+        return torch.where(mv > 0, mc / mv.clamp_min(1e-6), torch.ones_like(mv))
+
     def _scale_velocity(self, v: torch.Tensor) -> torch.Tensor:
         """Inference-time velocity scale on (B, O, T, C) velocities, optionally only for frames t >= vel_from*T."""
         if self.oc_scale_vel == 1.0:
@@ -1272,12 +1293,19 @@ class MMAudio(nn.Module):
         any-object-present flag, per object frame; zeros where no object is present. Applies the
         inference-time mass / velocity scales like the main object branch."""
         v, m, pres = cond.get('velocity_f'), cond.get('mass_f'), cond.get('presence_mask')
-        if self.oc_mass_level_only and cond.get('mass_level') is not None:
-            m = cond['mass_level']
         if v is None or m is None:
             return None
-        v = self._scale_velocity(v.float())
-        m = m.float() * self.oc_scale_mass
+        if self.oc_impulse_equiv:
+            r = self._impulse_ratio(cond)
+            v = self._scale_velocity(v.float())
+            if r is not None:
+                v = v * r.unsqueeze(-1).float()
+            m = m.float()
+        else:
+            if self.oc_mass_level_only and cond.get('mass_level') is not None:
+                m = cond['mass_level']
+            v = self._scale_velocity(v.float())
+            m = m.float() * self.oc_scale_mass
         pres = pres if pres is not None else (v[..., 0].abs() > 0)
         pf = pres.float()
         spd = (v[..., 0].clamp_min(0.0) * pf).amax(dim=1)                    # (B,T)
