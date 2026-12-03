@@ -1,6 +1,6 @@
 """Controllability curve: loudness of generated audio vs. the inference-time velocity scale.
 
-For a model evaluated at velocity scales s (runs <prefix>_v4, _v2, _v05, _v025 next to the x1 run
+For a model evaluated at velocity scales s (runs <prefix>_v8, _v4, _v2, _v05, _v025, _v0125 next to the x1 run
 <prefix>), per clip and paired with the x1 output (same seeds):
   dL(s) = RMS level (dB) - RMS level at x1
 The fitted slope (dB per doubling of the velocity) and R^2 come from least squares over log2 s.
@@ -14,7 +14,7 @@ from pathlib import Path
 import librosa
 import numpy as np
 
-SCALES = {'v025': 0.25, 'v05': 0.5, 'v2': 2.0, 'v4': 4.0}
+SCALES = {'v0125': 0.125, 'v025': 0.25, 'v05': 0.5, 'v2': 2.0, 'v4': 4.0, 'v8': 8.0}
 
 
 def rms_db(p):
