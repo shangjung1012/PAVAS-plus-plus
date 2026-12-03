@@ -156,6 +156,10 @@ class Runner:
         # velocity part, so the level can only be explained consistently through the impulse. [1,0,0] = v5.
         sp = [float(x) for x in (ga.get('split', None) or [1.0, 0.0, 0.0])]
         self.gain_aug_split = torch.tensor(sp) / sum(sp)
+        # v7 time-local gain: for this fraction of the augmented samples the gain (and the velocity scale) is
+        # applied only after (or only before) a random cut in [15%, 85%] of the clip, so the level has to follow
+        # the per-frame physics instead of a clip-level statistic. Velocity only (mass is per object, static).
+        self.gain_aug_seg = float(ga.get('seg_prob', 0.0) or 0.0)
         self.gain_ae = None
         self.gain_cache = None
         # v5: t of augmented samples drawn from logit-normal(t_mean, t_scale): small t forces the level
@@ -450,7 +454,15 @@ class Runner:
         cond = dict(cond); cond['timbre'] = tb
         return a_mean, cond, sel
 
-    def _scale_physics(self, cond, sel, g_db):
+    @staticmethod
+    def _seg_mask(T, seg):
+        """(n, T) bool: frames that carry the gain. Rows that are not time-local are all True."""
+        is_seg, cut, after = seg
+        tc = (torch.arange(T, device=cut.device, dtype=torch.float32) + 0.5) / T
+        m = torch.where(after.unsqueeze(1), tc.unsqueeze(0) >= cut.unsqueeze(1), tc.unsqueeze(0) < cut.unsqueeze(1))
+        return m | ~is_seg.unsqueeze(1)
+
+    def _scale_physics(self, cond, sel, g_db, seg=None):
         """Scale the physics of the selected samples so that the impulse J = m|dv| changes by g_db (dB):
         velocity by u*g, mass by (1-u)*g, u per sample from the split (1 = velocity only, 0 = mass only,
         U(0,1) = mixed). Samples without a positive mass on a present object always use u = 1."""
@@ -465,9 +477,14 @@ class Runner:
             pm = pres.any(dim=2) if pres is not None else torch.ones(m.shape[:2], dtype=torch.bool, device=dev)
             m_ok = ((m[..., 0] > 0) & pm).any(dim=1)[sel]
             u = torch.where(m_ok, u, torch.ones_like(u))
+        if seg is not None:
+            u = torch.where(seg[0], torch.ones_like(u), u)                       # time-local: velocity only
         g_db = g_db.to(dev).float()
-        gv = (10.0 ** (u * g_db / 20.0)).to(v.dtype)
-        v = v.clone(); v[sel] = v[sel] * gv.view(-1, *([1] * (v.dim() - 1)))
+        gv = (10.0 ** (u * g_db / 20.0)).to(v.dtype).view(-1, *([1] * (v.dim() - 1)))   # (n,1,1,1)
+        if seg is not None:                                                       # v: (B, O, T, C)
+            fm = self._seg_mask(v.shape[2], seg).to(v.dtype).view(-1, 1, v.shape[2], 1)
+            gv = 1.0 + (gv - 1.0) * fm
+        v = v.clone(); v[sel] = v[sel] * gv
         cond = dict(cond); cond['velocity_f'] = v
         if m is not None and bool((u < 1).any()):
             gm = (10.0 ** ((1 - u) * g_db / 20.0)).to(m.dtype)
@@ -499,10 +516,20 @@ class Runner:
             K = len(self.gain_cache['gains'])
             k = torch.randint(0, K, (len(idx),), generator=self.rng, device=sel.device).cpu()
             z = np.stack([self.gain_cache['lat'][rows[i], int(kk)] for i, kk in zip(idx, k)])
-            a_mean = a_mean.clone()
-            a_mean[sel] = torch.from_numpy(z.astype(np.float32)).to(a_mean.device, a_mean.dtype)
+            zg = torch.from_numpy(z.astype(np.float32)).to(a_mean.device, a_mean.dtype)
             g_db = self.gain_cache['gains'][k].to(a_mean.device)
-            cond = self._scale_physics(cond, sel, g_db)
+            seg = None
+            if self.gain_aug_seg > 0:
+                n, dev = len(idx), a_mean.device
+                is_seg = torch.rand(n, device=dev, generator=self.rng) < self.gain_aug_seg
+                cut = torch.rand(n, device=dev, generator=self.rng) * 0.7 + 0.15
+                after = torch.rand(n, device=dev, generator=self.rng) < 0.5
+                seg = (is_seg, cut, after)
+                lm = self._seg_mask(a_mean.shape[1], seg)                      # (n, T_lat) True = gained
+                zg = torch.where(lm.unsqueeze(-1), zg, a_mean[sel])
+            a_mean = a_mean.clone()
+            a_mean[sel] = zg
+            cond = self._scale_physics(cond, sel, g_db, seg=seg)
             return a_mean, a_std, cond, sel
         lo, hi = self.gain_aug_db
         g_db = torch.rand(int(sel.sum()), device=a_mean.device, generator=self.rng) * (hi - lo) + lo

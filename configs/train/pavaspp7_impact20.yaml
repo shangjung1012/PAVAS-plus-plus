@@ -10,3 +10,4 @@ exp_id: pavaspp7_impact20
 object_cond:
   timbre_path: true
 timbre_aug: { prob: 0.3, cache: '${feat_root}/timbre_cache' }
+gain_aug: { seg_prob: 0.5 }   # half of the gain-augmented samples: gain only after / before a random cut (local control)
