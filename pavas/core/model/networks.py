@@ -106,6 +106,7 @@ class PreprocessedConditions:
     obj_frame_imp: Optional[torch.Tensor] = None    # (B, T_latent_or_obj, Dh)  PAVAS++ impulse branch
     obj_global_c: Optional[torch.Tensor] = None     # (B, Dh)
     obj_level: Optional[torch.Tensor] = None        # (B, T_obj, 3) PAVAS++ v4 log-energy features
+    obj_timbre: Optional[torch.Tensor] = None       # (B, 2) PAVAS++ v7 material controls [pitch oct, damping]
 
 # Partially from https://github.com/facebookresearch/DiT
 class MMAudio(nn.Module):
@@ -541,6 +542,17 @@ class MMAudio(nn.Module):
             nn.init.zeros_(self.level_proj.weight); nn.init.zeros_(self.level_proj.bias)
         else:
             self.level_proj = None
+        # PAVAS++ v7 material controls: per-clip [pitch shift (octaves), extra damping (/40 dB/s at 1 kHz)],
+        # 0 = the material as seen in the video. Zero-initialised Linear -> added to the adaLN conditioning.
+        # Trained with timbre-edited targets (runner.timbre_augment); at inference set by
+        # object_cond.inference_scale.timbre=[pitch_oct, damping].
+        self.oc_timbre_path = bool(oc.get('timbre_path', False)) if isinstance(oc, dict) else False
+        self.oc_timbre_default = [float(x) for x in (isc.get('timbre', None) or [0.0, 0.0])]
+        if self.oc_timbre_path:
+            self.timbre_proj = nn.Linear(2, hidden_dim)
+            nn.init.zeros_(self.timbre_proj.weight); nn.init.zeros_(self.timbre_proj.bias)
+        else:
+            self.timbre_proj = None
         # Δ-modulation init (PAVAS++ v2). initialize_weights() above re-initialises every nn.Linear with
         # xavier, which overwrites AdaLNMixer's intended zero init: the Δ branches then inject random
         # modulation from step 0 and training shrinks alpha to suppress it (v1: 0.05 -> 0.039; with a
@@ -693,6 +705,12 @@ class MMAudio(nn.Module):
         # frame-wise mass / vel
         frame_mass, frame_vel, frame_imp = self._build_framewise_object_features(cond)
         obj_level = self._level_features(cond) if self.level_proj is not None else None
+        obj_timbre = None
+        if self.timbre_proj is not None:
+            obj_timbre = cond.get('timbre')
+            if obj_timbre is None:
+                obj_timbre = torch.tensor(self.oc_timbre_default, device=clip_f.device).expand(bs, 2)
+            obj_timbre = obj_timbre.float()
         obj_global_c = self._encode_object_conditions(cond) if self.oc_use_global else None
 
         # Apply object_null_mask in a graph-friendly vectorized form.
@@ -709,6 +727,8 @@ class MMAudio(nn.Module):
                 frame_imp = torch.where(m, token_imp, frame_imp)
             if obj_level is not None:
                 obj_level = obj_level * (~object_null_mask).to(obj_level.dtype).view(bs, 1, 1)
+            if obj_timbre is not None:
+                obj_timbre = obj_timbre * (~object_null_mask).to(obj_timbre.dtype).view(bs, 1)
             if obj_global_c is not None:
                 mg = object_null_mask.view(bs, 1)  # (B,1)
                 token_global = self.empty_obj_global.expand(bs, -1)
@@ -719,6 +739,7 @@ class MMAudio(nn.Module):
         pc.obj_frame_imp = frame_imp
         pc.obj_global_c = obj_global_c
         pc.obj_level = obj_level
+        pc.obj_timbre = obj_timbre
         return pc
 
     def get_delta_gate_stats(self) -> dict[str, float]:
@@ -807,6 +828,8 @@ class MMAudio(nn.Module):
             lv = conditions.obj_level.transpose(1, 2)
             lv = F.interpolate(lv.float(), size=latent.shape[1], mode='linear', align_corners=False).transpose(1, 2)
             extended_c_base = extended_c_base + self.level_proj(lv.to(extended_c_base.dtype))
+        if self.timbre_proj is not None and getattr(conditions, 'obj_timbre', None) is not None:
+            extended_c_base = extended_c_base + self.timbre_proj(conditions.obj_timbre.to(extended_c_base.dtype)).unsqueeze(1)
         fam_delta = None
         fvl_delta = None
         fim_delta = None

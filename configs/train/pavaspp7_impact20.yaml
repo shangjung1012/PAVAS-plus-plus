@@ -1,0 +1,12 @@
+# @package _global_
+# PAVAS++ v7 = v6 (impulse-consistent gain augmentation) + material controls: a per-clip
+# [pitch shift (octaves), extra damping (/40 dB/s at 1 kHz)] input trained on pitch-scaled / damped
+# versions of the real audio (tools/pavas_pp/precompute_timbre_latents.py).
+defaults:
+  - /train/pavaspp6_impact20
+  - _self_
+
+exp_id: pavaspp7_impact20
+object_cond:
+  timbre_path: true
+timbre_aug: { prob: 0.3, cache: '${feat_root}/timbre_cache' }

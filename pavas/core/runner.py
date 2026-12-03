@@ -179,6 +179,18 @@ class Runner:
             del self.gain_ae.vocoder
             self.gain_ae = self.gain_ae.cuda().eval()
             info_if_rank_zero(self.log, f'gain_aug: prob {self.gain_aug_prob}, gain {self.gain_aug_db} dB')
+        # PAVAS++ v7 material controls: timbre-edited targets + their [pitch oct, damping] condition
+        ta = getattr(cfg, 'timbre_aug', None) or {}
+        self.timbre_aug_prob = float(ta.get('prob', 0.0) or 0.0) if for_training else 0.0
+        self.timbre_cache = None
+        if self.timbre_aug_prob > 0:
+            import json as _json
+            meta = _json.load(open(Path(ta['cache']) / 'train_timbre_meta.json'))
+            self.timbre_cache = {'lat': np.load(Path(ta['cache']) / 'train_timbre_latents.npy', mmap_mode='r'),
+                                 'cond': torch.tensor(meta['cond'], dtype=torch.float32),
+                                 'row': {v: i for i, (v, ok) in enumerate(zip(meta['ids'], meta['ok'])) if ok}}
+            info_if_rank_zero(self.log, f"timbre_aug: prob {self.timbre_aug_prob}, {len(self.timbre_cache['row'])} clips "
+                                        f"x variants {meta['variants']}")
         self.cfg_strength = cfg.cfg_strength
         # PAVAS++ split guidance: separate CFG scale for the physics (object) conditions; None = joint CFG.
         _pcs = getattr(cfg, 'phys_cfg_strength', None)
@@ -334,8 +346,12 @@ class Runner:
     ) -> tuple[torch.Tensor, torch.Tensor, torch.Tensor, torch.Tensor]:
         cond = cond or {}
         aug_sel = None
+        ids = cond.pop('_ids', None)
         if self.gain_aug_prob > 0:
-            a_mean, a_std, cond, aug_sel = self.gain_augment(a_mean, a_std, cond, ids=cond.pop('_ids', None))
+            a_mean, a_std, cond, aug_sel = self.gain_augment(a_mean, a_std, cond, ids=ids)
+        if self.timbre_cache is not None:
+            a_mean, cond, t_sel = self.timbre_augment(a_mean, cond, ids, exclude=aug_sel)
+            aug_sel = t_sel if aug_sel is None else (aug_sel | t_sel)
         # sample
         a_randn = torch.empty_like(a_mean).normal_(generator=self.rng)
         x1 = a_mean + a_std * a_randn
@@ -411,6 +427,29 @@ class Runner:
         return x1, loss, mean_loss, t
 
     @torch.no_grad()
+    def timbre_augment(self, a_mean, cond, ids, exclude=None):
+        """v7: for a random subset (not already gain-augmented) replace the target latent by a precomputed
+        pitch-scaled or damped version and set cond['timbre'] to its [pitch oct, damping] value; all other
+        samples get [0, 0] (= the material as in the video). Video / text / physics carry no information
+        about the edit, so only the timbre input can explain it. Returns (a_mean, cond, selected)."""
+        bs, dev = a_mean.shape[0], a_mean.device
+        tb = torch.zeros(bs, 2, device=dev)
+        rows = [self.timbre_cache['row'].get(str(i), -1) for i in (ids or [None] * bs)]
+        sel = (torch.rand(bs, device=dev, generator=self.rng) < self.timbre_aug_prob) & \
+              torch.tensor([r >= 0 for r in rows], device=dev)
+        if exclude is not None:
+            sel = sel & ~exclude
+        if sel.any():
+            idx = sel.nonzero().flatten().tolist()
+            K = self.timbre_cache['cond'].shape[0]
+            k = torch.randint(0, K, (len(idx),), generator=self.rng, device=dev).cpu()
+            z = np.stack([self.timbre_cache['lat'][rows[i], int(kk)] for i, kk in zip(idx, k)])
+            a_mean = a_mean.clone()
+            a_mean[sel] = torch.from_numpy(z.astype(np.float32)).to(dev, a_mean.dtype)
+            tb[sel] = self.timbre_cache['cond'][k].to(dev)
+        cond = dict(cond); cond['timbre'] = tb
+        return a_mean, cond, sel
+
     def _scale_physics(self, cond, sel, g_db):
         """Scale the physics of the selected samples so that the impulse J = m|dv| changes by g_db (dB):
         velocity by u*g, mass by (1-u)*g, u per sample from the split (1 = velocity only, 0 = mass only,
@@ -596,7 +635,7 @@ class Runner:
 
             # Extract object conditions.
             cond = self._extract_object_cond(data)
-            if self.gain_cache is not None:
+            if self.gain_cache is not None or self.timbre_cache is not None:
                 cond['_ids'] = list(data['id'])
             # Keep video_exist in cond so it can be used for object CFG masking.
             try:

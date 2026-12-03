@@ -68,7 +68,8 @@ wandb:
 # object-conditional modulation (mass/velocity and patch-wise options)
 object_cond:
   # PAVAS++ controllability test: multiply the raw PPE mass / velocity at inference (1.0 = off)
-  inference_scale: { mass: 1.0, velocity: 1.0, vel_from: 0.0 }   # vel_from: scale only frames t >= vel_from*T
+  inference_scale: { mass: 1.0, velocity: 1.0, vel_from: 0.0, timbre: null }   # vel_from: scale only frames t >= vel_from*T
+  timbre_path: false  # v7: material controls [pitch oct, damping] (networks.MMAudio.timbre_proj)
   level_path: false   # v4: log-speed / log-impulse level path (networks.MMAudio._level_features)
   delta_init: { zero: false, alpha: null }   # v2: zero-init Δ-modulation outputs (see networks.py)
   lambda_mass: 1.0   # scale for mass-conditioned branch added to frame-wise context
@@ -157,6 +158,7 @@ null_object_condition_probability: 0.1
 phys_lr_mult: 1.0
 transient_loss_weight: 0.0
 gain_aug: { prob: 0.0, min_db: -9.0, max_db: 6.0, cache: null, t_mean: null, t_scale: 1.0, split: null }   # v3: physics-consistent gain augmentation (runner.gain_augment)
+timbre_aug: { prob: 0.0, cache: null }   # v7: timbre-edited targets (tools/pavas_pp/precompute_timbre_latents.py)
 
 cfg_strength: 4.5
 
