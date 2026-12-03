@@ -1,0 +1,154 @@
+<title>PAVAS++ 物理可控音效</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&family=Noto+Sans+TC:wght@400;500;700&display=swap">
+<style>
+/* Layout: a lab notebook. One narrow reading column; each clip is a bench sheet with the spectrogram stack
+   as the primary record and a single player whose audio track you switch. */
+:root {
+  --bg: #f6f7f5; --panel: #ffffff; --fg: #1c2321; --muted: #5d6965; --line: #dfe4e1;
+  --accent: #0f7b6c; --accent-ink: #ffffff; --chip: #e9efec; --warn: #9a5b00; --series-b: #b4632a; --line-strong: #9aa7a2;
+  --f-body: "IBM Plex Sans", "Noto Sans TC", system-ui, sans-serif;
+  --f-mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #121615; --panel: #1a201e; --fg: #e4ebe8; --muted: #95a39e; --line: #2c3532;
+  --accent: #4fc2ad; --accent-ink: #0b1513; --chip: #243029; --warn: #e3a64a; --series-b: #e39a62; --line-strong: #5c6a65; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #121615; --panel: #1a201e; --fg: #e4ebe8; --muted: #95a39e; --line: #2c3532;
+  --accent: #4fc2ad; --accent-ink: #0b1513; --chip: #243029; --warn: #e3a64a; --series-b: #e39a62; --line-strong: #5c6a65; color-scheme: dark }
+body { background: var(--bg); color: var(--fg); font-family: var(--f-body); line-height: 1.6;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.wrap { max-width: 1060px; margin: 0 auto; padding-block: 36px 64px; display: grid; gap: 28px; }
+h1 { font-size: 1.9rem; margin: 0; letter-spacing: -0.01em; text-wrap: balance; }
+h2 { font-size: 1.15rem; margin: 0; text-wrap: balance; }
+.lede { color: var(--muted); max-width: 68ch; margin: 6px 0 0; }
+.notes { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
+.note { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 14px 16px; min-width: 0; }
+.note b { display: block; font-size: .78rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); font-weight: 500; }
+.note p { margin: 4px 0 0; }
+.num { font-family: var(--f-mono); font-variant-numeric: tabular-nums; }
+.tabs { display: flex; flex-wrap: wrap; gap: 8px; }
+.tabs button, .vers button { font: inherit; font-size: .9rem; border: 1px solid var(--line); background: var(--panel);
+  color: var(--fg); border-radius: 999px; padding: 5px 14px; cursor: pointer; }
+.tabs button[aria-pressed="true"], .vers button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.clips { display: grid; gap: 22px; }
+.clip { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 18px; display: grid; gap: 14px; min-width: 0; }
+.clip header { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 14px; }
+.src { font-family: var(--f-mono); font-size: .78rem; color: var(--muted); overflow-wrap: anywhere; }
+.player { display: grid; grid-template-columns: minmax(0, 340px) minmax(0, 1fr); gap: 16px; align-items: start; }
+@media (max-width: 720px) { .player { grid-template-columns: 1fr; } }
+video { width: 100%; max-width: 100%; border-radius: 6px; background: #000; display: block; }
+.vers { display: flex; flex-wrap: wrap; gap: 6px; }
+.hint { font-size: .85rem; color: var(--muted); margin: 8px 0 0; }
+.spec { overflow-x: auto; border-radius: 6px; border: 1px solid var(--line); background: #fff; }
+.spec img { display: block; min-width: 720px; width: 100%; }
+.count { font-family: var(--f-mono); font-size: .75rem; opacity: .75; margin-left: 4px; }
+.curvebox { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 18px; display: grid; gap: 10px; min-width: 0; }
+.curve { width: 100%; max-width: 640px; height: auto; display: block; }
+.curve .grid { stroke: var(--line); stroke-width: 1; }
+.curve .tick, .curve .axis { fill: var(--muted); font: 12px var(--f-mono); }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: .85rem; color: var(--muted); }
+.lg { display: inline-flex; align-items: center; gap: 6px; } .lg i { width: 22px; display: inline-block; }
+footer { color: var(--muted); font-size: .85rem; max-width: 70ch; }
+</style>
+
+<div class="wrap">
+  <section>
+    <h1>PAVAS++ 物理可控音效</h1>
+    <p class="lede">同一段影片配上各模型生成的聲音。PAVAS++ v5 可以在推論時調整物體速度：速度越大，撞擊聲越響，和物理預期（聲壓 ∝ 撞擊速度）一致。點版本切換音軌（播放位置不變），先聽 <b>PAVAS++ v5 · v×0.25</b>、<b>PAVAS++ v5</b>、<b>PAVAS++ v5 · v×4</b> 三個版本。所有片段都來自測試集，訓練時沒看過；Greatest Hits 完全沒有參與訓練。</p>
+  </section>
+
+  <section class="curvebox" aria-label="可控性曲線">
+    <h2>速度旋鈕：響度對速度倍數</h2>
+    <svg viewBox="0 0 560 300" role="img" aria-label="響度變化對速度倍數的可控性曲線" class="curve">
+<line x1="52" x2="544" y1="242.7" y2="242.7" class="grid"/><text x="44" y="246.7" class="tick" text-anchor="end">-12</text>
+<line x1="52" x2="544" y1="190.9" y2="190.9" class="grid"/><text x="44" y="194.9" class="tick" text-anchor="end">-6</text>
+<line x1="52" x2="544" y1="139.0" y2="139.0" class="grid"/><text x="44" y="143.0" class="tick" text-anchor="end">+0</text>
+<line x1="52" x2="544" y1="87.1" y2="87.1" class="grid"/><text x="44" y="91.1" class="tick" text-anchor="end">+6</text>
+<line x1="52" x2="544" y1="35.3" y2="35.3" class="grid"/><text x="44" y="39.3" class="tick" text-anchor="end">+12</text>
+<text x="52.0" y="278" class="tick" text-anchor="middle">×0.25</text>
+<text x="175.0" y="278" class="tick" text-anchor="middle">×0.5</text>
+<text x="298.0" y="278" class="tick" text-anchor="middle">×1</text>
+<text x="421.0" y="278" class="tick" text-anchor="middle">×2</text>
+<text x="544.0" y="278" class="tick" text-anchor="middle">×4</text>
+<text x="298" y="296" class="axis" text-anchor="middle">推論時的速度倍數</text>
+<text x="14" y="139" class="axis" text-anchor="middle" transform="rotate(-90 14 139)">響度變化 (dB)</text>
+<path d="M52.0,243.1 L175.0,191.0 L298.0,139.0 L421.0,87.0 L544.0,34.9" fill="none" stroke="var(--muted)" stroke-width="1.5" stroke-dasharray="5 4"/>
+<path d="M52.0,139.0 L175.0,139.0 L298.0,139.0 L421.0,139.0 L544.0,139.0" fill="none" stroke="var(--line-strong)" stroke-width="1.5" stroke-dasharray="2 4"/>
+<path d="M52.0,244.4 L175.0,193.0 L298.0,139.0 L421.0,92.8 L544.0,64.5" fill="none" stroke="var(--series-b)" stroke-width="2.5" stroke-dasharray=""/>
+<circle cx="52.0" cy="244.4" r="3.5" fill="var(--series-b)"/>
+<circle cx="175.0" cy="193.0" r="3.5" fill="var(--series-b)"/>
+<circle cx="298.0" cy="139.0" r="3.5" fill="var(--series-b)"/>
+<circle cx="421.0" cy="92.8" r="3.5" fill="var(--series-b)"/>
+<circle cx="544.0" cy="64.5" r="3.5" fill="var(--series-b)"/>
+<path d="M52.0,249.9 L175.0,196.1 L298.0,139.0 L421.0,89.2 L544.0,59.1" fill="none" stroke="var(--accent)" stroke-width="2.5" stroke-dasharray=""/>
+<circle cx="52.0" cy="249.9" r="3.5" fill="var(--accent)"/>
+<circle cx="175.0" cy="196.1" r="3.5" fill="var(--accent)"/>
+<circle cx="298.0" cy="139.0" r="3.5" fill="var(--accent)"/>
+<circle cx="421.0" cy="89.2" r="3.5" fill="var(--accent)"/>
+<circle cx="544.0" cy="59.1" r="3.5" fill="var(--accent)"/>
+</svg>
+    <div class="legend"><span class="lg"><i style="border-top:2px dashed var(--muted)"></i>物理預期 +6.0 dB/倍</span><span class="lg"><i style="border-top:2px dashed var(--line-strong)"></i>MMAudio（沒有物理輸入）</span><span class="lg"><i style="border-top:2px solid var(--series-b)"></i>PAVAS v5 +5.32 dB/倍</span><span class="lg"><i style="border-top:2px solid var(--accent)"></i>PAVAS++ v5 +5.65 dB/倍</span></div>
+    <p class="hint">VGGSound 撞擊子集測試集 491 段，以同一段在 v×1 的輸出為基準。v×4 只到 +9 dB，是因為訓練時的增益上限是 +6 dB（速度 ×2）。</p>
+  </section>
+  <section class="notes" aria-label="觀察重點">
+    <div class="note"><b>旋鈕有效</b><p>速度每加倍響度 <span class="num">+5.65 dB</span>，物理預期 <span class="num">+6.02 dB</span>。MMAudio 沒有物理輸入，PAVAS/PAVAS++ 原版只有 <span class="num">+0.01 dB</span>。</p></div>
+    <div class="note"><b>品質維持</b><p>v×1 時 FD-PaSST <span class="num">160.8</span>（MMAudio 164.4），KL-PaSST <span class="num">1.521</span> 是所有模型中最好的。</p></div>
+    <div class="note"><b>怎麼做到的</b><p>物理一致的增益增強（音訊 ×g、速度 ×g）、在小 t 加強訓練、修正 Δ-modulation 初始化，再加上 log-能量 level 通道。</p></div>
+  </section>
+
+  <nav class="tabs" id="tabs" aria-label="資料集"></nav>
+  <section class="clips" id="clips"></section>
+
+  <footer>v1 = 原始設定；v5 = 本次方法（PAVAS v5 是同樣訓練設定、但沒有 PAVAS++ 架構改動的對照組）。片段挑選：VGGSound 每個撞擊類別各選一段 GT 撞擊最清楚的測試片段；Greatest Hits 依標註敲擊數平均抽 4 段。所有版本用相同的隨機種子、cfg 4.5。</footer>
+</div>
+
+<script>
+const DATA = __DATA__;
+const SETS = [["vgg", "VGGSound 撞擊類"], ["gh", "Greatest Hits"]];
+const tabs = document.getElementById("tabs"), box = document.getElementById("clips");
+let current = "gh";
+try { current = localStorage.getItem("pavaspp-set") || current; } catch (e) {}
+
+function render() {
+  tabs.innerHTML = "";
+  for (const [k, name] of SETS) {
+    const b = document.createElement("button");
+    b.textContent = name; b.id = "tab-" + k;
+    b.setAttribute("aria-pressed", String(k === current));
+    b.onclick = () => { current = k; try { localStorage.setItem("pavaspp-set", k); } catch (e) {} render(); };
+    tabs.appendChild(b);
+  }
+  box.innerHTML = "";
+  for (const c of DATA.filter(d => d.set === current)) box.appendChild(card(c));
+}
+
+function card(c) {
+  const el = document.createElement("article"); el.className = "clip";
+  el.innerHTML = `<header><h2></h2><span class="src"></span></header>
+    <div class="player"><video controls playsinline preload="metadata"></video>
+      <div><div class="vers" role="group" aria-label="音軌版本"></div>
+      <p class="hint">先按播放，再切換版本比較。數字是偵測到的 onset 數${c.hits ? `（標註 ${c.hits} 下）` : ""}。</p></div></div>
+    <div class="spec"><img alt="各版本的 mel 頻譜" loading="lazy"></div>`;
+  el.querySelector("h2").textContent = c.title;
+  el.querySelector(".src").textContent = c.src;
+  el.querySelector("img").src = "compare/" + c.spec;
+  const v = el.querySelector("video"), vers = el.querySelector(".vers");
+  v.src = "compare/" + c.videos[0].file;
+  c.videos.forEach((x, i) => {
+    const b = document.createElement("button");
+    b.innerHTML = `${x.name}<span class="count">${x.onsets}</span>`;
+    b.setAttribute("aria-pressed", String(i === 0));
+    b.onclick = () => {
+      const t = v.currentTime, playing = !v.paused;
+      v.src = "compare/" + x.file;
+      v.addEventListener("loadedmetadata", () => { v.currentTime = t; if (playing) v.play().catch(() => {}); }, { once: true });
+      vers.querySelectorAll("button").forEach(o => o.setAttribute("aria-pressed", String(o === b)));
+    };
+    vers.appendChild(b);
+  });
+  return el;
+}
+render();
+</script>
