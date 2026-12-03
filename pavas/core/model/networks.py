@@ -505,6 +505,8 @@ class MMAudio(nn.Module):
         isc = (oc.get('inference_scale', {}) if isinstance(oc, dict) else {}) or {}
         self.oc_scale_mass = float(isc.get('mass', 1.0))
         self.oc_scale_vel = float(isc.get('velocity', 1.0))
+        # local edit: apply the velocity scale only to object frames t >= vel_from * T (fraction of the clip)
+        self.oc_scale_vel_from = float(isc.get('vel_from', 0.0))
         imp_cfg = oc.get('impulse', {}) if isinstance(oc, dict) else {}
         imp_cfg = imp_cfg or {}
         self.oc_lambda_imp = float(imp_cfg.get('lambda', 1.0))
@@ -973,7 +975,7 @@ class MMAudio(nn.Module):
         if mass_f is not None and self.oc_scale_mass != 1.0:
             mass_f = mass_f * self.oc_scale_mass
         if velocity_f is not None and self.oc_scale_vel != 1.0:
-            velocity_f = velocity_f * self.oc_scale_vel
+            velocity_f = self._scale_velocity(velocity_f)
 
         if clip_patches is None:
             return None, None, None
@@ -1223,6 +1225,17 @@ class MMAudio(nn.Module):
             _warn_object_condition_failure('framewise_object_feature_failed', exc)
             return None, None, None
 
+    def _scale_velocity(self, v: torch.Tensor) -> torch.Tensor:
+        """Inference-time velocity scale on (B, O, T, C) velocities, optionally only for frames t >= vel_from*T."""
+        if self.oc_scale_vel == 1.0:
+            return v
+        if self.oc_scale_vel_from <= 0.0:
+            return v * self.oc_scale_vel
+        T = v.shape[2]
+        w = torch.ones(T, device=v.device, dtype=v.dtype)
+        w[int(round(self.oc_scale_vel_from * T)):] = self.oc_scale_vel
+        return v * w.view(1, 1, T, 1)
+
     def _level_features(self, cond: dict) -> Optional[torch.Tensor]:
         """(B, T, 3): log of the max object speed, log of the max impulse J (both +0.05 offset), and an
         any-object-present flag, per object frame; zeros where no object is present. Applies the
@@ -1230,7 +1243,7 @@ class MMAudio(nn.Module):
         v, m, pres = cond.get('velocity_f'), cond.get('mass_f'), cond.get('presence_mask')
         if v is None or m is None:
             return None
-        v = v.float() * self.oc_scale_vel
+        v = self._scale_velocity(v.float())
         m = m.float() * self.oc_scale_mass
         pres = pres if pres is not None else (v[..., 0].abs() > 0)
         pf = pres.float()

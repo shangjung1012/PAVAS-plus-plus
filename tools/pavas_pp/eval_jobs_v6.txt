@@ -1,0 +1,10 @@
+# v5 models, inference only: extrapolation beyond the trained gain range (x8, x0.125) and local edits
+# (velocity scaled only in the second half of the clip, vel_from=0.5)
+t_pavaspp5_v8       eval/pavaspp_impact20  /dev/shm/shangjung/runs/pavaspp5_impact20/pavaspp5_impact20_ema_final.pth object_cond.level_path=true object_cond.inference_scale.velocity=8
+t_pavas5_v8         eval/pavas_impact20    /dev/shm/shangjung/runs/pavas5_impact20/pavas5_impact20_ema_final.pth object_cond.inference_scale.velocity=8
+t_pavaspp5_h4       eval/pavaspp_impact20  /dev/shm/shangjung/runs/pavaspp5_impact20/pavaspp5_impact20_ema_final.pth object_cond.level_path=true object_cond.inference_scale.velocity=4 object_cond.inference_scale.vel_from=0.5
+t_pavas5_h4         eval/pavas_impact20    /dev/shm/shangjung/runs/pavas5_impact20/pavas5_impact20_ema_final.pth object_cond.inference_scale.velocity=4 object_cond.inference_scale.vel_from=0.5
+t_pavaspp5_v0125    eval/pavaspp_impact20  /dev/shm/shangjung/runs/pavaspp5_impact20/pavaspp5_impact20_ema_final.pth object_cond.level_path=true object_cond.inference_scale.velocity=0.125
+t_pavas5_v0125      eval/pavas_impact20    /dev/shm/shangjung/runs/pavas5_impact20/pavas5_impact20_ema_final.pth object_cond.inference_scale.velocity=0.125
+t_pavaspp5_h025     eval/pavaspp_impact20  /dev/shm/shangjung/runs/pavaspp5_impact20/pavaspp5_impact20_ema_final.pth object_cond.level_path=true object_cond.inference_scale.velocity=0.25 object_cond.inference_scale.vel_from=0.5
+t_pavas5_h025       eval/pavas_impact20    /dev/shm/shangjung/runs/pavas5_impact20/pavas5_impact20_ema_final.pth object_cond.inference_scale.velocity=0.25 object_cond.inference_scale.vel_from=0.5
