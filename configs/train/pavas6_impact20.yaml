@@ -1,0 +1,10 @@
+# @package _global_
+# pavas v6 = v5 with impulse-consistent gain augmentation: the gain g is carried by the velocity, by the
+# mass, or split between them (1:1:1). The impulse J = m|dv| always changes by g, the speed only by the
+# velocity part, so the audio level is only explained consistently through m * |dv|.
+defaults:
+  - /train/pavas5_impact20
+  - _self_
+
+exp_id: pavas6_impact20
+gain_aug: { split: [1.0, 1.0, 1.0] }

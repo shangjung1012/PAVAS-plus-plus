@@ -151,6 +151,11 @@ class Runner:
         ga = getattr(cfg, 'gain_aug', None) or {}
         self.gain_aug_prob = float(ga.get('prob', 0.0) or 0.0) if for_training else 0.0
         self.gain_aug_db = (float(ga.get('min_db', -9.0)), float(ga.get('max_db', 6.0)))
+        # v6 impulse-consistent split: the gain g is carried by the velocity (p_vel), by the mass (p_mass), or
+        # split between them at a random fraction (p_mix). J = m|dv| always scales by g, the speed only by the
+        # velocity part, so the level can only be explained consistently through the impulse. [1,0,0] = v5.
+        sp = [float(x) for x in (ga.get('split', None) or [1.0, 0.0, 0.0])]
+        self.gain_aug_split = torch.tensor(sp) / sum(sp)
         self.gain_ae = None
         self.gain_cache = None
         # v5: t of augmented samples drawn from logit-normal(t_mean, t_scale): small t forces the level
@@ -406,6 +411,31 @@ class Runner:
         return x1, loss, mean_loss, t
 
     @torch.no_grad()
+    def _scale_physics(self, cond, sel, g_db):
+        """Scale the physics of the selected samples so that the impulse J = m|dv| changes by g_db (dB):
+        velocity by u*g, mass by (1-u)*g, u per sample from the split (1 = velocity only, 0 = mass only,
+        U(0,1) = mixed). Samples without a positive mass on a present object always use u = 1."""
+        v, m, pres = cond['velocity_f'], cond.get('mass_f'), cond.get('presence_mask')
+        n = int(sel.sum()); dev = v.device
+        mode = torch.multinomial(self.gain_aug_split, n, replacement=True, generator=None).to(dev)
+        u = torch.where(mode == 0, torch.ones(n, device=dev),
+                        torch.where(mode == 1, torch.zeros(n, device=dev), torch.rand(n, device=dev, generator=self.rng)))
+        if m is None:
+            u = torch.ones_like(u)
+        else:
+            pm = pres.any(dim=2) if pres is not None else torch.ones(m.shape[:2], dtype=torch.bool, device=dev)
+            m_ok = ((m[..., 0] > 0) & pm).any(dim=1)[sel]
+            u = torch.where(m_ok, u, torch.ones_like(u))
+        g_db = g_db.to(dev).float()
+        gv = (10.0 ** (u * g_db / 20.0)).to(v.dtype)
+        v = v.clone(); v[sel] = v[sel] * gv.view(-1, *([1] * (v.dim() - 1)))
+        cond = dict(cond); cond['velocity_f'] = v
+        if m is not None and bool((u < 1).any()):
+            gm = (10.0 ** ((1 - u) * g_db / 20.0)).to(m.dtype)
+            m = m.clone(); m[sel] = m[sel] * gm.view(-1, *([1] * (m.dim() - 1)))
+            cond['mass_f'] = m
+        return cond
+
     def gain_augment(self, a_mean, a_std, cond, ids=None):
         """Physics-consistent gain augmentation. For a random subset of samples that have object
         physics, scale the target audio amplitude by g and the object velocities by the same g
@@ -433,10 +463,7 @@ class Runner:
             a_mean = a_mean.clone()
             a_mean[sel] = torch.from_numpy(z.astype(np.float32)).to(a_mean.device, a_mean.dtype)
             g_db = self.gain_cache['gains'][k].to(a_mean.device)
-            g_lin = (10.0 ** (g_db / 20.0)).to(v.dtype)
-            v = v.clone()
-            v[sel] = v[sel] * g_lin.view(-1, *([1] * (v.dim() - 1)))
-            cond = dict(cond); cond['velocity_f'] = v
+            cond = self._scale_physics(cond, sel, g_db)
             return a_mean, a_std, cond, sel
         lo, hi = self.gain_aug_db
         g_db = torch.rand(int(sel.sum()), device=a_mean.device, generator=self.rng) * (hi - lo) + lo
@@ -448,10 +475,7 @@ class Runner:
         a_mean = a_mean.clone(); a_std = a_std.clone()
         a_mean[sel] = post.mean.transpose(1, 2).to(a_mean.dtype)
         a_std[sel] = post.std.transpose(1, 2).to(a_std.dtype)
-        g_lin = (10.0 ** (g_db / 20.0)).to(v.dtype)
-        v = v.clone()
-        v[sel] = v[sel] * g_lin.view(-1, *([1] * (v.dim() - 1)))
-        cond = dict(cond); cond['velocity_f'] = v
+        cond = self._scale_physics(cond, sel, g_db)
         return a_mean, a_std, cond, sel
 
     def transient_weighted_loss(self, pred_v: torch.Tensor, x0: torch.Tensor, x1: torch.Tensor) -> torch.Tensor:
