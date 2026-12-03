@@ -70,6 +70,7 @@ object_cond:
   # PAVAS++ controllability test: multiply the raw PPE mass / velocity at inference (1.0 = off)
   inference_scale: { mass: 1.0, velocity: 1.0, vel_from: 0.0, timbre: null }   # vel_from: scale only frames t >= vel_from*T
   timbre_path: false  # v7: material controls [pitch oct, damping] (networks.MMAudio.timbre_proj)
+  level_momentum: false  # v8: + log pre-impact momentum m*speed as a 4th level feature
   level_path: false   # v4: log-speed / log-impulse level path (networks.MMAudio._level_features)
   delta_init: { zero: false, alpha: null }   # v2: zero-init Δ-modulation outputs (see networks.py)
   lambda_mass: 1.0   # scale for mass-conditioned branch added to frame-wise context

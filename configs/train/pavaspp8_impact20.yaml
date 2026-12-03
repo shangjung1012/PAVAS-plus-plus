@@ -1,0 +1,11 @@
+# @package _global_
+# PAVAS++ v8 = v7 + log pre-impact momentum (m * speed, dense in time) as a 4th level-path feature.
+# v6/v7 showed that the frame-wise impulse J = m|dv| alone (sparse: non-zero only at velocity changes)
+# does not let the model explain a clip-wide gain carried by the mass; the momentum does.
+defaults:
+  - /train/pavaspp7_impact20
+  - _self_
+
+exp_id: pavaspp8_impact20
+object_cond:
+  level_momentum: true

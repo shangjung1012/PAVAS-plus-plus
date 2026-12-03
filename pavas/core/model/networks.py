@@ -537,8 +537,12 @@ class MMAudio(nn.Module):
         # embedding and no monotone level control can be learned; here a speed scale g is an additive
         # shift log g, which a linear map turns into a level change (dB ~ 20 log10 v) that extrapolates.
         self.oc_level_path = bool(oc.get('level_path', False)) if isinstance(oc, dict) else False
+        # v8: a 4th level feature, log of the pre-impact momentum p = m * speed (max over objects, per frame).
+        # For an object that stops at the contact, the impulse is J = m |dv| = p; unlike the frame-wise J it is
+        # dense in time, so scaling the mass shifts it by log g on every frame, like scaling the velocity.
+        self.oc_level_momentum = bool(oc.get('level_momentum', False)) if isinstance(oc, dict) else False
         if self.oc_level_path:
-            self.level_proj = nn.Linear(3, hidden_dim)
+            self.level_proj = nn.Linear(4 if self.oc_level_momentum else 3, hidden_dim)
             nn.init.zeros_(self.level_proj.weight); nn.init.zeros_(self.level_proj.bias)
         else:
             self.level_proj = None
@@ -1274,7 +1278,14 @@ class MMAudio(nn.Module):
         J, valid = self.impulse_raw(v, m, pres)
         jm = (J * valid.float()).amax(dim=1)                                  # (B,T)
         anyp = pf.amax(dim=1)                                                 # (B,T)
-        feats = torch.stack([torch.log(spd + 0.05), torch.log(jm + 0.05), anyp], dim=-1)
+        cols = [torch.log(spd + 0.05), torch.log(jm + 0.05), anyp]
+        if self.oc_level_momentum:
+            mm = m[..., 0:1] if m.dim() == 3 else m.unsqueeze(-1)                 # (B,O,1)
+            if self.oc_runtime_mass_clip is not None:
+                mm = mm.clamp_max(self.oc_runtime_mass_clip)
+            mom = (v[..., 0].clamp_min(0.0) * mm * pf).amax(dim=1)            # (B,T)
+            cols.append(torch.log(mom + 0.05) - 3.0)
+        feats = torch.stack(cols, dim=-1)
         return feats * anyp.unsqueeze(-1)
 
     def impulse_raw(self, velocity_f: torch.Tensor, mass_f: torch.Tensor,
