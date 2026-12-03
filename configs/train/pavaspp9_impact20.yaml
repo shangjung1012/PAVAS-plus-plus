@@ -1,0 +1,13 @@
+# @package _global_
+# PAVAS++ v9 = v8 with the mass control routed only through the level path: augmented / user-set masses
+# reach the log-momentum / log-impulse level features (cond.mass_level), while the frame-wise mass and
+# impulse branches keep the mass estimated from the video (v6-v8: scaling the mass everywhere made the
+# Fourier mass embedding out of distribution and the mass knob was not learned). No time-local gain.
+defaults:
+  - /train/pavaspp8_impact20
+  - _self_
+
+exp_id: pavaspp9_impact20
+object_cond:
+  mass_level_only: true
+gain_aug: { seg_prob: 0.0 }

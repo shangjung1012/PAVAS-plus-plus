@@ -541,6 +541,10 @@ class MMAudio(nn.Module):
         # For an object that stops at the contact, the impulse is J = m |dv| = p; unlike the frame-wise J it is
         # dense in time, so scaling the mass shifts it by log g on every frame, like scaling the velocity.
         self.oc_level_momentum = bool(oc.get('level_momentum', False)) if isinstance(oc, dict) else False
+        # v9: the mass control acts only through the level path (log momentum / log impulse). The mass seen by
+        # the frame-wise mass / impulse branches stays the one estimated from the video; the controlled mass
+        # comes in as cond['mass_level'] (training augmentation) or via inference_scale.mass.
+        self.oc_mass_level_only = bool(oc.get('mass_level_only', False)) if isinstance(oc, dict) else False
         if self.oc_level_path:
             self.level_proj = nn.Linear(4 if self.oc_level_momentum else 3, hidden_dim)
             nn.init.zeros_(self.level_proj.weight); nn.init.zeros_(self.level_proj.bias)
@@ -999,7 +1003,7 @@ class MMAudio(nn.Module):
         velocity_f = cond.get('velocity_f')
         empty_mask = cond.get('obj_empty_mask')  # (B,) bool optional
         vel_missing = cond.get('velocity_missing')  # (B,O,T) bool optional (frames where object absent)
-        if mass_f is not None and self.oc_scale_mass != 1.0:
+        if mass_f is not None and self.oc_scale_mass != 1.0 and not self.oc_mass_level_only:
             mass_f = mass_f * self.oc_scale_mass
         if velocity_f is not None and self.oc_scale_vel != 1.0:
             velocity_f = self._scale_velocity(velocity_f)
@@ -1268,6 +1272,8 @@ class MMAudio(nn.Module):
         any-object-present flag, per object frame; zeros where no object is present. Applies the
         inference-time mass / velocity scales like the main object branch."""
         v, m, pres = cond.get('velocity_f'), cond.get('mass_f'), cond.get('presence_mask')
+        if self.oc_mass_level_only and cond.get('mass_level') is not None:
+            m = cond['mass_level']
         if v is None or m is None:
             return None
         v = self._scale_velocity(v.float())

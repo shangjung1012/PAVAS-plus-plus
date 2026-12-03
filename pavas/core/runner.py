@@ -160,6 +160,9 @@ class Runner:
         # applied only after (or only before) a random cut in [15%, 85%] of the clip, so the level has to follow
         # the per-frame physics instead of a clip-level statistic. Velocity only (mass is per object, static).
         self.gain_aug_seg = float(ga.get('seg_prob', 0.0) or 0.0)
+        # v9: the augmented mass goes to cond['mass_level'] (level path only); cond['mass_f'] keeps the video mass
+        _oc = getattr(cfg, 'object_cond', None) or {}
+        self.mass_level_only = bool(_oc.get('mass_level_only', False))
         self.gain_ae = None
         self.gain_cache = None
         # v5: t of augmented samples drawn from logit-normal(t_mean, t_scale): small t forces the level
@@ -489,7 +492,7 @@ class Runner:
         if m is not None and bool((u < 1).any()):
             gm = (10.0 ** ((1 - u) * g_db / 20.0)).to(m.dtype)
             m = m.clone(); m[sel] = m[sel] * gm.view(-1, *([1] * (m.dim() - 1)))
-            cond['mass_f'] = m
+            cond['mass_level' if getattr(self, 'mass_level_only', False) else 'mass_f'] = m
         return cond
 
     def gain_augment(self, a_mean, a_std, cond, ids=None):
