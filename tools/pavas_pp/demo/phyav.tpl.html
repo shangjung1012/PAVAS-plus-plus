@@ -1,0 +1,106 @@
+<title>PAVAS++ 真實物理對照：PhyAV-Sound</title>
+__STYLE__
+<style>
+.pair .vids { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
+.pair figure { margin: 0; display: grid; gap: 4px; min-width: 0; }
+.pair figcaption { font-size: .85rem; color: var(--muted); }
+.pair figcaption b { color: var(--fg); font-weight: 600; }
+.tag { font-size: .75rem; border: 1px solid var(--line); border-radius: 999px; padding: 1px 9px; color: var(--muted); }
+.ctl { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.play { font: inherit; font-size: .9rem; border: 1px solid var(--accent); color: var(--accent); background: transparent;
+  border-radius: 6px; padding: 4px 12px; cursor: pointer; }
+.bars td { padding: 4px 8px; }
+.bar { position: relative; height: 12px; background: var(--chip); border-radius: 3px; min-width: 120px; }
+.bar i { position: absolute; top: 0; bottom: 0; left: 0; border-radius: 3px; background: var(--line-strong); }
+.bar.gt i { background: var(--fg); opacity: .55; } .bar.pp i { background: var(--accent); }
+.scatter { width: 100%; max-width: 560px; height: auto; display: block; }
+.scatter .grid { stroke: var(--line); } .scatter .tick, .scatter .axis { fill: var(--muted); font: 12px var(--f-mono); }
+.scatter .axis { font-family: var(--f-body); }
+a { color: var(--accent); }
+</style>
+
+<div class="wrap">
+  <section>
+    <p class="hint"><a href="./">← 回到 PAVAS++ 旋鈕試聽（VGGSound）</a></p>
+    <h1>真實物理對照：同一個動作，輕一點和重一點</h1>
+    <p class="lede">PhyAV-Sound（ACM MM 2026）是實拍的成對影片：每一組拍同一個動作兩種版本，只差一個物理條件，例如垃圾桶輕輕放開和用力丟、面紙包空的和滿的。真實錄音裡兩個版本的音量差很多，我們看三個模型生出來的聲音能不能重現這個差距。22 組、798 段影片，全部沒有參與訓練。</p>
+  </section>
+
+  <section class="notes" aria-label="重點">
+    <div class="note"><b>現有模型聽不出差別</b><p>在真實差距明顯的 13 組裡，較強的一方平均大聲 <span class="num">14.5 dB</span>；MMAudio 生成的兩個版本平均只差 <span class="num">1.8 dB</span>，PAVAS 只差 <span class="num">0.3 dB</span>。水球輕拍和用力打，真實差 <span class="num">+28.7 dB</span>，MMAudio 只有 <span class="num">+0.3 dB</span>。</p></div>
+    <div class="note"><b>PAVAS++ 旋鈕補上這一步</b><p>使用者只要標出哪一方比較用力或比較重，固定把衝量調成 ×4。13 組真實差距明顯的對照，方向全對；與真實差距的相關 <span class="num">0.71</span>，誤差從 <span class="num">8.3</span> 降到 <span class="num">6.4 dB</span>。</p></div>
+    <div class="note"><b>不只是把音量調大</b><p>直接把 MMAudio 輸出放大 4 倍，連撞擊之間的背景也一起變大（<span class="num">+10.4 dB</span>）。PAVAS++ 背景只變 <span class="num">+7.2 dB</span>，相關也較高（<span class="num">0.71</span> 對 <span class="num">0.60</span>）。</p></div>
+  </section>
+
+  <div class="clips">
+    <section class="box" aria-label="各組差距散佈圖">
+      <h2>每一組：真實差距 vs 生成差距</h2>
+      __SCATTER__
+      <div class="legend"><span class="lg"><i style="border-top:2px dashed var(--muted)"></i>完全重現（y = x）</span><span class="lg"><i style="border-top:8px solid var(--line-strong);width:8px;border-radius:4px"></i>MMAudio</span><span class="lg"><i style="border-top:8px solid var(--accent);width:8px;border-radius:4px"></i>PAVAS++ 旋鈕</span></div>
+      <p class="hint">每個點是一組對照，數值是較強一方減較弱一方的峰值響度（dB），每組約 20 段平均。MMAudio 的點貼在 0 附近，代表不論真實差多少，它生出的兩個版本都差不多大聲。</p>
+    </section>
+    <section class="box" aria-label="整體結果">
+      <h2>整體結果</h2>
+      <table>
+        <thead><tr><th>方法</th><th class="n">方向正確</th><th class="n">相關</th><th class="n">斜率</th><th class="n">誤差</th><th class="n">背景變化</th></tr></thead>
+        <tbody>__ROWS__</tbody>
+      </table>
+      <p class="hint">方向正確：真實差距顯著的 13 組中，生成的差距方向相同的組數。斜率 1 代表完全重現真實差距，0 代表沒有反應。誤差：每組差距的平均絕對誤差（dB）。背景變化：撞擊之間安靜段的響度差（各組平均絕對值），真實錄音幾乎不變。</p>
+    </section>
+  </div>
+
+  <section class="clips" id="pairs" aria-label="成對試聽"></section>
+
+  <footer>建議聽法：選一個版本，按「a → b 連播」，聽兩段之間的音量差；再換一個版本比較。每組挑的是最有代表性的一對：各版本的差距最接近該組平均，不是挑效果最好的。「PAVAS++ 旋鈕」只在較強的一方把衝量調成 ×4，較弱的一方和自動版相同；所有組用同一個規則，沒有逐組調整。音軌沒有做音量正規化，相同隨機種子、cfg 4.5。資料：PhyAV-Sound-11K（MIT 授權）。</footer>
+</div>
+
+<script>
+const DATA = __DATA__;
+const fmt = x => (x >= 0 ? "+" : "−") + Math.abs(x).toFixed(1) + " dB";
+const box = document.getElementById("pairs");
+function card(c) {
+  const sgn = c.strong === "a" ? -1 : 1;
+  const el = document.createElement("article"); el.className = "clip pair";
+  el.innerHTML = `<header><h2></h2><span class="tag"></span><span class="src"></span></header>
+    <div class="vids"><figure><video controls playsinline preload="metadata"></video><figcaption></figcaption></figure>
+      <figure><video controls playsinline preload="metadata"></video><figcaption></figcaption></figure></div>
+    <div class="ctl"><div class="vers" role="group" aria-label="音軌版本"></div><button class="play" type="button">a → b 連播</button></div>
+    <table class="bars"><thead><tr><th>版本</th><th class="n">這一對</th><th class="n">整組平均</th><th>較強一方大聲多少（整組平均）</th></tr></thead><tbody></tbody></table>`;
+  el.querySelector("h2").textContent = c.title;
+  el.querySelector(".tag").textContent = "差在" + c.factor;
+  el.querySelector(".src").textContent = "PhyAV-Sound " + c.gid + " · " + c.n[0] + " + " + c.n[1] + " 段";
+  const vids = el.querySelectorAll("video"), caps = el.querySelectorAll("figcaption");
+  ["a", "b"].forEach((s, k) => {
+    caps[k].innerHTML = `<b>${s}</b> · `;
+    caps[k].append(c.side[s] + (c.strong === s ? "（較強）" : ""));
+  });
+  let cur = c.versions.find(v => v.key === "GT");
+  const load = v => { cur = v; vids.forEach((x, k) => { x.src = "pairs/" + v.files["ab"[k]]; }); };
+  load(cur);
+  const vers = el.querySelector(".vers"), btns = [];
+  for (const v of c.versions) {
+    const b = document.createElement("button"); b.type = "button"; b.textContent = v.name;
+    const s = document.createElement("span"); s.className = "d"; s.textContent = fmt(sgn * v.pair); b.appendChild(s);
+    b.setAttribute("aria-pressed", String(v === cur));
+    b.onclick = () => { vids.forEach(x => x.pause()); load(v); btns.forEach(o => o.setAttribute("aria-pressed", String(o === b))); };
+    btns.push(b); vers.appendChild(b);
+  }
+  el.querySelector(".play").onclick = () => {
+    const [va, vb] = vids; vb.pause(); vb.currentTime = 0; va.currentTime = 0;
+    va.addEventListener("ended", () => { vb.currentTime = 0; vb.play().catch(() => {}); }, { once: true });
+    va.play().catch(() => {});
+  };
+  const tb = el.querySelector("tbody"), gmax = Math.max(...c.versions.map(v => Math.abs(v.group)), 1);
+  for (const v of c.versions) {
+    const tr = document.createElement("tr"), g = sgn * v.group;
+    const cls = v.key === "GT" ? "gt" : v.key === "knob" ? "pp" : "";
+    tr.innerHTML = `<td></td><td class="n"></td><td class="n"></td><td><div class="bar ${cls}"><i></i></div></td>`;
+    tr.children[0].textContent = v.name; tr.children[1].textContent = fmt(sgn * v.pair); tr.children[2].textContent = fmt(g);
+    tr.querySelector("i").style.width = (Math.max(0, g) / gmax * 100).toFixed(1) + "%";
+    if (v.key === "knob") tr.className = "hl";
+    tb.appendChild(tr);
+  }
+  return el;
+}
+for (const c of DATA) box.appendChild(card(c));
+</script>
