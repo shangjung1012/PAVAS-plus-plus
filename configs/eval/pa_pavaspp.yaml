@@ -1,0 +1,9 @@
+# @package _global_
+# PhyAV-Sound paired impact clips with the pavaspp model (generation + av-benchmark; paired level analysis
+# via tools/pavas_pp/phyav/pair_level.py on the generated audio).
+defaults:
+  - /eval/pavaspp_impact20
+  - /data/pa_test
+  - _self_
+
+exp_id: pa_pavaspp_eval

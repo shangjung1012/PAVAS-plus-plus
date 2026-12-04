@@ -1,0 +1,18 @@
+# @package _global_
+# PhyAV-Sound-11K paired impact clips (22 controlled groups: impact speed / mass / size; see
+# tools/pavas_pp/phyav/) as the evaluation split. Inputs from tools/pavas_pp/phyav/phyav_feat.sh.
+pa_root: /tmp/shangjung/phyav
+data:
+  ExtractedVGG_test:
+    tag: pa-test
+    gt_cache: ${pa_root}/av_benchmark_cache/pa-test
+    output_subdir: null
+    tsv: ${pa_root}/mmaudio_cache/vgg-pa-test.tsv
+    memmap_dir: ${pa_root}/mmaudio_cache/vgg-pa-test
+    object_cond:
+      mass_root: ${pa_root}/ppe/mass
+      velocity_root: ${pa_root}/ppe/velocity
+      seg_root: ${pa_root}/ppe/segmentation
+    clip_patches:
+      tsv: ${pa_root}/clip_patches/pa-test/vgg-patches.tsv
+      npy: ${pa_root}/clip_patches/pa-test/vgg-patches/clip_patches.npy

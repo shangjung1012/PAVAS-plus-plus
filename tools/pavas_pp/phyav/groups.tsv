@@ -1,0 +1,23 @@
+gid	factor	note	label
+m01_c03_t08_s02_g010	velocity	mirror knock slow / fast	knocking on a mirror
+m01_c03_t08_s02_g013	velocity	book placed gently / dropped 10 cm	a book hitting a table
+m01_c03_t08_s02_g008	velocity	bottle dropped 10 cm / placed gently	a bottle hitting the floor
+m01_c03_t08_s02_g061	velocity	shoebox kicked gently / forcefully	kicking a cardboard box
+m01_c03_t08_s02_g062	velocity	trash bin released gently / thrown	a plastic trash bin hitting the floor
+m01_c03_t08_s02_g063	velocity	object tossed into sink gently / thrown	an object tossed into a sink
+m01_c03_t08_s02_g066	velocity	soda can dropped low / forcefully from high	a soda can hitting concrete
+m01_c03_t08_s02_g067	velocity	shuttlecock pushed / smashed at wall	a shuttlecock hitting a wall
+m01_c03_t08_s02_g068	velocity	water balloon tapped / hit	hitting a water balloon
+m02_c07_t18_s02_g001	mass	bottle thrown empty / full of water	a plastic bottle hitting the floor
+m01_c01_t02_s02_g031	mass	cola bottle thrown empty / full	a cola bottle hitting a table
+m01_c01_t02_s02_g032	mass	canvas bag thrown empty / with books	a canvas bag hitting the floor
+m01_c01_t02_s02_g033	mass	shoebox thrown empty / with books	a shoebox hitting the floor
+m01_c01_t02_s02_g034	mass	tote bag thrown empty / with tissue packs	a tote bag hitting the floor
+m01_c01_t02_s02_g035	mass	file folder thrown empty / with notebook	a file folder hitting a table
+m01_c01_t02_s02_g041	mass	tissue pack thrown empty / full	a tissue pack hitting a table
+m01_c01_t02_s02_g044	mass	pill bottle thrown empty / full	a pill bottle hitting a table
+m01_c01_t02_s02_g045	mass	shoebox kicked empty / with books	kicking a shoebox
+m01_c01_t02_s02_g046	mass	milk carton hit empty / full	hitting a milk carton
+m01_c02_t06_s02_g003	mass	A4 paper / thick book dropped	an object dropped onto a table
+m01_c02_t04_s02_g002	size	small / large box dropped 30 cm	a cardboard box dropped onto a table
+m01_c02_t04_s02_g045	size	small / large basin dropped	a plastic basin dropped onto the floor
