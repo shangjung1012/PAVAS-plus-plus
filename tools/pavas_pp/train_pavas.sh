@@ -25,7 +25,7 @@ D=$TR/vggsound
 RUN=$TR/runs/$NAME
 L=$TR/pavas_logs/$NAME   # per run: several runs may share a node
 mkdir -p $RUN $L /project/shangjung/runs
-( while sleep 600; do rsync -a $RUN /project/shangjung/runs/ 2>/dev/null; done ) &
+( while sleep 600; do timeout 300 rsync -a $RUN /project/shangjung/runs/ 2>/dev/null; done ) &
 SYNC=$!
 cd $CODE
 # own session: survives a tmux/ssh hangup; its pgid is written for the switch watcher
@@ -35,5 +35,5 @@ setsid torchrun --standalone --nproc_per_node=$NG train.py --config-name $CONFIG
   num_workers=${NUM_WORKERS:-8} "$@" &   # data loading is CPU-bound (~0.44 s/sample: npz masks + patch attention)
 TP=$!
 echo $TP > $L/train.pgid
-trap "kill $SYNC 2>/dev/null; rsync -a $RUN /project/shangjung/runs/" EXIT
+trap "kill $SYNC 2>/dev/null; timeout 300 rsync -a $RUN /project/shangjung/runs/" EXIT
 wait $TP

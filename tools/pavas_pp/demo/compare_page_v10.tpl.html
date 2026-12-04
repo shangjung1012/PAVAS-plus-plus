@@ -71,6 +71,7 @@ footer { color: var(--muted); font-size: .85rem; max-width: 72ch; }
   <section class="notes" aria-label="重點">
     <div class="note"><b>衝量旋鈕</b><p>速度或質量 ×¼ 時響度 <span class="num">−11.5 / −11.3 dB</span>，物理預期 <span class="num">−12 dB</span>；×4 時 <span class="num">+7.4 / +7.3 dB</span>。原版 PAVAS 改同樣的輸入，響度變化是 <span class="num">__V1__</span>，聲音完全不變。</p></div>
     <div class="note"><b>材質旋鈕</b><p>阻尼加強時，撞擊後的餘韻衰減 <span class="num">−8.8 dB</span>，頻譜重心降低 <span class="num">10 個半音</span>：聲音變短、變悶，像從金屬換成木頭。</p></div>
+    <div class="note"><b>v11：只放大撞擊，不放大背景</b><p>v10 的衝量 ×4 連背景一起變大（撞擊峰值 <span class="num">+5.8 dB</span>、背景 <span class="num">+8.5 dB</span>）。v11 改成只對撞擊段做音量訓練，並留出 12 dB 的音量空間：×4 撞擊 <span class="num">+7.6 dB</span>、背景只 <span class="num">+0.8 dB</span>；×¼ 撞擊 <span class="num">−8.5 dB</span>、背景 <span class="num">−0.8 dB</span>。代價是品質略降：FD-PaSST <span class="num">174.4</span>（v10 163.7）。</p></div>
     <div class="note"><b>品質維持</b><p>原設定下 FD-PaSST <span class="num">163.7</span>（MMAudio 164.4），影音同步 DeSync <span class="num">0.446</span>，和原版 PAVAS 並列最好。</p></div>
   </section>
 
@@ -112,17 +113,17 @@ footer { color: var(--muted); font-size: .85rem; max-width: 72ch; }
 
   <section class="clips" id="clips" aria-label="試聽"></section>
 
-  <footer>建議聽法：先播放，依序切換「衝量 ×¼ → PAVAS++ → 衝量 ×4」聽音量，再切「阻尼加強」聽音色。試聽的衝量版本是調質量得到的；調速度得到幾乎相同的聲音，因為模型看的是兩者的乘積。按鈕旁的數字是這一段的實測變化（相對 PAVAS++ 原設定；PAVAS · 速度 ×2 是相對原版 PAVAS）。音軌沒有做音量正規化。片段挑選：每個撞擊類別選一段原聲撞擊清楚的測試片段。所有版本用相同的隨機種子、cfg 4.5。</footer>
+  <footer>建議聽法：先播放，依序切換「衝量 ×¼ → PAVAS++ → 衝量 ×4」聽音量，再切「阻尼加強」聽音色；再比較 v11 的三個版本，注意撞擊之間的背景是否跟著變。v11 生成時參考音量低 12 dB，試聽時每段的 v11 版本乘上同一個增益（最多 +12 dB，避免爆音），v11 之間的音量差不受影響；頻譜圖右上角的 v11 數字是未加增益的原始音量。試聽的衝量版本是調質量得到的；調速度得到幾乎相同的聲音，因為模型看的是兩者的乘積。按鈕旁的數字是這一段的實測變化（相對 PAVAS++ 原設定；PAVAS · 速度 ×2 是相對原版 PAVAS）。音軌沒有做音量正規化。片段挑選：每個撞擊類別選一段原聲撞擊清楚的測試片段。所有版本用相同的隨機種子、cfg 4.5。</footer>
 </div>
 
 <script>
 const DATA = __DATA__;
-const GROUPS = [["ref", "對照"], ["pp", "PAVAS++"], ["imp", "衝量 m·v"], ["mat", "材質"]];
+const GROUPS = [["ref", "對照"], ["pp", "PAVAS++ v10"], ["imp", "v10 衝量"], ["mat", "v10 材質"], ["v11", "PAVAS++ v11"]];
 const fmt = (x, u) => (x >= 0 ? "+" : "−") + Math.abs(x).toFixed(1) + u;
 const box = document.getElementById("clips");
 
 function delta(c, x) {
-  if (x.group === "imp") return fmt(x.d_level, " dB");
+  if (x.group === "imp" || (x.group === "v11" && x.name !== "v11 原設定")) return fmt(x.d_level, " dB");
   if (x.group === "mat" && x.d_decay != null) return "餘韻 " + fmt(x.d_decay, " dB");
   if (x.name === "PAVAS · 速度 ×2") {
     const p = c.videos.find(o => o.name === "PAVAS");
@@ -136,7 +137,7 @@ function card(c) {
   el.innerHTML = `<header><h2></h2><span class="src"></span></header>
     <div class="player"><video controls playsinline preload="metadata"></video>
       <div class="groups" role="group" aria-label="音軌版本"></div></div>
-    <div class="spec"><img alt="原版 PAVAS、PAVAS++ 與三個旋鈕設定的 mel 頻譜" loading="lazy"></div>`;
+    <div class="spec"><img alt="PAVAS++ v10 與 v11 在原設定和衝量 ×4 下的 mel 頻譜" loading="lazy"></div>`;
   el.querySelector("h2").textContent = c.label;
   el.querySelector(".src").textContent = "VGGSound " + c.id;
   el.querySelector("img").src = "compare/" + c.spec;

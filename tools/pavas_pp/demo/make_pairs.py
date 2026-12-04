@@ -17,7 +17,7 @@ NOTES = {  # gid suffix: (title, a, b)
     'g002': ('紙箱從 30 cm 落下', '小紙箱', '大紙箱'),
 }
 FACT = {'velocity': '力道', 'mass': '重量', 'size': '大小'}
-VERS = [('GT', '原聲'), ('MMAudio', 'MMAudio'), ('PAVAS', 'PAVAS'), ('PAVAS++', 'PAVAS++ 自動'), ('knob', 'PAVAS++ 旋鈕')]
+VERS = [('GT', '原聲'), ('MMAudio', 'MMAudio'), ('PAVAS', 'PAVAS'), ('PAVAS++', 'PAVAS++ 自動'), ('knob', '旋鈕 v10'), ('knob11', '旋鈕 v11')]
 picks = json.load(open(D / 'demo_pairs' / 'picks.json'))
 groups = {l.split('\t')[0]: l.rstrip('\n').split('\t') for l in open(D.parent / 'phyav' / 'groups.tsv')}
 jobs, out = [], []

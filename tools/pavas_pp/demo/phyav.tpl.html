@@ -28,30 +28,30 @@ a { color: var(--accent); }
 
   <section class="notes" aria-label="重點">
     <div class="note"><b>現有模型聽不出差別</b><p>在真實差距明顯的 13 組裡，較強的一方平均大聲 <span class="num">14.5 dB</span>；MMAudio 生成的兩個版本平均只差 <span class="num">1.8 dB</span>，PAVAS 只差 <span class="num">0.3 dB</span>。水球輕拍和用力打，真實差 <span class="num">+28.7 dB</span>，MMAudio 只有 <span class="num">+0.3 dB</span>。</p></div>
-    <div class="note"><b>PAVAS++ 旋鈕補上這一步</b><p>使用者只要標出哪一方比較用力或比較重，固定把衝量調成 ×4。13 組真實差距明顯的對照，方向全對；與真實差距的相關 <span class="num">0.71</span>，誤差從 <span class="num">8.3</span> 降到 <span class="num">6.4 dB</span>。</p></div>
-    <div class="note"><b>不只是把音量調大</b><p>直接把 MMAudio 輸出放大 4 倍，連撞擊之間的背景也一起變大（<span class="num">+10.4 dB</span>）。PAVAS++ 背景只變 <span class="num">+7.2 dB</span>，相關也較高（<span class="num">0.71</span> 對 <span class="num">0.60</span>）。</p></div>
+    <div class="note"><b>PAVAS++ 旋鈕補上這一步</b><p>使用者只要標出哪一方比較用力或比較重，固定把衝量調成 ×4。13 組真實差距明顯的對照，v10 和 v11 方向全對；MMAudio 和 PAVAS 沒有這個旋鈕。</p></div>
+    <div class="note"><b>v11：撞擊變大聲，背景不變</b><p>直接把 MMAudio 放大 4 倍，背景也一起變大 <span class="num">+10.4 dB</span>；v10 旋鈕 <span class="num">+7.2 dB</span>；v11 旋鈕只有 <span class="num">+3.2 dB</span>，接近真實錄音的 <span class="num">1.4 dB</span>。撞擊相對背景的對比，v11 在 12 組裡全部方向正確，是所有方法中最接近真實的。</p></div>
   </section>
 
   <div class="clips">
     <section class="box" aria-label="各組差距散佈圖">
       <h2>每一組：真實差距 vs 生成差距</h2>
       __SCATTER__
-      <div class="legend"><span class="lg"><i style="border-top:2px dashed var(--muted)"></i>完全重現（y = x）</span><span class="lg"><i style="border-top:8px solid var(--line-strong);width:8px;border-radius:4px"></i>MMAudio</span><span class="lg"><i style="border-top:8px solid var(--accent);width:8px;border-radius:4px"></i>PAVAS++ 旋鈕</span></div>
+      <div class="legend"><span class="lg"><i style="border-top:2px dashed var(--muted)"></i>完全重現（y = x）</span><span class="lg"><i style="border-top:8px solid var(--line-strong);width:8px;border-radius:4px"></i>MMAudio</span><span class="lg"><i style="border-top:8px solid var(--accent);width:8px;border-radius:4px"></i>PAVAS++ v11 旋鈕</span></div>
       <p class="hint">每個點是一組對照，數值是較強一方減較弱一方的峰值響度（dB），每組約 20 段平均。MMAudio 的點貼在 0 附近，代表不論真實差多少，它生出的兩個版本都差不多大聲。</p>
     </section>
     <section class="box" aria-label="整體結果">
       <h2>整體結果</h2>
       <table>
-        <thead><tr><th>方法</th><th class="n">方向正確</th><th class="n">相關</th><th class="n">斜率</th><th class="n">誤差</th><th class="n">背景變化</th></tr></thead>
+        <thead><tr><th>方法</th><th class="n">方向正確</th><th class="n">相關</th><th class="n">斜率</th><th class="n">誤差</th><th class="n">對比 方向 · 斜率</th><th class="n">背景變化</th></tr></thead>
         <tbody>__ROWS__</tbody>
       </table>
-      <p class="hint">方向正確：真實差距顯著的 13 組中，生成的差距方向相同的組數。斜率 1 代表完全重現真實差距，0 代表沒有反應。誤差：每組差距的平均絕對誤差（dB）。背景變化：撞擊之間安靜段的響度差（各組平均絕對值），真實錄音幾乎不變。</p>
+      <p class="hint">方向正確：真實差距顯著的 13 組中，生成的差距方向相同的組數。斜率 1 代表完全重現真實差距，0 代表沒有反應。誤差：每組差距的平均絕對誤差（dB）。對比：撞擊峰值減背景（撞擊有多突出）的差距，方向正確組數與斜率。背景變化：撞擊之間安靜段的響度差（各組平均絕對值），真實錄音幾乎不變。</p>
     </section>
   </div>
 
   <section class="clips" id="pairs" aria-label="成對試聽"></section>
 
-  <footer>建議聽法：選一個版本，按「a → b 連播」，聽兩段之間的音量差；再換一個版本比較。每組挑的是最有代表性的一對：各版本的差距最接近該組平均，不是挑效果最好的。「PAVAS++ 旋鈕」只在較強的一方把衝量調成 ×4，較弱的一方和自動版相同；所有組用同一個規則，沒有逐組調整。音軌沒有做音量正規化，相同隨機種子、cfg 4.5。資料：PhyAV-Sound-11K（MIT 授權）。</footer>
+  <footer>建議聽法：選一個版本，按「a → b 連播」，聽兩段之間的音量差；再換一個版本比較。每組挑的是最有代表性的一對：各版本的差距最接近該組平均，不是挑效果最好的。「旋鈕」只在較強的一方把衝量調成 ×4，較弱的一方用同一模型的自動版；所有組用同一個規則，沒有逐組調整。v11 生成時的參考音量低 12 dB，試聽時每組 v11 兩段乘上同一個增益（最多 +12 dB，避免爆音），組內的音量差不受影響。音軌沒有做音量正規化，相同隨機種子、cfg 4.5。資料：PhyAV-Sound-11K（MIT 授權）。</footer>
 </div>
 
 <script>
@@ -93,11 +93,11 @@ function card(c) {
   const tb = el.querySelector("tbody"), gmax = Math.max(...c.versions.map(v => Math.abs(v.group)), 1);
   for (const v of c.versions) {
     const tr = document.createElement("tr"), g = sgn * v.group;
-    const cls = v.key === "GT" ? "gt" : v.key === "knob" ? "pp" : "";
+    const cls = v.key === "GT" ? "gt" : v.key === "knob11" ? "pp" : "";
     tr.innerHTML = `<td></td><td class="n"></td><td class="n"></td><td><div class="bar ${cls}"><i></i></div></td>`;
     tr.children[0].textContent = v.name; tr.children[1].textContent = fmt(sgn * v.pair); tr.children[2].textContent = fmt(g);
     tr.querySelector("i").style.width = (Math.max(0, g) / gmax * 100).toFixed(1) + "%";
-    if (v.key === "knob") tr.className = "hl";
+    if (v.key === "knob11") tr.className = "hl";
     tb.appendChild(tr);
   }
   return el;
