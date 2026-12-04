@@ -88,6 +88,7 @@ def main():
     ap.add_argument('--split', default='train')
     ap.add_argument('--batch', type=int, default=32)
     ap.add_argument('--workers', type=int, default=24)
+    ap.add_argument('--offset_db', type=float, default=0.0, help='v11: shift every variant by this level (dB)')
     ap.add_argument('--limit', type=int, default=0, help='debug: first n clips only, writes <out>/check_*.npy')
     a = ap.parse_args()
     ids = pd.read_csv(a.tsv, sep='\t', dtype={'id': str})['id'].tolist()
@@ -126,14 +127,14 @@ def main():
                     m = pitch_scale(m, 2.0 ** (st / 12.0))
                 if rate:
                     m = damp(m, dt, rate, sr)
-                zk = ae.encode(to_logmel(melc, m)).mean.transpose(1, 2)
+                zk = ae.encode((to_logmel(melc, m) + a.offset_db / 20.0).clamp(min=math.log10(FLOOR))).mean.transpose(1, 2)
                 lat[idx, k] = zk.float().cpu().numpy().astype(np.float16)
             ok[idx] = good
             if n % 20 == 0:
                 print(f'{n * a.batch}/{len(ids)}  front-end max|diff| {max(ref_err):.2e}  g0 rel err median '
                       f'{np.median(errs):.4f}  failed {int((~ok[:idx.max() + 1]).sum())}', flush=True)
     lat.flush()
-    meta = {'variants': VARIANTS, 'cond': [[st / 12.0, rate / 40.0] for st, rate in VARIANTS], 'ids': ids,
+    meta = {'offset_db': a.offset_db, 'variants': VARIANTS, 'cond': [[st / 12.0, rate / 40.0] for st, rate in VARIANTS], 'ids': ids,
             'ok': ok.tolist(), 'g0_rel_err_median': float(np.median(errs)), 'frontend_max_diff': max(ref_err)}
     json.dump(meta, open(out / (f'{a.split}_timbre_meta.json' if not a.limit else 'check_timbre_meta.json'), 'w'))
     print(f'done: {int(ok.sum())}/{len(ids)} ok; g0 rel err median {np.median(errs):.4f}; front end max diff {max(ref_err):.2e}')

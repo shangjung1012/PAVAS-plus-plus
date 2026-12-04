@@ -160,10 +160,11 @@ null_object_condition_probability: 0.1
 # PAVAS++ v2 recipe (train/pavaspp2_impact20): physics-module LR multiplier, transient-weighted FM loss
 phys_lr_mult: 1.0
 transient_loss_weight: 0.0
-gain_aug: { prob: 0.0, min_db: -9.0, max_db: 6.0, cache: null, t_mean: null, t_scale: 1.0, split: null, seg_prob: 0.0 }   # v3: physics-consistent gain augmentation (runner.gain_augment)
+gain_aug: { prob: 0.0, min_db: -9.0, max_db: 6.0, cache: null, t_mean: null, t_scale: 1.0, split: null, seg_prob: 0.0, all: false }   # v3: physics-consistent gain augmentation (runner.gain_augment)
 timbre_aug: { prob: 0.0, cache: null }   # v7: timbre-edited targets (tools/pavas_pp/precompute_timbre_latents.py)
 
 cfg_strength: 4.5
+output_gain_db: 0.0   # v11: gain (dB) applied to generated audio before saving (training reference offset)
 
 # raw video root (used to reconstruct {video_id}.mp4 for preview logging)
 video_root: null

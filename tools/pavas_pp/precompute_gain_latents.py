@@ -10,6 +10,18 @@ decode round trip. Output (rows in the order of <mmaudio_cache>/vgg-<split>.tsv)
   <out>/<split>_gain_meta.json     {"gains_db": [...], "ids": [...]}
 A g = 0 row is re-encoded too and compared against the cached latents as a check.
 
+v11 options:
+  --offset_db O  every variant is also shifted by O dB (e.g. -12): the reference level of the training targets
+                 drops, so the model has headroom to make an impact louder without leaving the range the
+                 VAE / vocoder saw (the training audio is peak-normalised to 0.95).
+  --transient 1  the gain acts only on the loud (impact) frames: frame level e(t) (dB of the mean mel
+                 magnitude), weight w(t) = clip((e(t) - median_t e) / 6 dB, 0, 1), |mel'| = |mel| * g^w(t).
+                 A harder impact makes the impact and its ring louder, not the room noise between impacts.
+                 Checked through VAE encode / decode at -12 dB offset (64 train clips): g = +12 dB -> peak
+                 +10.6 dB, 10th-percentile floor 0.0 dB; g = -12 dB -> peak -7.8 dB, floor -0.2 dB.
+                 (A per-bin background split was tried first: the VAE round trip kept only +4 dB of a +12 dB
+                 gain and moved the floor as much as the peak.)
+
   python tools/pavas_pp/precompute_gain_latents.py --tsv <mmaudio_cache>/vgg-train.tsv \
       --memmap <mmaudio_cache>/vgg-train --video_root /project/data/vggsound/video --out <dir>
 """
@@ -81,6 +93,10 @@ def main():
     ap.add_argument('--split', default='train')
     ap.add_argument('--gains', type=float, nargs='+', default=[-12, -9, -6, -3, 3, 6])
     ap.add_argument('--normalize', type=int, default=1)
+    ap.add_argument('--offset_db', type=float, default=0.0)
+    ap.add_argument('--transient', type=int, default=0)
+    ap.add_argument('--mask_pct', type=float, default=50.0)
+    ap.add_argument('--mask_ramp_db', type=float, default=6.0)
     ap.add_argument('--batch', type=int, default=32)
     ap.add_argument('--workers', type=int, default=24)
     a = ap.parse_args()
@@ -109,15 +125,23 @@ def main():
             ref = cached[idx].float()
             rel = ((z0 - ref).norm(dim=(1, 2)) / ref.norm(dim=(1, 2)))
             errs += rel[torch.from_numpy(good)].tolist()
+            if a.transient:
+                e = 20.0 * torch.log10((10.0 ** mel).mean(dim=1) + 1e-9)       # (B, T) frame level, dB
+                th = torch.quantile(e, a.mask_pct / 100.0, dim=1, keepdim=True)
+                w = ((e - th) / a.mask_ramp_db).clamp(0, 1).unsqueeze(1)      # (B, 1, T) impact frames
             for k, g in enumerate(a.gains):
-                zg = ae.encode((mel + g / 20.0).clamp(min=floor)).mean.transpose(1, 2)
+                if a.transient:
+                    mg = mel + (w * g + a.offset_db) / 20.0
+                else:
+                    mg = mel + (g + a.offset_db) / 20.0
+                zg = ae.encode(mg.clamp(min=floor)).mean.transpose(1, 2)
                 lat[idx, k] = zg.float().cpu().numpy().astype(np.float16)
             ok[idx] = good
             if n % 20 == 0:
                 print(f'{n * a.batch}/{len(ids)}  g=0 rel err median {np.median(errs):.4f} '
                       f'p95 {np.percentile(errs, 95):.4f}  failed {int((~ok[:idx.max() + 1]).sum())}', flush=True)
     lat.flush()
-    json.dump({'gains_db': a.gains, 'ids': ids, 'ok': ok.tolist(),
+    json.dump({'gains_db': a.gains, 'offset_db': a.offset_db, 'transient': a.transient, 'ids': ids, 'ok': ok.tolist(),
                'g0_rel_err_median': float(np.median(errs)), 'g0_rel_err_p95': float(np.percentile(errs, 95))},
               open(out / f'{a.split}_gain_meta.json', 'w'))
     print(f'done: {int(ok.sum())}/{len(ids)} ok; g=0 vs cached latents rel err median {np.median(errs):.4f}, '

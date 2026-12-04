@@ -160,6 +160,10 @@ class Runner:
         # applied only after (or only before) a random cut in [15%, 85%] of the clip, so the level has to follow
         # the per-frame physics instead of a clip-level statistic. Velocity only (mass is per object, static).
         self.gain_aug_seg = float(ga.get('seg_prob', 0.0) or 0.0)
+        # v11: the cache is offset to a lower reference level (precompute --offset_db), so EVERY cached sample
+        # takes a cache row (the g = 0 row when not gain-augmented or without physics); timbre-edited samples
+        # come from a timbre cache with the same offset. prob then only sets which samples get small t.
+        self.gain_aug_all = bool(ga.get('all', False))
         # v9: the augmented mass goes to cond['mass_level'] (level path only); cond['mass_f'] keeps the video mass
         _oc = getattr(cfg, 'object_cond', None) or {}
         self.mass_level_only = bool(_oc.get('mass_level_only', False))
@@ -355,8 +359,14 @@ class Runner:
         aug_sel = None
         ids = cond.pop('_ids', None)
         if self.gain_aug_prob > 0:
-            a_mean, a_std, cond, aug_sel = self.gain_augment(a_mean, a_std, cond, ids=ids)
-        if self.timbre_cache is not None:
+            if self.gain_aug_all and self.timbre_cache is not None:
+                # v11: timbre edits first (from the offset timbre cache), every other sample from the gain cache
+                a_mean, cond, t_sel = self.timbre_augment(a_mean, cond, ids)
+                a_mean, a_std, cond, aug_sel = self.gain_augment(a_mean, a_std, cond, ids=ids, exclude=t_sel)
+                aug_sel = t_sel if aug_sel is None else (aug_sel | t_sel)
+            else:
+                a_mean, a_std, cond, aug_sel = self.gain_augment(a_mean, a_std, cond, ids=ids)
+        if self.timbre_cache is not None and not (self.gain_aug_prob > 0 and self.gain_aug_all):
             a_mean, cond, t_sel = self.timbre_augment(a_mean, cond, ids, exclude=aug_sel)
             aug_sel = t_sel if aug_sel is None else (aug_sel | t_sel)
         # sample
@@ -495,7 +505,7 @@ class Runner:
             cond['mass_level' if getattr(self, 'mass_level_only', False) else 'mass_f'] = m
         return cond
 
-    def gain_augment(self, a_mean, a_std, cond, ids=None):
+    def gain_augment(self, a_mean, a_std, cond, ids=None, exclude=None):
         """Physics-consistent gain augmentation. For a random subset of samples that have object
         physics, scale the target audio amplitude by g and the object velocities by the same g
         (impact sound pressure ~ impact speed; the impulse J = m|dv| scales with it). Video and text
@@ -508,6 +518,8 @@ class Runner:
         if v is None or pres is None:
             return a_mean, a_std, cond, None
         has_phys = pres.flatten(1).any(dim=1) & (v.flatten(1).abs().sum(dim=1) > 0)
+        if self.gain_aug_all and self.gain_cache is not None:
+            return self._gain_augment_all(a_mean, a_std, cond, ids, has_phys, exclude)
         sel = (torch.rand(bs, device=a_mean.device, generator=self.rng) < self.gain_aug_prob) & has_phys
         if self.gain_cache is not None:
             rows = [self.gain_cache['row'].get(str(i), -1) for i in (ids or [None] * bs)]
@@ -546,6 +558,31 @@ class Runner:
         a_std[sel] = post.std.transpose(1, 2).to(a_std.dtype)
         cond = self._scale_physics(cond, sel, g_db)
         return a_mean, a_std, cond, sel
+
+    def _gain_augment_all(self, a_mean, a_std, cond, ids, has_phys, exclude):
+        """v11: every cached sample (not excluded) is replaced by a row of the offset gain cache: a random gain
+        when it has physics (physics scaled by the same gain), the g = 0 row otherwise. Returns as gain_augment;
+        the mask marks the gain-changed samples drawn for small t (with probability gain_aug_prob)."""
+        bs, dev = a_mean.shape[0], a_mean.device
+        rows = [self.gain_cache['row'].get(str(i), -1) for i in (ids or [None] * bs)]
+        sel = torch.tensor([r >= 0 for r in rows], device=dev)
+        if exclude is not None:
+            sel = sel & ~exclude
+        if not sel.any():
+            return a_mean, a_std, cond, sel
+        gains = self.gain_cache['gains']
+        k0 = int((gains == 0).nonzero().flatten()[0])
+        idx = sel.nonzero().flatten().tolist()
+        k = torch.randint(0, len(gains), (len(idx),), generator=self.rng, device=dev).cpu()
+        k = torch.where(has_phys[sel].cpu(), k, torch.full_like(k, k0))
+        z = np.stack([self.gain_cache['lat'][rows[i], int(kk)] for i, kk in zip(idx, k)])
+        a_mean = a_mean.clone()
+        a_mean[sel] = torch.from_numpy(z.astype(np.float32)).to(dev, a_mean.dtype)
+        cond = self._scale_physics(cond, sel, gains[k].to(dev))                  # g = 0 rows: identity
+        changed = torch.zeros(bs, dtype=torch.bool, device=dev)
+        changed[sel] = (k != k0).to(dev)
+        small_t = changed & (torch.rand(bs, device=dev, generator=self.rng) < self.gain_aug_prob)
+        return a_mean, a_std, cond, small_t
 
     def transient_weighted_loss(self, pred_v: torch.Tensor, x0: torch.Tensor, x1: torch.Tensor) -> torch.Tensor:
         """Flow-matching loss with more weight on latent frames where the target audio changes fast
@@ -1045,6 +1082,9 @@ class Runner:
             x1_hat = self.network.module.unnormalize(x1_hat)
             mel = self.features.decode(x1_hat)
             audio = self.features.vocode(mel).cpu()
+            _og = float(getattr(self.cfg, 'output_gain_db', 0.0) or 0.0)
+            if _og:
+                audio = audio * (10.0 ** (_og / 20.0))     # v11: undo the training reference offset for metrics
             for i in range(audio.shape[0]):
                 video_id = data['id'][i]
                 # if (not self.for_training) and i == 0:

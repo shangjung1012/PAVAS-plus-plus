@@ -30,7 +30,7 @@ SYNC=$!
 cd $CODE
 # own session: survives a tmux/ssh hangup; its pgid is written for the switch watcher
 setsid torchrun --standalone --nproc_per_node=$NG train.py --config-name $CONFIG \
-  exp_id=$NAME weights=/project/shangjung/PAVAS/weights/mmaudio_small_16k.pth \
+  exp_id=$NAME weights=${WEIGHTS:-/project/shangjung/PAVAS/weights/mmaudio_small_16k.pth} \
   feat_root=$D ppe_root=$D/ppe gt_root=$D/av_benchmark_cache hydra.run.dir=$RUN \
   num_workers=${NUM_WORKERS:-8} "$@" &   # data loading is CPU-bound (~0.44 s/sample: npz masks + patch attention)
 TP=$!

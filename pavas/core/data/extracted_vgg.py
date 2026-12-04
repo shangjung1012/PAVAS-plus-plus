@@ -3,6 +3,7 @@ from collections import defaultdict
 from pathlib import Path
 from typing import Union
 
+import json
 import pandas as pd
 import torch
 from tensordict import TensorDict
@@ -72,6 +73,10 @@ class ExtractedVGG(Dataset):
 
         # Store condition configuration and split.
         self._object_cond = object_cond or {}
+        # PAVAS++ automatic impact strength: optional {video_id: factor} JSON (tools/pavas_pp/vlm_impact_speed.py)
+        # that rescales the PPE velocity of each clip (the 8 fps PPE track misses how fast an impact is).
+        _vsj = self._object_cond.get('velocity_scale_json', None)
+        self._vel_scale = json.load(open(_vsj)) if _vsj else {}
         self._split_tag = split_tag or self._object_cond.get('tag', None)
 
         # Load optional CLIP patch tokens.
@@ -326,6 +331,8 @@ class ExtractedVGG(Dataset):
                     prof['obj_build_time'] = prof.get('obj_build_time',0.0)+(time.perf_counter()-t_obj0)
                 if obj.velocity_f is not None:
                     data['velocity_f'] = obj.velocity_f
+                    if video_id in self._vel_scale:
+                        data['velocity_f'] = obj.velocity_f * float(self._vel_scale[video_id])
                 if obj.mass_f is not None:
                     data['mass_f'] = obj.mass_f
                 if obj.presence is not None:

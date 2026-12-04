@@ -1,0 +1,19 @@
+# @package _global_
+# PAVAS++ v11 = v10 fine-tuned with headroom and transient-only gain (init: v10 EMA, weights=...).
+#  - reference level: every training target is 12 dB below the peak-normalised audio, so the knob can make
+#    an impact up to 12 dB louder inside the level range the VAE / vocoder saw (v10: gains <= +6 dB on
+#    peak-normalised audio; impulse x4 saturated at +7 dB with outputs already near 0 dBFS).
+#  - transient-only gain: the gain scales only each mel bin's energy above its stationary background, so the
+#    impulse sets how loud the impact and its ring are, not the room noise (v10 raised the background too).
+#  - gains -12..+12 dB in 3 dB steps (x1/4 .. x4 in impulse). Timbre variants carry the same offset.
+# Generation is at the -12 dB reference: eval runs for quality metrics set output_gain_db=12.
+defaults:
+  - /train/pavaspp10_impact20
+  - _self_
+
+exp_id: pavaspp11_impact20
+gain_aug: { prob: 0.5, cache: '${feat_root}/gain_cache11', all: true }
+timbre_aug: { prob: 0.15, cache: '${feat_root}/timbre_cache11' }
+num_iterations: 3000
+linear_warmup_steps: 200
+lr_schedule_steps: [2000, 2600]
