@@ -5,6 +5,8 @@ thrown hard, box thrown empty / full of books). Per clip, over the clip's real d
 to 8 s), we measure
   peak  : max level of 50 ms RMS frames (dB)  -- impact loudness
   rms   : RMS level over the clip (dB)
+  floor : 10th percentile of the 50 ms frame levels (dB)  -- background between impacts
+  contrast = peak - floor                                  -- how much the impact stands out
 Per group and source (GT or a model run): delta = mean(b) - mean(a)  (dB), 95% bootstrap CI over clips.
 Across groups: sign agreement with GT, Pearson r with GT deltas, and the slope of model vs GT deltas
 (1 = reproduces the real level difference, 0 = ignores the physical change).
@@ -26,7 +28,7 @@ def levels(p, dur):
         y = np.pad(y, (0, FR - len(y)))
     fr = librosa.util.frame(y, frame_length=FR, hop_length=FR // 2)
     f = 10 * np.log10((fr ** 2).mean(0) + 1e-10)
-    return float(f.max()), float(10 * np.log10((y ** 2).mean() + 1e-10))
+    return float(f.max()), float(10 * np.log10((y ** 2).mean() + 1e-10)), float(np.percentile(f, 10))
 
 
 def boot(a, b, n=2000, rng=np.random.default_rng(0)):
@@ -54,19 +56,20 @@ def main():
         g = {}
         for gid in sorted({m['gid'] for m in meta.values()}):
             out = {'factor': next(m['factor'] for m in meta.values() if m['gid'] == gid)}
-            for k, key in enumerate(('peak', 'rms')):
-                xa = np.array([lv[i][k] for i, m in meta.items() if m['gid'] == gid and m['side'] == 'a' and i in lv])
-                xb = np.array([lv[i][k] for i, m in meta.items() if m['gid'] == gid and m['side'] == 'b' and i in lv])
+            for k, key in enumerate(('peak', 'rms', 'floor', 'contrast')):
+                pick = (lambda v: v[0] - v[2]) if key == 'contrast' else (lambda v, k=k: v[k])
+                xa = np.array([pick(lv[i]) for i, m in meta.items() if m['gid'] == gid and m['side'] == 'a' and i in lv])
+                xb = np.array([pick(lv[i]) for i, m in meta.items() if m['gid'] == gid and m['side'] == 'b' and i in lv])
                 if len(xa) and len(xb):
                     out[key] = float(xb.mean() - xa.mean()); out[key + '_ci'] = boot(xa, xb); out['n'] = (len(xa), len(xb))
             g[gid] = out
         res[name] = {'clips': len(lv), 'groups': g}
     gt = res['GT']['groups']
-    print(f'{"source":16s} clips | ' + ' | '.join(f'{k}: sign agree  r   slope  |err|' for k in ('peak', 'rms')))
+    print(f'{"source":16s} clips | ' + ' | '.join(f'{k}: sign agree  r   slope  |err|' for k in ('peak', 'rms', 'contrast')))
     for name, r in res.items():
         line = f'{name:16s} {r["clips"]:5d} | '
         r['summary'] = {}
-        for key in ('peak', 'rms'):
+        for key in ('peak', 'rms', 'contrast'):
             ids = [x for x in gt if key in gt[x] and key in r['groups'].get(x, {})]
             x = np.array([gt[i][key] for i in ids]); y = np.array([r['groups'][i][key] for i in ids])
             sig = [i for i in ids if gt[i][key + '_ci'][0] > 0 or gt[i][key + '_ci'][1] < 0]   # GT difference significant
@@ -75,6 +78,8 @@ def main():
             r['summary'][key] = dict(sign_agree=int(agree), n_sig=len(sig), r=rr, slope=slope, abs_err=err)
             line += f'{key}: {agree:2d}/{len(sig):2d}  {rr:+.2f} {slope:+.2f} {err:5.2f} | '
         print(line)
+    print('\nmean |delta floor| over groups (dB; GT background barely moves):',
+          {n: round(float(np.mean([abs(g['floor']) for g in r['groups'].values() if 'floor' in g])), 2) for n, r in res.items()})
     print('\nper group delta b-a (peak dB):')
     print(f'{"group":22s} {"factor":8s} ' + ' '.join(f'{n[:10]:>10s}' for n in res))
     for gid in gt:
