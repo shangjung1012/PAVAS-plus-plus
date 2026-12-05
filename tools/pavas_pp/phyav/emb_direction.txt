@@ -1,0 +1,94 @@
+
+== raw/PaSST  (20 groups, mean cosine with the real strong-weak direction)
+GT split-half (ceiling)    composite +0.588
+MMAudio (no control)       composite +0.226
+PAVAS (auto)               composite +0.152
+text strong/weak           composite +0.256  edit +0.112 (14/20 groups > 0)
+gain x4 (whole clip)       composite +0.254  edit +0.106 (16/20 groups > 0)
+DSP transient gain         composite +0.291  edit +0.180 (19/20 groups > 0)
+DSP gain + tilt            composite +0.307  edit +0.208 (18/20 groups > 0)
+knob v10 x4                composite +0.236  edit +0.104 (14/20 groups > 0)
+knob v11 x4                composite +0.253  edit +0.197 (15/20 groups > 0)
+
+== raw/CLAP  (20 groups, mean cosine with the real strong-weak direction)
+GT split-half (ceiling)    composite +0.540
+MMAudio (no control)       composite +0.169
+PAVAS (auto)               composite +0.079
+text strong/weak           composite +0.205  edit +0.120 (14/20 groups > 0)
+gain x4 (whole clip)       composite +0.215  edit +0.137 (18/20 groups > 0)
+DSP transient gain         composite +0.218  edit +0.152 (15/20 groups > 0)
+DSP gain + tilt            composite +0.252  edit +0.200 (17/20 groups > 0)
+knob v10 x4                composite +0.166  edit +0.109 (15/20 groups > 0)
+knob v11 x4                composite +0.176  edit +0.155 (15/20 groups > 0)
+
+== raw/MS-CLAP  (20 groups, mean cosine with the real strong-weak direction)
+GT split-half (ceiling)    composite +0.547
+MMAudio (no control)       composite +0.188
+PAVAS (auto)               composite +0.147
+text strong/weak           composite +0.236  edit +0.117 (12/20 groups > 0)
+gain x4 (whole clip)       composite +0.250  edit +0.160 (18/20 groups > 0)
+DSP transient gain         composite +0.269  edit +0.176 (18/20 groups > 0)
+DSP gain + tilt            composite +0.312  edit +0.228 (19/20 groups > 0)
+knob v10 x4                composite +0.230  edit +0.149 (16/20 groups > 0)
+knob v11 x4                composite +0.207  edit +0.120 (13/20 groups > 0)
+
+== raw/VGGish  (20 groups, mean cosine with the real strong-weak direction)
+GT split-half (ceiling)    composite -0.284
+MMAudio (no control)       composite +0.128
+PAVAS (auto)               composite +0.057
+text strong/weak           composite +0.145  edit +0.085 (9/20 groups > 0)
+gain x4 (whole clip)       composite +0.104  edit -0.000 (9/20 groups > 0)
+DSP transient gain         composite +0.148  edit +0.080 (10/20 groups > 0)
+DSP gain + tilt            composite +0.171  edit +0.105 (13/20 groups > 0)
+knob v10 x4                composite +0.146  edit +0.071 (11/20 groups > 0)
+knob v11 x4                composite +0.128  edit +0.071 (12/20 groups > 0)
+
+== norm/PaSST  (20 groups, mean cosine with the real strong-weak direction)
+GT split-half (ceiling)    composite +0.562
+MMAudio (no control)       composite +0.217
+PAVAS (auto)               composite +0.154
+text strong/weak           composite +0.244  edit +0.102 (15/20 groups > 0)
+gain x4 (whole clip)       composite +0.217  edit -0.009 (2/20 groups > 0)
+DSP transient gain         composite +0.253  edit +0.113 (15/20 groups > 0)
+DSP gain + tilt            composite +0.270  edit +0.147 (14/20 groups > 0)
+knob v10 x4                composite +0.197  edit +0.020 (14/20 groups > 0)
+knob v11 x4                composite +0.202  edit +0.128 (14/20 groups > 0)
+
+== norm/CLAP  (20 groups, mean cosine with the real strong-weak direction)
+GT split-half (ceiling)    composite +0.506
+MMAudio (no control)       composite +0.186
+PAVAS (auto)               composite +0.093
+text strong/weak           composite +0.223  edit +0.139 (14/20 groups > 0)
+gain x4 (whole clip)       composite +0.186  edit +0.011 (10/20 groups > 0)
+DSP transient gain         composite +0.195  edit +0.087 (13/20 groups > 0)
+DSP gain + tilt            composite +0.232  edit +0.148 (16/20 groups > 0)
+knob v10 x4                composite +0.105  edit -0.020 (10/20 groups > 0)
+knob v11 x4                composite +0.150  edit +0.103 (14/20 groups > 0)
+
+== norm/MS-CLAP  (20 groups, mean cosine with the real strong-weak direction)
+GT split-half (ceiling)    composite +0.529
+MMAudio (no control)       composite +0.188
+PAVAS (auto)               composite +0.140
+text strong/weak           composite +0.213  edit +0.107 (16/20 groups > 0)
+gain x4 (whole clip)       composite +0.198  edit +0.025 (12/20 groups > 0)
+DSP transient gain         composite +0.186  edit +0.057 (15/20 groups > 0)
+DSP gain + tilt            composite +0.237  edit +0.126 (19/20 groups > 0)
+knob v10 x4                composite +0.163  edit +0.026 (13/20 groups > 0)
+knob v11 x4                composite +0.158  edit +0.077 (13/20 groups > 0)
+
+== norm/VGGish  (20 groups, mean cosine with the real strong-weak direction)
+GT split-half (ceiling)    composite +0.275
+MMAudio (no control)       composite +0.278
+PAVAS (auto)               composite +0.076
+text strong/weak           composite +0.287  edit +0.171 (12/20 groups > 0)
+gain x4 (whole clip)       composite +0.278  edit +0.032 (11/20 groups > 0)
+DSP transient gain         composite +0.448  edit +0.366 (15/20 groups > 0)
+DSP gain + tilt            composite +0.466  edit +0.386 (16/20 groups > 0)
+knob v10 x4                composite +0.143  edit +0.009 (10/20 groups > 0)
+knob v11 x4                composite +0.396  edit +0.376 (15/20 groups > 0)
+raw/PaSST      knob v11-DSP gain + t -0.011 [-0.107,+0.081] | knob v11-DSP transien +0.017 [-0.059,+0.085] | knob v11-text strong/ +0.085 [-0.041,+0.228]
+raw/CLAP       knob v11-DSP gain + t -0.045 [-0.135,+0.038] | knob v11-DSP transien +0.003 [-0.072,+0.073] | knob v11-text strong/ +0.035 [-0.112,+0.173]
+raw/MS-CLAP    knob v11-DSP gain + t -0.108 [-0.227,-0.002] | knob v11-DSP transien -0.056 [-0.141,+0.029] | knob v11-text strong/ +0.003 [-0.144,+0.155]
+norm/PaSST     knob v11-DSP gain + t -0.020 [-0.109,+0.068] | knob v11-DSP transien +0.014 [-0.054,+0.082] | knob v11-text strong/ +0.025 [-0.092,+0.142]
+norm/CLAP      knob v11-DSP gain + t -0.045 [-0.130,+0.039] | knob v11-DSP transien +0.017 [-0.049,+0.082] | knob v11-text strong/ -0.036 [-0.167,+0.081]
+norm/MS-CLAP   knob v11-DSP gain + t -0.049 [-0.156,+0.057] | knob v11-DSP transien +0.020 [-0.069,+0.106] | knob v11-text strong/ -0.030 [-0.159,+0.094]
