@@ -10,6 +10,7 @@ import argparse
 import html
 import json
 import subprocess
+import sys
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
@@ -29,6 +30,24 @@ CACHE = OUT.parent / (OUT.name + '_vidcache')
 CACHE.mkdir(exist_ok=True)
 G7, G = F / 'gen7', F / 'gen'
 picks = json.load(open(Path(a.picks).expanduser()))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+import gh_onset_metrics as om   # noqa: E402
+_hits = {c: [e[0] for e in r['events']] for c, r in json.load(open(F / 'gh-test-events.json')).items()}
+
+
+def clip_f1(d, cid):
+    """Onset F1 at +-50 ms of one clip (same detector settings as gh_eval.py)."""
+    det = om.detect_dir(d, [cid], 0.03, 0.07).get(cid)
+    if det is None:
+        return None
+    ref = np.asarray(_hits[cid]); tp = om.match(det, ref, 0.05)
+    p, r = tp / max(len(det), 1), tp / max(len(ref), 1)
+    return 2 * p * r / max(p + r, 1e-9)
+
+
+# PAVAS: the GH fine-tuned run when it exists (gen7/gh_pavas_ft), else the VGGSound-trained checkpoint
+PAVAS_DIR, PAVAS_FT = (G7 / 'gh_pavas_ft', True) if (G7 / 'gh_pavas_ft').exists() else (G / 'gh_pavas', False)
+PAVAS_NAME = 'PAVAS（GH fine-tune）' if PAVAS_FT else 'PAVAS（未在 GH 訓練）'
 jobs, clips = {}, set()
 
 
@@ -83,27 +102,29 @@ def row(title, cells):
 sec_t = ''
 for t in picks['timing']:
     c = t['clip']
+    fp = clip_f1(PAVAS_DIR, c)
     sec_t += row(f'{html.escape(t["material"])}，{t["n"]} 次接觸', [
         cell(item(c, 'gt', 'gt'), c, '真實錄音'),
-        cell(item(c, 'mmaudio', G / 'gh_mmaudio'), c, f'MMAudio<br><span>F1 {t["mmaudio"]:.2f}</span>'),
-        cell(item(c, 'b1', G7 / 'gh_b1'), c, f'只 fine-tune（B1）<br><span>F1 {t["b1"]:.2f}</span>'),
-        cell(item(c, 'm3s', G7 / 'gh_m3s'), c, f'我們，只看影片<br><span>F1 {t["m3s"]:.2f}</span>', True),
-        cell(item(c, 'm3b', G7 / 'gh_m3b'), c, f'我們，給接觸時間<br><span>F1 {t["m3b"]:.2f}</span>', True)])
+        cell(item(c, 'mmaudio', G / 'gh_mmaudio'), c, f'MMAudio（原版）<br><span>F1 {t["mmaudio"]:.2f}</span>'),
+        cell(item(c, 'b1', G7 / 'gh_b1cap'), c, f'MMAudio（GH fine-tune）<br><span>F1 {clip_f1(G7 / "gh_b1cap", c):.2f}</span>'),
+        cell(item(c, 'pavas', PAVAS_DIR), c, f'{PAVAS_NAME}<br><span>F1 {fp:.2f}</span>' if fp is not None else PAVAS_NAME),
+        cell(item(c, 'm3s', G7 / 'gh_m3s'), c, f'PAVAS++（ours），只看影片<br><span>F1 {t["m3s"]:.2f}</span>', True),
+        cell(item(c, 'm3b', G7 / 'gh_m3b'), c, f'PAVAS++（ours），給接觸時間<br><span>F1 {t["m3b"]:.2f}</span>', True)])
 sec_s = ''
 for t in picks['shift']:
     c = t['clip']
     sec_s += row(f'{html.escape(t["material"])}，{t["n"]} 次接觸', [
         cell(item(c, 'gt', 'gt'), c, '真實錄音'),
-        cell(item(c, 'm3', G7 / 'gh_m3'), c, '我們，原本的接觸時間', True),
-        cell(item(c, 'shift', G7 / 'gh_m3_shift25'), c, '我們，全部往後移 0.25 秒', True)])
+        cell(item(c, 'm3', G7 / 'gh_m3'), c, 'PAVAS++（ours），原本的接觸時間', True),
+        cell(item(c, 'shift', G7 / 'gh_m3_shift25'), c, 'PAVAS++（ours），全部往後移 0.25 秒', True)])
 sec_m = ''
 for t in picks['swap']:
     c, tg = t['clip'], t['target']
     sec_m += row(f'{html.escape(t["source"])} → <b>{html.escape(tg)}</b>', [
         cell(item(c, 'gt', 'gt'), c, f'真實錄音（{html.escape(t["source"])}）'),
-        cell(item(c, f'txt_{tg}', G7 / f'gh_b1cap_txt_{tg}'), c, '只改 caption'),
-        cell(item(c, f'ev12_{tg}', G7 / f'gh_m3b_mg12_evtxt_{tg}'), c, '我們，guidance w=12', True),
-        cell(item(c, f'ev18_{tg}', G7 / f'gh_m3b_mg18_evtxt_{tg}'), c, '我們，guidance w=18', True),
+        cell(item(c, f'txt_{tg}', G7 / f'gh_b1cap_txt_{tg}'), c, 'MMAudio（GH fine-tune），只改 caption'),
+        cell(item(c, f'ev12_{tg}', G7 / f'gh_m3b_mg12_evtxt_{tg}'), c, 'PAVAS++（ours），w=12', True),
+        cell(item(c, f'ev18_{tg}', G7 / f'gh_m3b_mg18_evtxt_{tg}'), c, 'PAVAS++（ours），w=18', True),
         cell(item(c, f'r1_{tg}', G / f'r1_{tg}'), c, 'Retrieval（貼真實聲音）')])
 
 with ThreadPoolExecutor(a.workers) as ex:
@@ -125,7 +146,7 @@ figure.ours{border-color:var(--acc);background:var(--tint)}video{width:100%;aspe
 figcaption{font-size:13px;margin-top:5px;line-height:1.4}figcaption span{color:var(--mut);font-variant-numeric:tabular-nums}b{color:var(--acc)}
 </style></head><body><main>
 <h1>事件條件化 V2A：精選試聽</h1>
-<p class="sub">IVG 期末專題 Group 4．Greatest Hits 測試集．<b>以下是挑選過的例子</b>：從 244 段測試影片中，依每段的客觀分數選出差異最大的片段，不代表平均表現。平均數字見頁尾。建議戴耳機。有底色的是我們的模型。</p>
+<p class="sub">IVG 期末專題 Group 4．Greatest Hits 測試集．<b>以下是挑選過的例子</b>：從 244 段測試影片中，依每段的客觀分數選出差異最大的片段，不代表平均表現。平均數字見頁尾。建議戴耳機。有底色的是 PAVAS++（ours）。</p>
 
 <h2>1. 敲擊時間對不對得上畫面</h2>
 <p>看棒子碰到物體的瞬間，聲音有沒有同時出現。F1 是這一段的敲擊時間準確度（±50 ms）。</p>
@@ -136,12 +157,13 @@ __T__
 __S__
 
 <h2>3. 換材質</h2>
-<p>畫面不變，把每一下敲擊的材質換成目標材質。只改 caption 幾乎聽不出變化；我們的模型會變成目標材質；Retrieval 是直接貼上真實錄音，材質最像，但沒有背景聲。</p>
+<p>畫面不變，把每一下敲擊的材質換成目標材質。只改 caption 幾乎聽不出變化；PAVAS++ 會變成目標材質；Retrieval 是直接貼上真實錄音，材質最像，但沒有背景聲。</p>
 __M__
 
 <h2>平均數字（244 段，未挑選）</h2>
-<p class="sub">敲擊時間 F1@50ms：MMAudio 0.24，只 fine-tune 0.58，我們只看影片 0.68，我們給接觸時間 0.93，真實錄音 0.85。<br>
-換材質成功率（淨翻轉，兩個分類器）：只改 caption +8 / +6，我們 w=12 +42 / +34，Retrieval +80 / +62。<br>
+<p class="sub">敲擊時間 F1@50ms：MMAudio 原版 0.24，MMAudio（GH fine-tune）0.58，PAVAS（未在 GH 訓練）0.23，PAVAS++ 只看影片 0.68，PAVAS++ 給接觸時間 0.93，真實錄音 0.85。<br>
+換材質成功率（淨翻轉，兩個分類器）：只改 caption +8 / +6，PAVAS++ w=12 +42 / +34，Retrieval +80 / +62。<br>
+<b>注意</b>：目前頁面上的 PAVAS 是用 VGGSound 訓練的版本，沒有看過 Greatest Hits，和其他幾欄不是公平比較。在 Greatest Hits 上重新訓練的 PAVAS 正在準備中，完成後會換上。<br>
 做不到的：換成 leaf 幾乎無效；water 偏弱。</p>
 </main>
 <script>document.addEventListener('play',e=>{document.querySelectorAll('video').forEach(v=>{if(v!==e.target)v.pause()})},true);</script>
