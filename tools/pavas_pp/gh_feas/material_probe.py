@@ -102,6 +102,34 @@ class Embedder:
         return torch.cat(feats).numpy()
 
 
+class ClapEmbedder:
+    """Second, independent judge: LAION-CLAP (HTS-AT audio encoder, 48 kHz) audio embeddings (512-d)."""
+
+    def __init__(self, dev, name='laion/clap-htsat-unfused'):
+        import warnings
+        warnings.filterwarnings('ignore')
+        from transformers import ClapModel, ClapProcessor
+        self.m = ClapModel.from_pretrained(name).to(dev).eval()
+        self.p = ClapProcessor.from_pretrained(name)
+        self.dev = dev
+
+    @torch.no_grad()
+    def __call__(self, wavs, bs=32):
+        feats = []
+        for i in range(0, len(wavs), bs):
+            x = [resample_poly(fit_len(w).numpy(), 3, 2).astype(np.float32) for w in wavs[i:i + bs]]  # 32k -> 48k
+            inp = self.p(audio=x, sampling_rate=48000, return_tensors='pt').to(self.dev)
+            out = self.m.get_audio_features(**inp)
+            if not torch.is_tensor(out):   # newer transformers return a model output
+                out = out.pooler_output
+            feats.append(out.float().cpu())
+        return torch.cat(feats).numpy()
+
+
+def make_embedder(kind, dev):
+    return ClapEmbedder(dev) if kind == 'clap' else Embedder(dev)
+
+
 def mean_spec(wavs, nfft=2048):
     win = torch.hann_window(nfft)
     acc = 0
@@ -126,6 +154,7 @@ def main():
     ap.add_argument('--pred', nargs='*', default=[])
     ap.add_argument('--out', required=True)
     ap.add_argument('--min_class', type=int, default=30)
+    ap.add_argument('--embed', default='passt', choices=['passt', 'clap'])
     ap.add_argument('--clf', default=None, help='pickle path: save classifier, or load it and only score --pred/--swap')
     ap.add_argument('--swap', nargs='*', default=[], help='target=dir: generated with caption naming target material')
     a = ap.parse_args()
@@ -133,7 +162,7 @@ def main():
     root, pp = Path(a.root), Path(a.pp)
     dev = 'cuda'
     torch.backends.cuda.matmul.allow_tf32 = True
-    emb = Embedder(dev)
+    emb = make_embedder(a.embed, dev)
     if a.clf and Path(a.clf).exists():
         return score_only(a, emb)
 

@@ -46,6 +46,8 @@ def main():
                     help='name[@base]:target=dir (material replaced by target); base run defaults to name')
     ap.add_argument('--base', default=None, help='run whose predictions give the swap base rate (default: same name)')
     ap.add_argument('--split', default='test')
+    ap.add_argument('--embed', default='passt', choices=['passt', 'clap'], help='embedding the classifier was fit on')
+    ap.add_argument('--no_timing', action='store_true', help='material / swap scores only')
     ap.add_argument('--out', required=True)
     a = ap.parse_args()
     pp = Path(a.pp)
@@ -67,7 +69,7 @@ def main():
     else:
         d = pickle.load(open(a.clf, 'rb'))
         sc, clf, classes = d['sc'], d['clf'], d['classes']
-    emb = mp.Embedder('cuda')
+    emb = mp.make_embedder(a.embed, 'cuda')
     cache = {}
 
     def predict(dirpath):
@@ -87,12 +89,16 @@ def main():
     for spec in ['GT=' + str(pp / 'gt_audio')] + a.run:
         name, dd = spec.split('=', 1)
         dirs[name] = dd
-        dets = om.detect_dir(dd, ids, 0.03, 0.07)
-        s50, s100 = om.score(dets, hits, 0.05), om.score(dets, hits, 0.1)
-        bs = om.best_shift(dets, hits, 0.05)
         pr = predict(dd)
         okc = [c for c in pr if lab.get(c) in classes]
         hit = [pr[c] == lab[c] for c in okc]
+        if a.no_timing:
+            res['runs'][name] = {'material_acc': float(np.mean(hit)), 'material_acc_ci': boot_ci(hit), 'material_n': len(okc)}
+            print(f"{name:14s} material {np.mean(hit):.3f}", flush=True)
+            continue
+        dets = om.detect_dir(dd, ids, 0.03, 0.07)
+        s50, s100 = om.score(dets, hits, 0.05), om.score(dets, hits, 0.1)
+        bs = om.best_shift(dets, hits, 0.05)
         res['runs'][name] = {
             'n': len(dets), 'f1_50': s50['f1'], 'p_50': s50['precision'], 'r_50': s50['recall'], 'f1_100': s100['f1'],
             'chance_f1_50': om.score(dets, hits, 0.05, perm=perm)['f1'], 'best_shift_ms': bs * 1000,
