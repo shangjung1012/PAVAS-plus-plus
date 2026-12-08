@@ -48,3 +48,5 @@ ExtractedVGG_test:
     events_json: ${gh_root}/gh-test-events.json
     event_hold_s: ${oc.select:event_hold_s,1.0}
   clip_patches: null
+# Soft-contact variant (train/gh_event_soft): ExtractedVGG*.object_cond.contact_prob_npz = detector probs.npz and
+# events_json = events rebuilt from the predicted contacts (gh_events_edit.py --contacts), set in that config.

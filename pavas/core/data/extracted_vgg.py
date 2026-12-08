@@ -89,6 +89,15 @@ class ExtractedVGG(Dataset):
             self._event_hold_s = float(self._object_cond.get('event_hold_s', 1.0))
             self._event_jitter_s = float(self._object_cond.get('event_jitter_s', 0.0))
             log.info(f'Loaded events for {len(self._events)} clips from {_evj}')
+        # Soft contacts (final project, video-only pipeline): per-clip contact probability from the video contact
+        # detector (tools/pavas_pp/gh_contact_detector.py probs.npz, keys '<split>__<clip>', 24 fps) replaces
+        # the impulse train of ev_contact; action / material tracks still come from events_json.
+        _cp = self._object_cond.get('contact_prob_npz', None)
+        self._contact_prob = None
+        if _cp:
+            z = np.load(_cp)
+            self._contact_prob = {k.split('__', 1)[1]: z[k] for k in z.files}
+            log.info(f'Loaded soft contact tracks for {len(self._contact_prob)} clips from {_cp}')
 
         # Load optional CLIP patch tokens.
         self.clip_patches = None
@@ -250,6 +259,15 @@ class ExtractedVGG(Dataset):
         if self._events is not None:
             data.update(build_event_tracks(self._events.get(str(data['id']), []), n=self.data_dim['latent_seq_len'],
                                            hold_s=self._event_hold_s, jitter_s=self._event_jitter_s))
+            if self._contact_prob is not None:
+                p = self._contact_prob.get(str(data['id']))
+                n = self.data_dim['latent_seq_len']
+                if p is None:
+                    data['ev_contact'] = torch.zeros(n)
+                else:
+                    src = (np.arange(len(p)) + 0.5) / len(p)
+                    dst = (np.arange(n) + 0.5) / n
+                    data['ev_contact'] = torch.from_numpy(np.interp(dst, src, p).astype(np.float32))
 
         # Attach raw video path if available
         if self.video_root is not None:

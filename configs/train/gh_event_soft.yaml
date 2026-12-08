@@ -1,0 +1,24 @@
+# @package _global_
+# M3s: M3b (events-only samples) trained and run on the video-only pipeline: the contact track is the video
+# contact detector's probability (cross-fitted on train), and the action / material tracks are built from the
+# detected contacts (labels of the nearest annotated event), so no annotated timing reaches the model.
+#   contact_dir: gh_contact_detector.py --kfold output (probs.npz, events-<split>-pred.json made by gh_events_edit.py)
+defaults:
+  - /train/gh_event_eo
+  - _self_
+
+exp_id: gh_event_soft
+contact_dir: ${gh_root}/contact_soft
+data:
+  ExtractedVGG:
+    object_cond:
+      events_json: ${contact_dir}/gh-train-events-pred.json
+      contact_prob_npz: ${contact_dir}/probs.npz
+  ExtractedVGG_val:
+    object_cond:
+      events_json: ${contact_dir}/gh-val-events-pred.json
+      contact_prob_npz: ${contact_dir}/probs.npz
+  ExtractedVGG_test:
+    object_cond:
+      events_json: ${contact_dir}/gh-test-events-pred.json
+      contact_prob_npz: ${contact_dir}/probs.npz
