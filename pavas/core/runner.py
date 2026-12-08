@@ -220,6 +220,10 @@ class Runner:
         # PAVAS++ split guidance: separate CFG scale for the physics (object) conditions; None = joint CFG.
         _pcs = getattr(cfg, 'phys_cfg_strength', None)
         self.phys_cfg_strength = None if _pcs is None else float(_pcs)
+        # what the second guidance term contrasts (with phys_cfg_strength = its weight):
+        #   'object'   v_c vs. all object / event conditions removed (PAVAS++ split guidance)
+        #   'material' v_c vs. the same events with every material id set to 'unknown' (contact timing kept)
+        self.phys_guidance = str(getattr(cfg, 'phys_guidance', 'object') or 'object')
 
         # setting up logging
         # self.log = log
@@ -324,7 +328,14 @@ class Runner:
             conditions = net.preprocess_conditions(clip_f, sync_f, text_f)
         empty_conditions = net.get_empty_conditions(bs)
         noobj_conditions = None
-        if self.phys_cfg_strength is not None and cond:
+        if self.phys_cfg_strength is not None and cond and self.phys_guidance == 'material' \
+                and cond.get('ev_material') is not None:
+            from core.data.event_tracks import MAT_UNKNOWN
+            mat = cond['ev_material']
+            cond_u = dict(cond)
+            cond_u['ev_material'] = torch.where(mat > 0, torch.full_like(mat, MAT_UNKNOWN), mat)
+            noobj_conditions = net.preprocess_conditions(clip_f, sync_f, text_f, cond=cond_u, object_null_mask=None)
+        elif self.phys_cfg_strength is not None and cond:
             null_all = torch.ones(bs, dtype=torch.bool, device=clip_f.device)
             noobj_conditions = net.preprocess_conditions(clip_f, sync_f, text_f, cond=cond,
                                                          object_null_mask=null_all)
