@@ -2,7 +2,7 @@
 # Generation queue for Greatest Hits test runs (run inside tmux on the node; several workers share one queue).
 #   GPU=0 JOBS=/tmp/shangjung/gh_jobs.txt bash gh_eval_queue.sh
 # Job line: name|weights.pth|hydra overrides (space-separated)     ('#' lines ignored)
-# Output: /tmp/shangjung/eval/<name>/<name>/test-sampled/*.flac (+ av-benchmark metrics in the log);
+# Output: /tmp/shangjung/eval/<name>/<name>/test-sampled/000000000/*.flac (+ av-benchmark metrics in the log);
 # a job is claimed with mkdir $Q/claim/<name> and marked done with $Q/done/<name>.
 set -u
 TR=${TRAIN_ROOT:-/tmp/shangjung}
@@ -28,7 +28,7 @@ while true; do
     python -m torch.distributed.run --standalone --nproc_per_node=1 evaluate.py --config-name eval/gh_event \
       exp_id=$name +test.weight_path=$w hydra.run.dir=$OUT +output_root=$OUT gh_root=$TR/gh/pp $ov \
       > $TR/pavas_logs/eval/$name.log 2>&1
-    rc=$?; n=$(ls $OUT/$name/test-sampled/*.flac 2>/dev/null | wc -l)
+    rc=$?; n=$(find $OUT/$name/test-sampled -name "*.flac" 2>/dev/null | wc -l)
     if [ $rc = 0 ] && [ $n -ge 244 ]; then touch $Q/done/$name; log "$name: OK ($n clips)"
     else log "$name: FAILED rc=$rc n=$n (log $TR/pavas_logs/eval/$name.log)"; fi
   done < $JOBS

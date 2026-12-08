@@ -42,7 +42,8 @@ def main():
     ap.add_argument('--pp', required=True)
     ap.add_argument('--clf', required=True)
     ap.add_argument('--run', action='append', default=[], help='name=dir (original materials)')
-    ap.add_argument('--swap', action='append', default=[], help='name:target=dir (material replaced by target)')
+    ap.add_argument('--swap', action='append', default=[],
+                    help='name[@base]:target=dir (material replaced by target); base run defaults to name')
     ap.add_argument('--base', default=None, help='run whose predictions give the swap base rate (default: same name)')
     ap.add_argument('--split', default='test')
     ap.add_argument('--out', required=True)
@@ -51,8 +52,21 @@ def main():
     hits = json.load(open(pp / f'gh-{a.split}-hits.json'))
     ids = sorted(hits)
     lab = mp.gh_labels(pp, None)
-    d = pickle.load(open(a.clf, 'rb'))
-    sc, clf, classes = d['sc'], d['clf'], d['classes']
+    if a.clf.endswith('.npz'):   # version-independent export: StandardScaler + LogisticRegression parameters
+        z = np.load(a.clf)
+        classes = [str(c) for c in z['classes']]
+
+        class _Clf:
+            def predict(self, X):
+                return np.asarray(classes)[np.argmax(X @ z['coef'].T + z['intercept'], 1)]
+
+        class _Sc:
+            def transform(self, X):
+                return (X - z['mean']) / z['scale']
+        sc, clf = _Sc(), _Clf()
+    else:
+        d = pickle.load(open(a.clf, 'rb'))
+        sc, clf, classes = d['sc'], d['clf'], d['classes']
     emb = mp.Embedder('cuda')
     cache = {}
 
@@ -92,7 +106,9 @@ def main():
     for spec in a.swap:
         key, dd = spec.split('=', 1)
         name, tgt = key.split(':')
-        base = predict(dirs[a.base or name])
+        name, _, bname = name.partition('@')
+        base = predict(dirs[bname or a.base or name])
+        key = f'{name}:{tgt}'
         pr = predict(dd)
         cl = [c for c in pr if lab.get(c) != tgt and c in base]
         f = np.array([pr[c] == tgt for c in cl], float)

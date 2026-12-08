@@ -165,6 +165,8 @@ phys_lr_mult: 1.0
 # contact events: CFG dropout of the whole event track / of the material ids alone (see runner._event_dropout)
 event_null_probability: 0.1
 event_material_drop_probability: 0.0
+# 'events only' training samples (video + text dropped, events kept): forces the events to carry material
+event_only_probability: 0.0
 transient_loss_weight: 0.0
 gain_aug: { prob: 0.0, min_db: -9.0, max_db: 6.0, cache: null, t_mean: null, t_scale: 1.0, split: null, seg_prob: 0.0, all: false }   # v3: physics-consistent gain augmentation (runner.gain_augment)
 timbre_aug: { prob: 0.0, cache: null }   # v7: timbre-edited targets (tools/pavas_pp/precompute_timbre_latents.py)

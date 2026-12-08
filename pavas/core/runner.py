@@ -155,6 +155,9 @@ class Runner:
         # Contact-event conditioning (object_cond.event): CFG dropout of the whole event track, and of the
         # material ids alone (-> 'unknown'), so one model also runs contact-only and supports split guidance.
         self.event_null_probability = float(getattr(cfg, 'event_null_probability', 0.1))
+        # 'events only' samples: video and text dropped, events kept. Without them the material in the events is
+        # redundant with what the video and the caption already say, and the model learns to ignore it.
+        self.event_only_probability = float(getattr(cfg, 'event_only_probability', 0.0))
         self.event_material_drop_probability = float(getattr(cfg, 'event_material_drop_probability', 0.0))
         # PAVAS++ transient-weighted flow-matching loss (0 = plain FM loss)
         self.transient_loss_weight = float(getattr(cfg, 'transient_loss_weight', 0.0) or 0.0)
@@ -359,7 +362,8 @@ class Runner:
             cond['obj_prompt_ids'] = data['obj_prompt_ids']
         return cond
 
-    def _event_dropout(self, cond: dict, null_video: torch.Tensor) -> dict:
+    def _event_dropout(self, cond: dict, null_video: torch.Tensor,
+                       keep: Optional[torch.Tensor] = None) -> dict:
         """Classifier-free dropout for the contact events. The events go wherever the video goes (a sample
         without video has no events either, so the unconditional path stays as frequent as in MMAudio), plus an
         independent drop that trains the video-without-events path used by the split guidance."""
@@ -370,7 +374,10 @@ class Runner:
         if cond.get('video_exist') is not None:
             live = live & cond['video_exist']
         drop = torch.rand(bs, device=dev, generator=self.rng) < self.event_null_probability
-        cond['event_null_mask'] = (~live) | drop
+        null = (~live) | drop
+        if keep is not None:
+            null = null & ~keep
+        cond['event_null_mask'] = null
         if self.event_material_drop_probability > 0:
             from core.data.event_tracks import MAT_UNKNOWN
             md = torch.rand(bs, device=dev, generator=self.rng) < self.event_material_drop_probability
@@ -427,6 +434,10 @@ class Runner:
         null_video = (samples < self.null_condition_probability)
         if aug_sel is not None:
             null_video = null_video & ~aug_sel   # the gain is only explained by the physics input
+        ev_only = None
+        if self.event_only_probability > 0 and 'ev_contact' in (cond or {}):
+            ev_only = torch.rand(bs, device=x1.device, generator=self.rng) < self.event_only_probability
+            null_video = null_video | ev_only
         if null_video.any():
             vmask = null_video.view(-1, 1, 1)
             empty_clip = (self.network.module.empty_clip_feat
@@ -440,6 +451,8 @@ class Runner:
 
         samples = torch.rand(bs, device=x1.device, generator=self.rng)
         null_text = (samples < self.null_condition_probability)
+        if ev_only is not None:
+            null_text = null_text | ev_only
         if null_text.any():
             tmask = null_text.view(-1, 1, 1)
             empty_text = (self.network.module.empty_string_feat
@@ -449,7 +462,7 @@ class Runner:
 
         # Forward object conditions only when they are available.
         cond = cond or {}
-        cond = self._event_dropout(cond, null_video)
+        cond = self._event_dropout(cond, null_video, keep=ev_only)
         if self.null_object_condition_probability > 0.0 and any(
                 k in cond for k in ('velocity_f', 'mass_f', 'obj_patch_attn', 'presence_mask')):
             with torch.no_grad():
