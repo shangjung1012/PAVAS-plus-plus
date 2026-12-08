@@ -87,6 +87,11 @@ class Runner:
             # NOTE: though train_fn and val_fn are very similar
             # (early on they are implemented as a single function)
             # keeping them separate and compiling them separately are CRUCIAL for high performance
+            # torch 2.5's DDP graph splitter (DDPOptimizer) crashes ('int' object has no attribute 'meta') once
+            # dynamo re-traces a function with a symbolic batch size (after repeated recompiles, or on the smaller
+            # last val batch). It only matters for bucketing multi-GPU all-reduce; the runs here are single-GPU.
+            import torch._dynamo as _dynamo
+            _dynamo.config.optimize_ddp = bool(cfg.get('compile_optimize_ddp', False))
             self.train_fn = torch.compile(self.train_fn)
             # dynamic=False: the val set's last (smaller) batch is compiled once more instead of being traced with a
             # symbolic batch size, which crashes torch 2.5's DDP graph splitter when the event branch is present
