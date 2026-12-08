@@ -8,7 +8,9 @@
 set -u
 PYENV=${PYENV:-$([ -x /tmp/shangjung/envs/pavas/bin/python ] && echo /tmp/shangjung/envs/pavas || echo /home_nfs/shangjung/conda/envs/pavas)}
 export PATH=$PYENV/bin:$PATH
-export HF_HUB_CACHE=/project3/shangjung/hf_cache/hub NUMBA_CACHE_DIR=/tmp/shangjung/numba_cache
+# node-local copy of the CLIP ViT-H weights (7.4 GB) when present: the NAS read takes most of an hour on slow nodes
+export HF_HUB_CACHE=$([ -d /tmp/shangjung/hf_cache/hub/models--apple--DFN5B-CLIP-ViT-H-14-384 ] && echo /tmp/shangjung/hf_cache/hub || echo /project3/shangjung/hf_cache/hub)
+export NUMBA_CACHE_DIR=/tmp/shangjung/numba_cache
 TR=${TRAIN_ROOT:-/tmp/shangjung}
 [ -n "${EVAL_HOME:-}" ] && export HOME=$EVAL_HOME
 export CUDA_VISIBLE_DEVICES=${GPUS:-0} OMP_NUM_THREADS=2 PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True
@@ -21,8 +23,7 @@ RUN=$TR/runs/$NAME
 L=$TR/pavas_logs/$NAME
 mkdir -p $RUN $L
 cd $CODE
-PORT=$((20000 + RANDOM % 20000))
-setsid python -m torch.distributed.run --nproc_per_node=$NG --rdzv-backend=c10d --rdzv-endpoint=localhost:$PORT train.py --config-name $CONFIG \
+setsid python -m torch.distributed.run --standalone --nproc_per_node=$NG train.py --config-name $CONFIG \
   exp_id=$NAME weights=${WEIGHTS:-$TR/weights/mmaudio_small_16k.pth} gh_root=${GH_ROOT:-$TR/gh/pp} \
   hydra.run.dir=$RUN num_workers=${NUM_WORKERS:-6} +val_num_workers=2 "$@" &
 TP=$!
