@@ -17,6 +17,7 @@ from core.utils.io_profile import ENABLE_IO_PROFILE
 from core.utils.dist_utils import local_rank
 # Object-condition builder.
 from core.data.object_conditions import build_vggsound_val_inputs_all_prompts
+from core.data.event_tracks import build_event_tracks
 import time
 import hashlib
 import os
@@ -78,6 +79,16 @@ class ExtractedVGG(Dataset):
         _vsj = self._object_cond.get('velocity_scale_json', None)
         self._vel_scale = json.load(open(_vsj)) if _vsj else {}
         self._split_tag = split_tag or self._object_cond.get('tag', None)
+        # Event conditioning (Greatest Hits): {clip_id: {"events": [[t, material, action, reaction], ...]}} from
+        # tools/pavas_pp/gh_prepare.py -> per-frame contact / action / material tracks (core/data/event_tracks.py).
+        # Independent of object_cond.enabled (no PPE involved).
+        _evj = self._object_cond.get('events_json', None)
+        self._events = None
+        if _evj:
+            self._events = {k: (v['events'] if isinstance(v, dict) else v) for k, v in json.load(open(_evj)).items()}
+            self._event_hold_s = float(self._object_cond.get('event_hold_s', 1.0))
+            self._event_jitter_s = float(self._object_cond.get('event_jitter_s', 0.0))
+            log.info(f'Loaded events for {len(self._events)} clips from {_evj}')
 
         # Load optional CLIP patch tokens.
         self.clip_patches = None
@@ -235,6 +246,10 @@ class ExtractedVGG(Dataset):
             'video_exist': self.video_exist,
             'text_exist': self.text_exist,
         }
+
+        if self._events is not None:
+            data.update(build_event_tracks(self._events.get(str(data['id']), []), n=self.data_dim['latent_seq_len'],
+                                           hold_s=self._event_hold_s, jitter_s=self._event_jitter_s))
 
         # Attach raw video path if available
         if self.video_root is not None:

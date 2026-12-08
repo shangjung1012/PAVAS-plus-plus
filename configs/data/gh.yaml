@@ -1,0 +1,50 @@
+# Greatest Hits clips for the event-conditioned final project (tools/pavas_pp/gh_prepare.py --split all,
+# gh_train_features.sh). Paths derive from two top-level keys of the train/eval config:
+#   gh_root: holds mmaudio_cache/, av_benchmark_cache/, gh-<split>-events.json
+#   gh_text: '' -> captions name the clip's main material ("hitting metal with a stick");
+#            '-generic' -> every caption is "hitting objects with a stick" (gh_text_cache.py)
+# No PPE / CLIP patches: object_cond.enabled is false. The event tracks are always loaded (cheap) and only
+# used when the model has object_cond.event.enable=true. Counterfactual runs point events_json of the test
+# split at an edited file (tools/pavas_pp/gh_events_edit.py).
+defaults:
+  - base
+  - _self_
+
+finetune:
+  enabled: true
+  split: train
+
+ExtractedVGG:
+  tag: train
+  tsv: ${gh_root}/mmaudio_cache/vgg-gh-train.tsv
+  memmap_dir: ${gh_root}/mmaudio_cache/vgg-gh-train${gh_text}
+  object_cond:
+    enabled: false
+    events_json: ${gh_root}/gh-train-events.json
+    event_hold_s: ${oc.select:event_hold_s,1.0}
+    event_jitter_s: ${oc.select:event_jitter_s,0.0}
+  clip_patches: null
+
+ExtractedVGG_val:
+  tag: val
+  gt_cache: ${gh_root}/av_benchmark_cache/gh-val
+  output_subdir: val
+  tsv: ${gh_root}/mmaudio_cache/vgg-gh-val.tsv
+  memmap_dir: ${gh_root}/mmaudio_cache/vgg-gh-val${gh_text}
+  object_cond:
+    enabled: false
+    events_json: ${gh_root}/gh-val-events.json
+    event_hold_s: ${oc.select:event_hold_s,1.0}
+  clip_patches: null
+
+ExtractedVGG_test:
+  tag: gh-test
+  gt_cache: ${gh_root}/av_benchmark_cache/gh-test
+  output_subdir: null
+  tsv: ${gh_root}/mmaudio_cache/vgg-gh-test.tsv
+  memmap_dir: ${gh_root}/mmaudio_cache/vgg-gh-test${gh_text}
+  object_cond:
+    enabled: false
+    events_json: ${gh_root}/gh-test-events.json
+    event_hold_s: ${oc.select:event_hold_s,1.0}
+  clip_patches: null

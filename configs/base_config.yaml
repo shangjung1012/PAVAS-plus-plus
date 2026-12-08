@@ -69,6 +69,9 @@ wandb:
 object_cond:
   # PAVAS++ controllability test: multiply the raw PPE mass / velocity at inference (1.0 = off)
   inference_scale: { mass: 1.0, velocity: 1.0, vel_from: 0.0, timbre: null }   # vel_from: scale only frames t >= vel_from*T
+  # Contact-event conditioning (final project, networks.EventEncoder): contact time / action / material tracks
+  # at the latent rate. mode: full | contact (no material) | clip_material (clip-level material, no timing)
+  event: { enable: false, mode: full, dim: 256, scale: 1.0 }
   timbre_path: false  # v7: material controls [pitch oct, damping] (networks.MMAudio.timbre_proj)
   impulse_equiv: false  # v10: mass enters the velocity-driven branches as speed * m_c / m_video (impulse-equivalent)
   mass_level_only: false  # v9: mass control only through the level path (cond.mass_level)
@@ -159,6 +162,9 @@ null_condition_probability: 0.1
 null_object_condition_probability: 0.1
 # PAVAS++ v2 recipe (train/pavaspp2_impact20): physics-module LR multiplier, transient-weighted FM loss
 phys_lr_mult: 1.0
+# contact events: CFG dropout of the whole event track / of the material ids alone (see runner._event_dropout)
+event_null_probability: 0.1
+event_material_drop_probability: 0.0
 transient_loss_weight: 0.0
 gain_aug: { prob: 0.0, min_db: -9.0, max_db: 6.0, cache: null, t_mean: null, t_scale: 1.0, split: null, seg_prob: 0.0, all: false }   # v3: physics-consistent gain augmentation (runner.gain_augment)
 timbre_aug: { prob: 0.0, cache: null }   # v7: timbre-edited targets (tools/pavas_pp/precompute_timbre_latents.py)

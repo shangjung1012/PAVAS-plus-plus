@@ -145,6 +145,10 @@ class Runner:
         self.null_condition_probability = cfg.null_condition_probability
         # Separate classifier-free dropout probability for object conditions (mass/velocity/patch)
         self.null_object_condition_probability = float(getattr(cfg, 'null_object_condition_probability', 0.0))
+        # Contact-event conditioning (object_cond.event): CFG dropout of the whole event track, and of the
+        # material ids alone (-> 'unknown'), so one model also runs contact-only and supports split guidance.
+        self.event_null_probability = float(getattr(cfg, 'event_null_probability', 0.1))
+        self.event_material_drop_probability = float(getattr(cfg, 'event_material_drop_probability', 0.0))
         # PAVAS++ transient-weighted flow-matching loss (0 = plain FM loss)
         self.transient_loss_weight = float(getattr(cfg, 'transient_loss_weight', 0.0) or 0.0)
         # PAVAS++ physics-consistent gain augmentation (see gain_augment); needs the VAE encoder
@@ -338,11 +342,33 @@ class Runner:
             cond['obj_empty_mask'] = data['obj_empty_mask'].cuda(non_blocking=True)
         if 'velocity_missing' in data:
             cond['velocity_missing'] = data['velocity_missing'].cuda(non_blocking=True)
+        for k in ('ev_contact', 'ev_action', 'ev_material'):
+            if k in data:
+                cond[k] = data[k].cuda(non_blocking=True)
         # Optional bookkeeping tensors (kept on CPU unless needed on GPU later)
         if 'obj_label_ids' in data:
             cond['obj_label_ids'] = data['obj_label_ids']  # int64 (Omax,) per sample broadcast after padding (not yet padded here)
         if 'obj_prompt_ids' in data:
             cond['obj_prompt_ids'] = data['obj_prompt_ids']
+        return cond
+
+    def _event_dropout(self, cond: dict, null_video: torch.Tensor) -> dict:
+        """Classifier-free dropout for the contact events. The events go wherever the video goes (a sample
+        without video has no events either, so the unconditional path stays as frequent as in MMAudio), plus an
+        independent drop that trains the video-without-events path used by the split guidance."""
+        if 'ev_contact' not in cond:
+            return cond
+        bs, dev = null_video.shape[0], null_video.device
+        live = ~null_video
+        if cond.get('video_exist') is not None:
+            live = live & cond['video_exist']
+        drop = torch.rand(bs, device=dev, generator=self.rng) < self.event_null_probability
+        cond['event_null_mask'] = (~live) | drop
+        if self.event_material_drop_probability > 0:
+            from core.data.event_tracks import MAT_UNKNOWN
+            md = torch.rand(bs, device=dev, generator=self.rng) < self.event_material_drop_probability
+            mat = cond['ev_material']
+            cond['ev_material'] = torch.where(md.view(-1, 1) & (mat > 0), torch.full_like(mat, MAT_UNKNOWN), mat)
         return cond
 
     def train_fn(
@@ -416,6 +442,7 @@ class Runner:
 
         # Forward object conditions only when they are available.
         cond = cond or {}
+        cond = self._event_dropout(cond, null_video)
         if self.null_object_condition_probability > 0.0 and any(
                 k in cond for k in ('velocity_f', 'mass_f', 'obj_patch_attn', 'presence_mask')):
             with torch.no_grad():
@@ -645,6 +672,7 @@ class Runner:
             text_f = torch.where(tmask, empty_text, text_f)
 
         cond = cond or {}
+        cond = self._event_dropout(cond, null_video)
         if self.null_object_condition_probability > 0.0 and any(
                 k in cond for k in ('velocity_f', 'mass_f', 'obj_patch_attn', 'presence_mask')):
             with torch.no_grad():

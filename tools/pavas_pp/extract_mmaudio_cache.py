@@ -24,6 +24,8 @@ p.add_argument("--num_workers", type=int, default=16)
 p.add_argument("--clip_chunk", type=int, default=64,
                help="frames per CLIP ViT-H forward; MMAudio sends the whole batch at once, "
                     "which OOMs on 24 GB GPUs. Output is identical (per-frame encoder).")
+p.add_argument("--normalize_audio", choices=["auto", "true", "false"], default="auto",
+               help="peak-normalise the audio before encoding (MMAudio does this for its train split); auto = split == 'train'")
 ours, rest = p.parse_known_args()
 
 from mmaudio.model.utils.features_utils import FeaturesUtils  # noqa: E402
@@ -52,7 +54,8 @@ m.mode = ours.mode
 m.synchformer_ckpt = str(EXT / "synchformer_state_dict.pth")
 m.BATCH_SIZE, m.NUM_WORKERS = ours.batch_size, ours.num_workers
 m.data_cfg = {ours.split: {"root": ours.video_root, "subset_name": ours.tsv,
-                           "normalize_audio": ours.split == "train"}}
+                           "normalize_audio": (ours.split == "train") if ours.normalize_audio == "auto"
+                           else ours.normalize_audio == "true"}}
 
 sys.argv = [sys.argv[0]] + rest  # --latent_dir / --output_dir go to MMAudio's parser
 m.extract()

@@ -1,0 +1,45 @@
+# @package _global_
+# B1: MMAudio small_16k fine-tuned on Greatest Hits, no new conditioning (domain adaptation only).
+# gh_text='-generic' -> B1 (captions carry no material); gh_text='' -> B1+cap (captions name the main material).
+#   torchrun --standalone --nproc_per_node=2 train.py --config-name train/gh_b1 exp_id=gh_b1 gh_text=-generic \
+#     weights=<mmaudio_small_16k.pth>
+defaults:
+  - /train/finetune
+  - override /data: gh
+  - _self_
+
+exp_id: gh_b1
+model: small_16k
+gh_root: /tmp/shangjung/gh/pp
+gh_text: ''
+
+use_delta_mod: false
+null_object_condition_probability: 0.0
+
+hydra:
+  run:
+    dir: /tmp/shangjung/runs/${exp_id}
+
+# 5440 train windows (692 videos, 50% overlap): 85 it/epoch at batch 64. impact20 over-fitted after ~3k
+# iterations at this LR, so keep the run short and pick the step on val (weights every 1k).
+batch_size: 64
+eval_batch_size: 32
+num_iterations: 6_000
+learning_rate: 1.0e-5
+linear_warmup_steps: 300
+lr_schedule: step
+lr_schedule_steps: [4_000, 5_500]
+lr_schedule_gamma: 0.1
+
+val_interval: 250
+eval_interval: 1_000
+save_eval_interval: 3_000
+eval_max_batches: null
+save_weights_interval: 1_000
+save_checkpoint_interval: 1_000
+log_extra_interval: 3_000
+
+ema:
+  checkpoint_every: 1_000
+
+num_workers: 8

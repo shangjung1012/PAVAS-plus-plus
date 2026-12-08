@@ -93,6 +93,55 @@ class ScalarFourierMLP(nn.Module):
 # -------------------------------------------------------------------------------
 
 
+class EventEncoder(nn.Module):
+    """Contact-event conditioning (final project): frame-wise contact / action / material tracks at the
+    latent rate (core/data/event_tracks.py) -> (B, N, hidden_dim), added to the frame-wise adaLN conditioning
+    next to the Synchformer features. Two k=5 convolutions give each frame a +-4 frame (+-128 ms) view of the
+    events around it. The output layer is zero-initialised, and the module is built *after*
+    MMAudio.initialize_weights() (which would re-initialise it with xavier), so training starts exactly from
+    the pretrained model.
+
+    mode: 'full'           contact + action + material tracks
+          'contact'        contact + action, material ids ignored
+          'clip_material'  no timing: the clip's most frequent material on every frame (the information a
+                           caption carries), contact and action ignored
+    """
+
+    def __init__(self, hidden_dim: int, num_materials: int, num_actions: int, dim: int = 256,
+                 mode: str = 'full', unknown_material: int = 18) -> None:
+        super().__init__()
+        assert mode in ('full', 'contact', 'clip_material'), mode
+        self.mode = mode
+        self.num_materials = num_materials
+        self.unknown_material = unknown_material
+        self.mat = nn.Embedding(num_materials, dim)
+        self.act = nn.Embedding(num_actions, dim)
+        self.contact = nn.Linear(1, dim)
+        self.net = nn.Sequential(nn.Conv1d(dim, dim, 5, padding=2), nn.SiLU(),
+                                 nn.Conv1d(dim, dim, 5, padding=2), nn.SiLU())
+        self.out = nn.Linear(dim, hidden_dim)
+        nn.init.zeros_(self.out.weight)
+        nn.init.zeros_(self.out.bias)
+
+    def clip_material(self, material: torch.Tensor) -> torch.Tensor:
+        """(B, N) ids -> (B,) most frequent labelled material; unknown if the clip has none."""
+        oh = F.one_hot(material, self.num_materials).sum(1)
+        oh[:, 0] = 0
+        oh[:, self.unknown_material] = 0
+        top = oh.argmax(1)
+        return torch.where(oh.sum(1) > 0, top, torch.full_like(top, self.unknown_material))
+
+    def forward(self, contact: torch.Tensor, action: torch.Tensor, material: torch.Tensor) -> torch.Tensor:
+        if self.mode == 'clip_material':
+            x = self.mat(self.clip_material(material)).unsqueeze(1).expand(-1, material.shape[1], -1)
+        else:
+            x = self.act(action) + self.contact(contact.unsqueeze(-1).to(self.contact.weight.dtype))
+            if self.mode == 'full':
+                x = x + self.mat(material)
+        x = self.net(x.transpose(1, 2)).transpose(1, 2)
+        return self.out(x)
+
+
 @dataclass
 class PreprocessedConditions:
     clip_f: torch.Tensor
@@ -107,6 +156,7 @@ class PreprocessedConditions:
     obj_global_c: Optional[torch.Tensor] = None     # (B, Dh)
     obj_level: Optional[torch.Tensor] = None        # (B, T_obj, 3) PAVAS++ v4 log-energy features
     obj_timbre: Optional[torch.Tensor] = None       # (B, 2) PAVAS++ v7 material controls [pitch oct, damping]
+    event_f: Optional[torch.Tensor] = None          # (B, N_latent, Dh) contact-event conditioning (EventEncoder)
 
 # Partially from https://github.com/facebookresearch/DiT
 class MMAudio(nn.Module):
@@ -568,6 +618,20 @@ class MMAudio(nn.Module):
             nn.init.zeros_(self.timbre_proj.weight); nn.init.zeros_(self.timbre_proj.bias)
         else:
             self.timbre_proj = None
+        # Contact-event conditioning (object_cond.event): see EventEncoder. Built here, after
+        # initialize_weights(), so its zero-initialised output layer is kept.
+        evc = (oc.get('event', {}) if isinstance(oc, dict) else {}) or {}
+        self.oc_event = bool(evc.get('enable', False))
+        if self.oc_event:
+            from core.data.event_tracks import NUM_MATERIAL_IDS, NUM_ACTION_IDS, MAT_UNKNOWN
+            self.event_enc = EventEncoder(hidden_dim, NUM_MATERIAL_IDS, NUM_ACTION_IDS, dim=int(evc.get('dim', 256)),
+                                          mode=str(evc.get('mode', 'full')), unknown_material=MAT_UNKNOWN)
+            self.event_scale = float(evc.get('scale', 1.0))
+            if self._is_main_process():
+                log.info(f'event conditioning: mode={self.event_enc.mode}, '
+                         f'{sum(p.numel() for p in self.event_enc.parameters()) / 1e6:.2f} M params')
+        else:
+            self.event_enc = None
         # Δ-modulation init (PAVAS++ v2). initialize_weights() above re-initialises every nn.Linear with
         # xavier, which overwrites AdaLNMixer's intended zero init: the Δ branches then inject random
         # modulation from step 0 and training shrinks alpha to suppress it (v1: 0.05 -> 0.039; with a
@@ -727,6 +791,18 @@ class MMAudio(nn.Module):
                 obj_timbre = torch.tensor(self.oc_timbre_default, device=clip_f.device).expand(bs, 2)
             obj_timbre = obj_timbre.float()
         obj_global_c = self._encode_object_conditions(cond) if self.oc_use_global else None
+        # Contact events: zero for samples whose events are dropped (cond.event_null_mask: CFG dropout in
+        # training) or whose object conditions are nulled as a whole (object_null_mask: the no-physics path of
+        # the split guidance).
+        event_f = None
+        if self.event_enc is not None and cond.get('ev_contact') is not None:
+            event_f = self.event_scale * self.event_enc(cond['ev_contact'], cond['ev_action'], cond['ev_material'])
+            ev_null = cond.get('event_null_mask')
+            if object_null_mask is not None:
+                ev_null = object_null_mask if ev_null is None else (ev_null | object_null_mask)
+            if ev_null is not None:
+                event_f = event_f * (~ev_null).to(event_f.dtype).view(bs, 1, 1)
+        pc.event_f = event_f
 
         # Apply object_null_mask in a graph-friendly vectorized form.
         if object_null_mask is not None and object_null_mask.any():
@@ -845,6 +921,8 @@ class MMAudio(nn.Module):
             extended_c_base = extended_c_base + self.level_proj(lv.to(extended_c_base.dtype))
         if self.timbre_proj is not None and getattr(conditions, 'obj_timbre', None) is not None:
             extended_c_base = extended_c_base + self.timbre_proj(conditions.obj_timbre.to(extended_c_base.dtype)).unsqueeze(1)
+        if getattr(conditions, 'event_f', None) is not None:
+            extended_c_base = extended_c_base + conditions.event_f.to(extended_c_base.dtype)
         fam_delta = None
         fvl_delta = None
         fim_delta = None

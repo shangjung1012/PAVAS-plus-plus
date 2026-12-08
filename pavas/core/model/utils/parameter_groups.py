@@ -10,7 +10,7 @@ import re
 # `phys_lr_mult` gives them their own, larger learning rate.
 PHYS_PARAM_RE = re.compile(
     r'(adaLN_modulation_[mvj]\.|(^|\.)alpha_[mvj]$|^(mass_|vel_|velocity_embed|vel_dir_proj|impulse_embed|imp_|obj_|'
-    r'patch_to_hidden|p_norm|p_gain|empty_obj_|oc_obj_pre_ln|level_proj|timbre_proj))')
+    r'patch_to_hidden|p_norm|p_gain|empty_obj_|oc_obj_pre_ln|level_proj|timbre_proj|event_enc\.))')
 NO_DECAY_RE = re.compile(r'((^|\.)alpha_[mvj]$|^p_gain$|^empty_obj_|_token(_h)?$)')
 
 
