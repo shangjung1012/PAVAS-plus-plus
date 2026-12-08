@@ -88,7 +88,9 @@ class Runner:
             # (early on they are implemented as a single function)
             # keeping them separate and compiling them separately are CRUCIAL for high performance
             self.train_fn = torch.compile(self.train_fn)
-            self.val_fn = torch.compile(self.val_fn)
+            # dynamic=False: the val set's last (smaller) batch is compiled once more instead of being traced with a
+            # symbolic batch size, which crashes torch 2.5's DDP graph splitter when the event branch is present
+            self.val_fn = torch.compile(self.val_fn, dynamic=False)
 
         self.fm = FlowMatching(cfg.sampling.min_sigma,
                                inference_mode=cfg.sampling.method,
@@ -672,7 +674,9 @@ class Runner:
             text_f = torch.where(tmask, empty_text, text_f)
 
         cond = cond or {}
-        cond = self._event_dropout(cond, null_video)
+        # (event dropout for validation happens in validation_pass, outside torch.compile: inside the compiled
+        #  val_fn the smaller last batch makes dynamo trace it with a symbolic batch size, which crashes the DDP
+        #  graph splitter of torch 2.5 on the event masks)
         if self.null_object_condition_probability > 0.0 and any(
                 k in cond for k in ('velocity_f', 'mass_f', 'obj_patch_attn', 'presence_mask')):
             with torch.no_grad():
@@ -1065,6 +1069,8 @@ class Runner:
                 cond['video_exist'] = video_exist
             except Exception:
                 pass
+            # contact events: dropout here, outside the compiled val_fn (see val_fn); independent of the video drop
+            cond = self._event_dropout(cond, torch.zeros_like(video_exist))
 
             self.log.data_timer.end()
             loss, mean_loss, t = self.val_fn(clip_f.clone(), sync_f.clone(), text_f.clone(), x1, cond=cond)
