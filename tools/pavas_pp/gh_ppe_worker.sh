@@ -7,6 +7,9 @@
 #   $ROOT/pp/video, $ROOT/pp/gh-{train,val}.tsv  ->  $ROOT/ppe/{mass,segmentation,velocity,work}
 # A shard is done ($ROOT/ppe/done/<split>_<k>) when the pipeline exits 0 or all failures are Florence2
 # segmentation gaps (deterministic, dropped as upstream does). Other failures are retried up to 3 times.
+# DISC_TIMEOUT (default 60 s, upstream 12 s): per-video Qwen discovery timeout. On a shared GPU the VLM can be
+# slowed down or partly offloaded to the CPU, and upstream's 12 s then skips clips (no physics for them, which
+# would handicap PAVAS); the longer limit only removes those false skips.
 set -u
 PYENV=${PYENV:-$([ -x /tmp/shangjung/envs/pavas/bin/python ] && echo /tmp/shangjung/envs/pavas || echo /home_nfs/shangjung/conda/envs/pavas)}
 export PATH=$PYENV/bin:$PATH
@@ -32,7 +35,7 @@ one(){ local split=$1 nsh=$2 k=$3 name=$1_$3 lg=$L/$1_$3.log try
   for try in 1 2 3; do
     log "$name: start (try $try)"; local t0=$(date +%s)
     python $PP/ppe_fast.py --tsv $ROOT/pp/gh-$split.tsv --video-root $ROOT/pp/video --output-root $O \
-      --num-shards $nsh --shard-index $k > $lg 2>&1
+      --num-shards $nsh --shard-index $k --discovery-timeout ${DISC_TIMEOUT:-60} > $lg 2>&1
     local rc=$? summ=$(grep 'PPE summary' $lg | tail -1 | sed 's/; details.*//' | cut -c1-200) mins=$(( ($(date +%s) - t0) / 60 ))
     if [ -n "$summ" ]; then
       local gaps=0; [ $rc = 0 ] || gaps=$(seg_gaps_only $lg)
