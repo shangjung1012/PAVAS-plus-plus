@@ -48,11 +48,16 @@ def main():
     ap.add_argument('--split', default='test')
     ap.add_argument('--embed', default='passt', choices=['passt', 'clap'], help='embedding the classifier was fit on')
     ap.add_argument('--no_timing', action='store_true', help='material / swap scores only')
+    ap.add_argument('--ids', default=None, help='file of clip ids: score only these clips')
     ap.add_argument('--out', required=True)
     a = ap.parse_args()
     pp = Path(a.pp)
     hits = json.load(open(pp / f'gh-{a.split}-hits.json'))
     ids = sorted(hits)
+    if a.ids:
+        keep = {l.strip() for l in open(a.ids) if l.strip()}
+        ids = [c for c in ids if c in keep]
+        hits = {c: hits[c] for c in ids}
     lab = mp.gh_labels(pp, None)
     if a.clf.endswith('.npz'):   # version-independent export: StandardScaler + LogisticRegression parameters
         z = np.load(a.clf)
