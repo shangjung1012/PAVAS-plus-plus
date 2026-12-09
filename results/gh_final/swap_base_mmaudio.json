@@ -1,0 +1,77 @@
+{
+ "text_swap": {
+  "metal": {
+   "n": 214,
+   "flip_to_target": 0.11214953271028037,
+   "still_source": 0.1650943396226415,
+   "pred_hist": {
+    "wood": 73,
+    "carpet": 33,
+    "metal": 24,
+    "paper": 22,
+    "plastic": 15
+   }
+  },
+  "wood": {
+   "n": 208,
+   "flip_to_target": 0.3317307692307692,
+   "still_source": 0.16990291262135923,
+   "pred_hist": {
+    "wood": 69,
+    "carpet": 32,
+    "metal": 32,
+    "paper": 16,
+    "plastic": 14
+   }
+  },
+  "leaf": {
+   "n": 223,
+   "flip_to_target": 0.008968609865470852,
+   "still_source": 0.19457013574660634,
+   "pred_hist": {
+    "wood": 72,
+    "carpet": 39,
+    "metal": 36,
+    "paper": 23,
+    "plastic": 15
+   }
+  },
+  "water": {
+   "n": 237,
+   "flip_to_target": 0.004219409282700422,
+   "still_source": 0.17872340425531916,
+   "pred_hist": {
+    "wood": 80,
+    "carpet": 39,
+    "metal": 36,
+    "paper": 24,
+    "plastic": 14
+   }
+  },
+  "cloth": {
+   "n": 222,
+   "flip_to_target": 0.04054054054054054,
+   "still_source": 0.20454545454545456,
+   "pred_hist": {
+    "wood": 76,
+    "metal": 34,
+    "carpet": 33,
+    "paper": 21,
+    "plastic": 14
+   }
+  },
+  "rock": {
+   "n": 217,
+   "flip_to_target": 0.0,
+   "still_source": 0.21395348837209302,
+   "pred_hist": {
+    "wood": 70,
+    "metal": 35,
+    "carpet": 32,
+    "paper": 24,
+    "plastic": 14
+   }
+  }
+ },
+ "text_swap_flip_mean": 0.08293481027162691
+}

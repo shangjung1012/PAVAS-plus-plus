@@ -1,0 +1,10 @@
+GT             material 0.483
+mmaudio_zs     material 0.132
+mmaudio_ft     material 0.364
+pavas_ft       material 0.364
+pavaspp_nolab  material 0.409
+pavaspp_video  material 0.384
+pavaspp_video_w12 material 0.413
+pavaspp_given  material 0.364
+pavaspp_given_w12 material 0.426
+mean net flip: {'mmaudio_ft_txt': 0.062, 'pavas_ft_txt': 0.037, 'pavaspp_video_w12': 0.295, 'pavaspp_given_w12': 0.349}

@@ -1,0 +1,8 @@
+pavas_lr1      n=244  F1@50 0.571  F1@100 0.806  chance 0.189  shift +30 ms  det/hit 1.13  material 0.368 [0.306, 0.430]
+swap pavas_lr1_txt:metal n=214  flip 0.098  base 0.019  net +0.079 [+0.042, +0.121]
+swap pavas_lr1_txt:wood n=208  flip 0.606  base 0.389  net +0.216 [+0.154, +0.284]
+swap pavas_lr1_txt:cloth n=222  flip 0.135  base 0.009  net +0.126 [+0.085, +0.171]
+swap pavas_lr1_txt:rock n=217  flip 0.005  base 0.000  net +0.005 [+0.000, +0.014]
+swap pavas_lr1_txt:leaf n=223  flip 0.013  base 0.004  net +0.009 [-0.009, +0.027]
+swap pavas_lr1_txt:water n=237  flip 0.008  base 0.000  net +0.008 [+0.000, +0.021]
+mean net flip: {'pavas_lr1_txt': 0.074}

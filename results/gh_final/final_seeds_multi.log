@@ -1,0 +1,7 @@
+mmaudio_ft f1_50 0.628±0.013  mat_passt 0.333±0.019  mat_clap 0.314±0.016
+pavas_ft f1_50 0.638±0.010  mat_passt 0.251±0.029  mat_clap 0.308±0.015
+pavas_lr1 f1_50 0.614±0.012  mat_passt 0.333±0.019  mat_clap 0.305±0.010
+pavaspp f1_50 0.650±0.008  mat_passt 0.454±0.027  mat_clap 0.340±0.015
+pavaspp vs mmaudio_ft: f1_50 +0.022 [+0.005, +0.038] p=0.0064  mat_passt +0.121 [+0.060, +0.181] p=0.0000  mat_clap +0.025 [-0.016, +0.070] p=0.1290
+pavaspp vs pavas_ft: f1_50 +0.012 [-0.010, +0.033] p=0.1498  mat_passt +0.203 [+0.124, +0.283] p=0.0000  mat_clap +0.032 [-0.019, +0.083] p=0.1190
+pavaspp vs pavas_lr1: f1_50 +0.035 [+0.018, +0.053] p=0.0000  mat_passt +0.121 [+0.057, +0.184] p=0.0000  mat_clap +0.035 [-0.019, +0.092] p=0.1134

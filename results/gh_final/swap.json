@@ -1,0 +1,82 @@
+{
+ "mmaudio": {
+  "n": 242,
+  "acc": 0.19421487603305784,
+  "bacc": 0.1884276943100473
+ },
+ "text_swap": {
+  "metal": {
+   "n": 214,
+   "flip_to_target": 0.32242990654205606,
+   "still_source": 0.09905660377358491,
+   "pred_hist": {
+    "metal": 69,
+    "wood": 52,
+    "carpet": 35,
+    "paper": 14,
+    "plastic": 11
+   }
+  },
+  "wood": {
+   "n": 208,
+   "flip_to_target": 0.3605769230769231,
+   "still_source": 0.09223300970873786,
+   "pred_hist": {
+    "wood": 75,
+    "carpet": 33,
+    "paper": 27,
+    "metal": 26,
+    "plastic": 13
+   }
+  },
+  "leaf": {
+   "n": 223,
+   "flip_to_target": 0.026905829596412557,
+   "still_source": 0.12669683257918551,
+   "pred_hist": {
+    "wood": 66,
+    "carpet": 38,
+    "plastic": 23,
+    "metal": 22,
+    "paper": 22
+   }
+  },
+  "water": {
+   "n": 237,
+   "flip_to_target": 0.004219409282700422,
+   "still_source": 0.1276595744680851,
+   "pred_hist": {
+    "wood": 66,
+    "carpet": 53,
+    "metal": 42,
+    "paper": 20,
+    "plastic": 16
+   }
+  },
+  "cloth": {
+   "n": 222,
+   "flip_to_target": 0.05855855855855856,
+   "still_source": 0.12727272727272726,
+   "pred_hist": {
+    "wood": 59,
+    "carpet": 44,
+    "metal": 33,
+    "plastic": 18,
+    "cloth": 13
+   }
+  },
+  "rock": {
+   "n": 217,
+   "flip_to_target": 0.0,
+   "still_source": 0.11627906976744186,
+   "pred_hist": {
+    "wood": 68,
+    "carpet": 43,
+    "metal": 31,
+    "paper": 29,
+    "plastic": 11
+   }
+  }
+ },
+ "text_swap_flip_mean": 0.12878177117610842
+}

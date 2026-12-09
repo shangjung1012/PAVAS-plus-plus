@@ -1,0 +1,117 @@
+/tmp/shangjung/envs/pavas/lib/python3.10/site-packages/imagebind/data.py:10: UserWarning: pkg_resources is deprecated as an API. See https://setuptools.pypa.io/en/latest/pkg_resources.html. The pkg_resources package is slated for removal as early as 2025-11-30. Refrain from using this package or pin to Setuptools<81.
+  import pkg_resources
+Using cache found in /dev/shm/shangjung/home/.cache/torch/hub/harritaylor_torchvggish_master
+Warning: FMAX is None setting to 15000 
+  0%|          | 0/31 [00:00<?, ?it/s]  3%|▎         | 1/31 [00:03<01:49,  3.66s/it] 13%|█▎        | 4/31 [00:03<00:19,  1.39it/s] 23%|██▎       | 7/31 [00:03<00:08,  2.81it/s] 32%|███▏      | 10/31 [00:04<00:04,  4.58it/s] 42%|████▏     | 13/31 [00:04<00:02,  6.58it/s] 52%|█████▏    | 16/31 [00:04<00:01,  8.76it/s] 61%|██████▏   | 19/31 [00:04<00:01, 11.24it/s] 71%|███████   | 22/31 [00:04<00:00, 13.75it/s] 81%|████████  | 25/31 [00:04<00:00, 16.12it/s] 90%|█████████ | 28/31 [00:04<00:00, 18.24it/s]100%|██████████| 31/31 [00:04<00:00, 20.63it/s]100%|██████████| 31/31 [00:05<00:00,  6.17it/s]
+  0%|          | 0/31 [00:00<?, ?it/s]  3%|▎         | 1/31 [00:02<01:19,  2.63s/it] 10%|▉         | 3/31 [00:02<00:21,  1.33it/s] 16%|█▌        | 5/31 [00:03<00:10,  2.38it/s] 23%|██▎       | 7/31 [00:03<00:06,  3.61it/s] 26%|██▌       | 8/31 [00:03<00:05,  4.20it/s] 32%|███▏      | 10/31 [00:03<00:03,  5.61it/s] 39%|███▊      | 12/31 [00:03<00:02,  7.05it/s] 45%|████▌     | 14/31 [00:03<00:02,  8.38it/s] 52%|█████▏    | 16/31 [00:03<00:01,  9.94it/s] 58%|█████▊    | 18/31 [00:04<00:01, 11.04it/s] 65%|██████▍   | 20/31 [00:04<00:00, 12.23it/s] 71%|███████   | 22/31 [00:04<00:00, 12.74it/s] 77%|███████▋  | 24/31 [00:04<00:00, 12.93it/s] 84%|████████▍ | 26/31 [00:04<00:00, 13.00it/s] 90%|█████████ | 28/31 [00:04<00:00, 11.84it/s] 97%|█████████▋| 30/31 [00:04<00:00, 12.27it/s]100%|██████████| 31/31 [00:05<00:00,  5.92it/s]
+  0%|          | 0/31 [00:00<?, ?it/s]  3%|▎         | 1/31 [00:03<01:30,  3.03s/it]  6%|▋         | 2/31 [00:03<00:39,  1.37s/it] 10%|▉         | 3/31 [00:03<00:23,  1.18it/s] 13%|█▎        | 4/31 [00:03<00:15,  1.70it/s] 16%|█▌        | 5/31 [00:03<00:11,  2.21it/s] 19%|█▉        | 6/31 [00:04<00:09,  2.63it/s] 23%|██▎       | 7/31 [00:04<00:07,  3.06it/s] 26%|██▌       | 8/31 [00:04<00:06,  3.43it/s] 29%|██▉       | 9/31 [00:04<00:05,  3.72it/s] 32%|███▏      | 10/31 [00:04<00:05,  3.91it/s] 35%|███▌      | 11/31 [00:05<00:05,  3.96it/s] 39%|███▊      | 12/31 [00:05<00:04,  4.14it/s] 42%|████▏     | 13/31 [00:05<00:04,  4.27it/s] 45%|████▌     | 14/31 [00:05<00:03,  4.37it/s] 48%|████▊     | 15/31 [00:06<00:03,  4.43it/s] 52%|█████▏    | 16/31 [00:06<00:03,  4.27it/s] 55%|█████▍    | 17/31 [00:06<00:03,  4.37it/s] 58%|█████▊    | 18/31 [00:06<00:02,  4.44it/s] 61%|██████▏   | 19/31 [00:07<00:02,  4.49it/s] 65%|██████▍   | 20/31 [00:07<00:02,  4.52it/s] 68%|██████▊   | 21/31 [00:07<00:02,  4.32it/s] 71%|███████   | 22/31 [00:07<00:02,  4.40it/s] 74%|███████▍  | 23/31 [00:07<00:01,  4.46it/s] 77%|███████▋  | 24/31 [00:08<00:01,  4.50it/s] 81%|████████  | 25/31 [00:08<00:01,  4.53it/s] 84%|████████▍ | 26/31 [00:08<00:01,  4.37it/s] 87%|████████▋ | 27/31 [00:08<00:00,  4.40it/s] 90%|█████████ | 28/31 [00:09<00:00,  4.46it/s] 94%|█████████▎| 29/31 [00:09<00:00,  4.50it/s] 97%|█████████▋| 30/31 [00:09<00:00,  4.53it/s]100%|██████████| 31/31 [00:09<00:00,  5.20it/s]100%|██████████| 31/31 [00:09<00:00,  3.17it/s]
+  0%|          | 0/31 [00:00<?, ?it/s]  3%|▎         | 1/31 [00:03<01:34,  3.16s/it]  6%|▋         | 2/31 [00:03<00:47,  1.62s/it] 10%|▉         | 3/31 [00:04<00:32,  1.15s/it] 13%|█▎        | 4/31 [00:04<00:22,  1.18it/s] 16%|█▌        | 5/31 [00:05<00:18,  1.44it/s] 19%|█▉        | 6/31 [00:05<00:14,  1.70it/s] 23%|██▎       | 7/31 [00:05<00:12,  1.88it/s] 26%|██▌       | 8/31 [00:06<00:11,  2.07it/s] 29%|██▉       | 9/31 [00:06<00:10,  2.16it/s] 32%|███▏      | 10/31 [00:07<00:09,  2.29it/s] 35%|███▌      | 11/31 [00:07<00:08,  2.32it/s] 39%|███▊      | 12/31 [00:07<00:07,  2.41it/s] 42%|████▏     | 13/31 [00:08<00:07,  2.40it/s] 45%|████▌     | 14/31 [00:08<00:06,  2.47it/s] 48%|████▊     | 15/31 [00:09<00:06,  2.45it/s] 52%|█████▏    | 16/31 [00:09<00:06,  2.50it/s] 55%|█████▍    | 17/31 [00:09<00:05,  2.47it/s] 58%|█████▊    | 18/31 [00:10<00:05,  2.52it/s] 61%|██████▏   | 19/31 [00:10<00:04,  2.48it/s] 65%|██████▍   | 20/31 [00:11<00:04,  2.52it/s] 68%|██████▊   | 21/31 [00:11<00:04,  2.48it/s] 71%|███████   | 22/31 [00:11<00:03,  2.53it/s] 74%|███████▍  | 23/31 [00:12<00:03,  2.49it/s] 77%|███████▋  | 24/31 [00:12<00:02,  2.53it/s] 81%|████████  | 25/31 [00:13<00:02,  2.49it/s] 84%|████████▍ | 26/31 [00:13<00:01,  2.53it/s] 87%|████████▋ | 27/31 [00:13<00:01,  2.48it/s] 90%|█████████ | 28/31 [00:14<00:01,  2.52it/s] 94%|█████████▎| 29/31 [00:14<00:00,  2.48it/s] 97%|█████████▋| 30/31 [00:15<00:00,  2.52it/s]100%|██████████| 31/31 [00:15<00:00,  2.88it/s]100%|██████████| 31/31 [00:15<00:00,  2.01it/s]
+  0%|          | 0/31 [00:00<?, ?it/s]  3%|▎         | 1/31 [00:03<01:33,  3.11s/it]  6%|▋         | 2/31 [00:03<00:40,  1.41s/it] 10%|▉         | 3/31 [00:03<00:26,  1.07it/s] 16%|█▌        | 5/31 [00:03<00:11,  2.23it/s] 23%|██▎       | 7/31 [00:04<00:06,  3.54it/s] 29%|██▉       | 9/31 [00:04<00:04,  4.88it/s] 35%|███▌      | 11/31 [00:04<00:03,  6.14it/s] 42%|████▏     | 13/31 [00:04<00:02,  7.46it/s] 48%|████▊     | 15/31 [00:04<00:01,  8.66it/s] 55%|█████▍    | 17/31 [00:04<00:01,  9.67it/s] 61%|██████▏   | 19/31 [00:04<00:01, 10.16it/s] 68%|██████▊   | 21/31 [00:05<00:00, 10.63it/s] 74%|███████▍  | 23/31 [00:05<00:00, 11.25it/s] 81%|████████  | 25/31 [00:05<00:00, 11.72it/s] 87%|████████▋ | 27/31 [00:05<00:00, 12.07it/s] 94%|█████████▎| 29/31 [00:05<00:00, 11.51it/s]100%|██████████| 31/31 [00:06<00:00,  9.38it/s]100%|██████████| 31/31 [00:06<00:00,  4.88it/s]
+  0%|          | 0/31 [00:00<?, ?it/s]  3%|▎         | 1/31 [00:03<01:36,  3.21s/it]  6%|▋         | 2/31 [00:03<00:47,  1.65s/it] 10%|▉         | 3/31 [00:04<00:31,  1.12s/it] 13%|█▎        | 4/31 [00:04<00:23,  1.15it/s] 16%|█▌        | 5/31 [00:05<00:19,  1.36it/s] 19%|█▉        | 6/31 [00:05<00:16,  1.56it/s] 23%|██▎       | 7/31 [00:06<00:14,  1.67it/s] 26%|██▌       | 8/31 [00:06<00:13,  1.75it/s] 29%|██▉       | 9/31 [00:07<00:11,  1.86it/s] 32%|███▏      | 10/31 [00:07<00:11,  1.90it/s] 35%|███▌      | 11/31 [00:08<00:10,  1.95it/s] 39%|███▊      | 12/31 [00:08<00:09,  1.98it/s] 42%|████▏     | 13/31 [00:09<00:09,  1.97it/s] 45%|████▌     | 14/31 [00:09<00:08,  2.01it/s] 48%|████▊     | 15/31 [00:10<00:07,  2.01it/s] 52%|█████▏    | 16/31 [00:10<00:07,  2.02it/s] 55%|█████▍    | 17/31 [00:11<00:06,  2.05it/s] 58%|█████▊    | 18/31 [00:11<00:06,  2.03it/s] 61%|██████▏   | 19/31 [00:12<00:05,  2.07it/s] 65%|██████▍   | 20/31 [00:12<00:05,  2.04it/s] 68%|██████▊   | 21/31 [00:12<00:04,  2.13it/s] 71%|███████   | 22/31 [00:13<00:03,  2.48it/s] 74%|███████▍  | 23/31 [00:13<00:02,  2.75it/s] 77%|███████▋  | 24/31 [00:13<00:02,  2.96it/s] 81%|████████  | 25/31 [00:14<00:01,  3.20it/s] 84%|████████▍ | 26/31 [00:14<00:01,  3.36it/s] 87%|████████▋ | 27/31 [00:14<00:01,  3.43it/s] 90%|█████████ | 28/31 [00:14<00:00,  3.57it/s] 94%|█████████▎| 29/31 [00:15<00:00,  3.66it/s] 97%|█████████▋| 30/31 [00:15<00:00,  3.66it/s]100%|██████████| 31/31 [00:15<00:00,  4.37it/s]100%|██████████| 31/31 [00:15<00:00,  1.98it/s]
+Sample -12-04-38-02-78_00 not found in ground truth.
+Sample -23-15-41-10-69_01 not found in ground truth.
+Sample -24-14-41-06-79_01 not found in ground truth.
+Sample -24-15-15-10-85_02 not found in ground truth.
+Sample -27-22-17-15-98_02 not found in ground truth.
+Sample -27-22-43-25-67_02 not found in ground truth.
+Sample -27-23-20-53-55_00 not found in ground truth.
+Sample -28-00-00-55-81_00 not found in ground truth.
+Sample -29-13-27-53-50_00 not found in ground truth.
+Sample -29-13-39-13-92_00 not found in ground truth.
+Sample -29-14-19-27-97_00 not found in ground truth.
+Sample -29-14-34-21-81_01 not found in ground truth.
+Sample -29-15-07-49-56_00 not found in ground truth.
+Sample -29-16-17-33-97_00 not found in ground truth.
+Sample -30-20-27-11-36_00 not found in ground truth.
+Sample -30-20-27-11-81_00 not found in ground truth.
+Sample -30-20-56-02-31_00 not found in ground truth.
+Sample -02-11-46-40-51_01 not found in ground truth.
+Sample -03-14-17-02-64_00 not found in ground truth.
+Sample -03-14-31-56-54_00 not found in ground truth.
+Sample -03-14-42-02-80_02 not found in ground truth.
+Sample -06-18-02-12-72_01 not found in ground truth.
+Sample -06-20-33-14-54_00 not found in ground truth.
+Sample -06-21-13-36-13_01 not found in ground truth.
+Sample -06-21-19-34-14_00 not found in ground truth.
+Sample -06-21-23-30-30_00 not found in ground truth.
+Sample -12-04-38-02-78_00 not found in ground truth.
+Sample -23-15-41-10-69_01 not found in ground truth.
+Sample -24-14-41-06-79_01 not found in ground truth.
+Sample -24-15-15-10-85_02 not found in ground truth.
+Sample -27-22-17-15-98_02 not found in ground truth.
+Sample -27-22-43-25-67_02 not found in ground truth.
+Sample -27-23-20-53-55_00 not found in ground truth.
+Sample -28-00-00-55-81_00 not found in ground truth.
+Sample -29-13-27-53-50_00 not found in ground truth.
+Sample -29-13-39-13-92_00 not found in ground truth.
+Sample -29-14-19-27-97_00 not found in ground truth.
+Sample -29-14-34-21-81_01 not found in ground truth.
+Sample -29-15-07-49-56_00 not found in ground truth.
+Sample -29-16-17-33-97_00 not found in ground truth.
+Sample -30-20-27-11-36_00 not found in ground truth.
+Sample -30-20-27-11-81_00 not found in ground truth.
+Sample -30-20-56-02-31_00 not found in ground truth.
+Sample -02-11-46-40-51_01 not found in ground truth.
+Sample -03-14-17-02-64_00 not found in ground truth.
+Sample -03-14-31-56-54_00 not found in ground truth.
+Sample -03-14-42-02-80_02 not found in ground truth.
+Sample -06-18-02-12-72_01 not found in ground truth.
+Sample -06-20-33-14-54_00 not found in ground truth.
+Sample -06-21-13-36-13_01 not found in ground truth.
+Sample -06-21-19-34-14_00 not found in ground truth.
+Sample -06-21-23-30-30_00 not found in ground truth.
+Sample -12-04-38-02-78_00 not found in ground truth.
+Sample -23-15-41-10-69_01 not found in ground truth.
+Sample -24-14-41-06-79_01 not found in ground truth.
+Sample -24-15-15-10-85_02 not found in ground truth.
+Sample -27-22-17-15-98_02 not found in ground truth.
+Sample -27-22-43-25-67_02 not found in ground truth.
+Sample -27-23-20-53-55_00 not found in ground truth.
+Sample -28-00-00-55-81_00 not found in ground truth.
+Sample -29-13-27-53-50_00 not found in ground truth.
+Sample -29-13-39-13-92_00 not found in ground truth.
+Sample -29-14-19-27-97_00 not found in ground truth.
+Sample -29-14-34-21-81_01 not found in ground truth.
+Sample -29-15-07-49-56_00 not found in ground truth.
+Sample -29-16-17-33-97_00 not found in ground truth.
+Sample -30-20-27-11-36_00 not found in ground truth.
+Sample -30-20-27-11-81_00 not found in ground truth.
+Sample -30-20-56-02-31_00 not found in ground truth.
+Sample -02-11-46-40-51_01 not found in ground truth.
+Sample -03-14-17-02-64_00 not found in ground truth.
+Sample -03-14-31-56-54_00 not found in ground truth.
+Sample -03-14-42-02-80_02 not found in ground truth.
+Sample -06-18-02-12-72_01 not found in ground truth.
+Sample -06-20-33-14-54_00 not found in ground truth.
+Sample -06-21-13-36-13_01 not found in ground truth.
+Sample -06-21-19-34-14_00 not found in ground truth.
+Sample -06-21-23-30-30_00 not found in ground truth.
+Sample -12-04-38-02-78_00 not found in ground truth.
+Sample -23-15-41-10-69_01 not found in ground truth.
+Sample -24-14-41-06-79_01 not found in ground truth.
+Sample -24-15-15-10-85_02 not found in ground truth.
+Sample -27-22-17-15-98_02 not found in ground truth.
+Sample -27-22-43-25-67_02 not found in ground truth.
+Sample -27-23-20-53-55_00 not found in ground truth.
+Sample -28-00-00-55-81_00 not found in ground truth.
+Sample -29-13-27-53-50_00 not found in ground truth.
+Sample -29-13-39-13-92_00 not found in ground truth.
+Sample -29-14-19-27-97_00 not found in ground truth.
+Sample -29-14-34-21-81_01 not found in ground truth.
+Sample -29-15-07-49-56_00 not found in ground truth.
+Sample -29-16-17-33-97_00 not found in ground truth.
+Sample -30-20-27-11-36_00 not found in ground truth.
+Sample -30-20-27-11-81_00 not found in ground truth.
+Sample -30-20-56-02-31_00 not found in ground truth.
+Sample -02-11-46-40-51_01 not found in ground truth.
+Sample -03-14-17-02-64_00 not found in ground truth.
+Sample -03-14-31-56-54_00 not found in ground truth.
+Sample -03-14-42-02-80_02 not found in ground truth.
+Sample -06-18-02-12-72_01 not found in ground truth.
+Sample -06-20-33-14-54_00 not found in ground truth.
+Sample -06-21-13-36-13_01 not found in ground truth.
+Sample -06-21-19-34-14_00 not found in ground truth.
+Sample -06-21-23-30-30_00 not found in ground truth.
+  0%|          | 0/14 [00:00<?, ?it/s] 29%|██▊       | 4/14 [00:00<00:00, 28.70it/s] 50%|█████     | 7/14 [00:00<00:00, 24.92it/s] 71%|███████▏  | 10/14 [00:00<00:00, 26.33it/s] 93%|█████████▎| 13/14 [00:00<00:00, 27.21it/s]100%|██████████| 14/14 [00:00<00:00, 27.19it/s]
+gt_real {'FD-PASST': -0.0001, 'KL-PASST-softmax': -0.0, 'IB-Score': 0.1512, 'DeSync': 0.4899}
+AVB_DONE

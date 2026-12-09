@@ -1,0 +1,9 @@
+## scored against hits shifted +0.25 s
+GT             n=244  F1@50 0.074  F1@100 0.134  chance 0.192  shift -200 ms  det/hit 1.33  material 0.574 [0.512, 0.636]
+m3_shift25     n=244  F1@50 0.856  F1@100 0.861  chance 0.207  shift +30 ms  det/hit 1.31  material 0.397 [0.335, 0.459]
+m3             n=244  F1@50 0.036  F1@100 0.094  chance 0.179  shift -200 ms  det/hit 1.18  material 0.384 [0.322, 0.442]
+b1cap          n=244  F1@50 0.063  F1@100 0.130  chance 0.187  shift -200 ms  det/hit 1.17  material 0.417 [0.355, 0.479]
+## scored against the original hits
+m3_shift25     n=244  F1@50 0.179  F1@100 0.288  chance 0.191  shift -200 ms  det/hit 1.27  material 0.397 [0.335, 0.459]
+Test metrics: {'FD-VGG': 0.8154719304327962, 'FD-PANN': 23.071053608294235, 'FD-PASST': 242.33236903926309, 'KL-PANNS-softmax': 1.8490512371063232, 'KL-PASST-softmax': 1.6272915601730347, 'ISC-PANNS-m
+SHIFT_DONE

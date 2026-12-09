@@ -1,0 +1,18 @@
+GT             n=244  F1@50 0.845  F1@100 0.865  chance 0.206  shift +40 ms  det/hit 1.28  material 0.574 [0.512, 0.636]
+m3             n=244  F1@50 0.925  F1@100 0.931  chance 0.201  shift +40 ms  det/hit 1.14  material 0.384 [0.322, 0.442]
+m3_w9          n=244  F1@50 0.942  F1@100 0.943  chance 0.199  shift +30 ms  det/hit 1.11  material 0.364 [0.306, 0.421]
+swap m3ev_w9:metal    n=214  flip 0.042  base 0.009  net +0.033 [+0.009, +0.061]
+swap m3evtxt_w9:metal n=214  flip 0.098  base 0.009  net +0.089 [+0.051, +0.131]
+swap m3ev_w9:wood     n=208  flip 0.760  base 0.471  net +0.288 [+0.221, +0.351]
+swap m3evtxt_w9:wood  n=208  flip 0.856  base 0.471  net +0.385 [+0.312, +0.457]
+swap m3ev_w9:cloth    n=222  flip 0.090  base 0.009  net +0.081 [+0.045, +0.117]
+swap m3evtxt_w9:cloth n=222  flip 0.306  base 0.009  net +0.297 [+0.239, +0.360]
+swap m3ev_w9:rock     n=217  flip 0.060  base 0.000  net +0.060 [+0.032, +0.092]
+swap m3evtxt_w9:rock  n=217  flip 0.060  base 0.000  net +0.060 [+0.032, +0.092]
+swap m3ev_w9:leaf     n=223  flip 0.018  base 0.000  net +0.018 [+0.004, +0.036]
+swap m3evtxt_w9:leaf  n=223  flip 0.027  base 0.000  net +0.027 [+0.009, +0.049]
+swap m3ev_w9:water    n=237  flip 0.000  base 0.000  net +0.000 [+0.000, +0.000]
+swap m3evtxt_w9:water n=237  flip 0.004  base 0.000  net +0.004 [+0.000, +0.013]
+mean net flip: {'m3ev_w9': 0.08, 'm3evtxt_w9': 0.144}
+Test metrics: {'FD-VGG': 0.6734865702307413, 'FD-PANN': 22.252173766009918, 'FD-PASST': 236.60681873753867, 'KL-PANNS-softmax': 1.6027363538742065, 'KL-PASST-softmax': 1.520344853401184, 'ISC-PANNS-me
+W9_DONE
