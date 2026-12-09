@@ -12,7 +12,7 @@ export HF_HUB_CACHE=$([ -d $TR/hf_cache/hub/models--apple--DFN5B-CLIP-ViT-H-14-3
 export NUMBA_CACHE_DIR=$TR/numba_cache OMP_NUM_THREADS=4 PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True
 [ -n "${EVAL_HOME:-}" ] && export HOME=$EVAL_HOME
 export CUDA_VISIBLE_DEVICES=${GPU:?set GPU}
-JOBS=${JOBS:?set JOBS}; Q=${Q:-$TR/evalq_gh}; mkdir -p $Q/claim $Q/done $TR/eval $TR/pavas_logs/eval
+JOBS=${JOBS:?set JOBS}; Q=${Q:-$TR/evalq_gh}; CFG=${CFG:-eval/gh_event}; GH_ROOT=${GH_ROOT:-$TR/gh/pp}; mkdir -p $Q/claim $Q/done $TR/eval $TR/pavas_logs/eval
 cd ${CODE:-$TR/code_gh}
 log(){ echo "[$(date '+%F %T')] gpu$GPU $*"; }
 while true; do
@@ -25,8 +25,8 @@ while true; do
     if [ ! -f "$w" ]; then log "$name: weights missing $w"; rmdir $Q/claim/$name; sleep 30; continue; fi
     OUT=$TR/eval/$name; rm -rf $OUT
     log "$name: start"
-    python -m torch.distributed.run --standalone --nproc_per_node=1 evaluate.py --config-name eval/gh_event \
-      exp_id=$name +test.weight_path=$w hydra.run.dir=$OUT +output_root=$OUT gh_root=$TR/gh/pp $ov \
+    python -m torch.distributed.run --standalone --nproc_per_node=1 evaluate.py --config-name $CFG \
+      exp_id=$name +test.weight_path=$w hydra.run.dir=$OUT +output_root=$OUT gh_root=$GH_ROOT $ov \
       > $TR/pavas_logs/eval/$name.log 2>&1
     rc=$?; n=$(find $OUT/$name/test-sampled -name "*.flac" 2>/dev/null | wc -l)
     if [ $rc = 0 ] && [ $n -ge 244 ]; then touch $Q/done/$name; log "$name: OK ($n clips)"
