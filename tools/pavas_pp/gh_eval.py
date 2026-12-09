@@ -97,8 +97,10 @@ def main():
         pr = predict(dd)
         okc = [c for c in pr if lab.get(c) in classes]
         hit = [pr[c] == lab[c] for c in okc]
+        per_clip = {c: int(h) for c, h in zip(okc, hit)}   # for paired / multi-seed bootstrap (gh_final_seeds.py)
         if a.no_timing:
-            res['runs'][name] = {'material_acc': float(np.mean(hit)), 'material_acc_ci': boot_ci(hit), 'material_n': len(okc)}
+            res['runs'][name] = {'material_acc': float(np.mean(hit)), 'material_acc_ci': boot_ci(hit), 'material_n': len(okc),
+                                 'material_hit': per_clip}
             print(f"{name:14s} material {np.mean(hit):.3f}", flush=True)
             continue
         dets = om.detect_dir(dd, ids, 0.03, 0.07)
@@ -109,7 +111,8 @@ def main():
             'chance_f1_50': om.score(dets, hits, 0.05, perm=perm)['f1'], 'best_shift_ms': bs * 1000,
             'f1_50_best_shift': om.score(dets, hits, 0.05, bs)['f1'],
             'detections_per_hit': s50['detections'] / max(1, s50['hits']),
-            'material_acc': float(np.mean(hit)), 'material_acc_ci': boot_ci(hit), 'material_n': len(okc)}
+            'material_acc': float(np.mean(hit)), 'material_acc_ci': boot_ci(hit), 'material_n': len(okc),
+            'material_hit': per_clip}
         r = res['runs'][name]
         print(f"{name:14s} n={r['n']:3d}  F1@50 {r['f1_50']:.3f}  F1@100 {r['f1_100']:.3f}  chance {r['chance_f1_50']:.3f}  "
               f"shift {r['best_shift_ms']:+.0f} ms  det/hit {r['detections_per_hit']:.2f}  "

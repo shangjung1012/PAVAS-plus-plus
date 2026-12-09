@@ -45,9 +45,8 @@ def clip_f1(d, cid):
     return 2 * p * r / max(p + r, 1e-9)
 
 
-# PAVAS: the GH fine-tuned run when it exists (gen7/gh_pavas_ft), else the VGGSound-trained checkpoint
-PAVAS_DIR, PAVAS_FT = (G7 / 'gh_pavas_ft', True) if (G7 / 'gh_pavas_ft').exists() else (G / 'gh_pavas', False)
-PAVAS_NAME = 'PAVAS（GH fine-tune）' if PAVAS_FT else 'PAVAS（未在 GH 訓練）'
+# PAVAS row of the final table: the paper's setting (phys_lr_mult=1); the 10x-lr variant is listed in the tables only
+PV = 'gh_pavas_lr1_ft'
 jobs, clips = {}, set()
 
 
@@ -101,12 +100,17 @@ def row(title, cells):
 
 
 J = lambda n: json.load(open(F / n))
-R = {s: J(f'final_passt_{s}.json') for s in ('all', 'single', 'multi')}
-C = {s: J(f'final_clap_{s}.json') for s in ('all', 'single', 'multi')}
+R, C = J('final_passt_all.json'), J('final_clap_all.json')            # seed 0: given-contact F1, swap net flips
+S = {s: J(f'final_seeds_{s}.json') for s in ('all', 'single', 'multi')}  # 3 seeds + clip-paired CIs (gh_final_seeds.py)
+L1 = (J('final_lr1_passt.json'), J('final_lr1_clap.json'))             # PAVAS paper setting: caption-swap net flips
 
 
 def fmt(x, pct=False, d=3):
     return '—' if x is None else (f'{100 * x:.1f}%' if pct else f'{x:.{d}f}')
+
+
+def msd(o, pct=False):
+    return f'{100 * o["mean"]:.1f}±{100 * o["sd"]:.1f}%' if pct else f'{o["mean"]:.3f}±{o["sd"]:.3f}'
 
 
 def trow(name, cells, ours=False):
@@ -114,35 +118,42 @@ def trow(name, cells, ours=False):
     return f'<tr{c}><th>{name}</th>' + ''.join(f'<td>{x}</td>' for x in cells) + '</tr>'
 
 
-AVB = {'mmaudio_ft': (223.9, 1.430, 0.302), 'pavas_ft': (266.4, 1.648, 0.346), 'pavaspp_nolab': (220.5, 1.551, 0.343)}
-r, cl = R['all']['runs'], C['all']['runs']
-main = ''.join(trow(lab_, [fmt(r[k]['f1_50']), fmt(r[k]['f1_100']), fmt(r[k]['material_acc'], True), fmt(cl[k]['material_acc'], True),
-                         f'{AVB[k][0]:.1f}', f'{AVB[k][2]:.3f}'], k == 'pavaspp_nolab')
-               for k, lab_ in (('mmaudio_ft', 'MMAudio'), ('pavas_ft', 'PAVAS'), ('pavaspp_nolab', 'PAVAS++（ours）')))
-main = trow('真實錄音', ['0.845', '0.865', '57.4%', '48.3%', '0', '0.490']) + main
+# FD-PaSST and DeSync of seeds 0, 1, 2, from the av-benchmark output in each generation run's eval log
+AVB = {'mmaudio_ft': ((223.9, 222.9, 226.6), (0.302, 0.297, 0.322)),
+       'pavas_lr1': ((226.4, 224.1, 228.2), (0.258, 0.278, 0.307)),
+       'pavas_ft': ((266.4, 258.5, 261.1), (0.346, 0.369, 0.331)),
+       'pavaspp': ((220.5, 221.7, 221.4), (0.343, 0.360, 0.361))}
+ROWS = (('mmaudio_ft', 'MMAudio'), ('pavas_lr1', 'PAVAS（論文設定）'), ('pavas_ft', 'PAVAS（物理模組 10 倍 lr）'), ('pavaspp', 'PAVAS++（ours）'))
+m = S['all']['methods']
+main = trow('真實錄音', ['0.845', '57.4%', '48.3%', '0', '0.490'])
+for k, lab_ in ROWS:
+    fd, ds = AVB[k]
+    main += trow(lab_, [msd(m[k]['f1_50']), msd(m[k]['mat_passt'], True), msd(m[k]['mat_clap'], True),
+                        f'{np.mean(fd):.1f}±{np.std(fd, ddof=1):.1f}', f'{np.mean(ds):.3f}'], k == 'pavaspp')
 sub = ''
 for s, n in (('single', '單一材質 139 段'), ('multi', '多材質 105 段')):
-    rr, cc = R[s]['runs'], C[s]['runs']
-    sub += trow(n, [f'{fmt(rr[k]["f1_50"])} / {fmt(rr[k]["material_acc"], True)} / {fmt(cc[k]["material_acc"], True)}'
-                    for k in ('mmaudio_ft', 'pavas_ft', 'pavaspp_nolab')])
-sw, swc = R['all']['swap_net_mean'], C['all']['swap_net_mean']
+    mm_ = S[s]['methods']
+    sub += trow(n, [f'{mm_[k]["f1_50"]["mean"]:.3f} / {100 * mm_[k]["mat_passt"]["mean"]:.1f}% / {100 * mm_[k]["mat_clap"]["mean"]:.1f}%'
+                    for k, _ in ROWS])
+
+
+def ci(o, pct):
+    k, d = (100, 1) if pct else (1, 3)
+    t = f'{k * o["diff"]:+.{d}f} [{k * o["ci"][0]:+.{d}f}, {k * o["ci"][1]:+.{d}f}]'
+    return f'<b>{t}</b>' if o['ci'][0] > 0 or o['ci'][1] < 0 else f'{t}<br><span>不顯著</span>'
+
+
+P = S['all']['paired']
+pairs = ''.join(trow(f'PAVAS++ − {lab_}', [ci(P[f'pavaspp_vs_{k}']['f1_50'], False), ci(P[f'pavaspp_vs_{k}']['mat_passt'], True),
+                                          ci(P[f'pavaspp_vs_{k}']['mat_clap'], True)])
+                for k, lab_ in ROWS[:3])
+r = R['runs']
+sw, swc = R['swap_net_mean'], C['swap_net_mean']
+pv1, pv1c = L1[0]['swap_net_mean']['pavas_lr1_txt'], L1[1]['swap_net_mean']['pavas_lr1_txt']
 ctrl = (trow('給定敲擊時間的 F1@50', ['不能指定', '不能指定', fmt(r['pavaspp_given']['f1_50'])], False) +
         trow('換材質淨翻轉（PaSST / CLAP）', [f'+{100*sw["mmaudio_ft_txt"]:.1f} / +{100*swc["mmaudio_ft_txt"]:.1f}<br><span>只改 caption</span>',
-                                       f'+{100*sw["pavas_ft_txt"]:.1f} / +{100*swc["pavas_ft_txt"]:.1f}<br><span>只改 caption</span>',
+                                       f'+{100*pv1:.1f} / +{100*pv1c:.1f}<br><span>只改 caption</span>',
                                        f'<b>+{100*sw["pavaspp_video_w12"]:.1f} / +{100*swc["pavaspp_video_w12"]:.1f}</b><br><span>只看影片，guidance w=12</span>']))
-paired = open(F / 'final_paired.log').read().strip().split('\n')
-
-
-def pr(line, a_, b_):
-    for l in paired:
-        if l.startswith(a_ + ' ') and f' vs {b_} ' in l:
-            return l.split(': ', 1)[1].split('  P(')[0]
-    return '—'
-
-
-pairs = (f'<li>PAVAS++ vs MMAudio：{pr(0, "pavaspp_nolab", "mmaudio_ft")}（顯著）</li>'
-         f'<li>PAVAS++ vs PAVAS：{pr(0, "pavaspp_nolab", "pavas_ft")}（信賴區間略含 0，未達顯著）</li>'
-         f'<li>PAVAS vs MMAudio：{pr(0, "pavas_ft", "mmaudio_ft")}</li>')
 
 sec_t = ''
 for t in picks['timing']:
@@ -150,7 +161,7 @@ for t in picks['timing']:
     sec_t += row(f'{html.escape(t["material"])}，{t["n"]} 次接觸', [
         cell(item(c, 'gt', 'gt'), c, '真實錄音'),
         cell(item(c, 'mm', G7 / 'gh_b1cap'), c, f'MMAudio<br><span>F1 {t["mm"]:.2f}</span>'),
-        cell(item(c, 'pv', G7 / 'gh_pavas_ft'), c, f'PAVAS<br><span>F1 {t["pv"]:.2f}</span>'),
+        cell(item(c, 'pv1', G7 / PV), c, f'PAVAS<br><span>F1 {t["pv"]:.2f}</span>'),
         cell(item(c, 'pp', G7 / 'gh_m3s_v_nolab'), c, f'PAVAS++（ours）<br><span>F1 {t["pp"]:.2f}</span>', True),
         cell(item(c, 'given', G7 / 'gh_m3b'), c, f'PAVAS++ 給定敲擊時間<br><span>F1 {t["given"]:.2f}</span>', True)])
 sec_s = ''
@@ -166,7 +177,7 @@ for t in picks['swap']:
     sec_m += row(f'{html.escape(t["source"])} → <b>{html.escape(tg)}</b>', [
         cell(item(c, 'gt', 'gt'), c, f'真實錄音（{html.escape(t["source"])}）'),
         cell(item(c, f'mm_{tg}', G7 / f'gh_b1cap_txt_{tg}'), c, 'MMAudio，caption 改成目標'),
-        cell(item(c, f'pv_{tg}', G7 / f'gh_pavas_ft_txt_{tg}'), c, 'PAVAS，caption 改成目標'),
+        cell(item(c, f'pv1_{tg}', G7 / f'{PV}_txt_{tg}'), c, 'PAVAS，caption 改成目標'),
         cell(item(c, f'pp_{tg}', G7 / f'gh_m3s_v_w12_evtxt_{tg}'), c, 'PAVAS++，事件材質改成目標', True)])
 
 with ThreadPoolExecutor(a.workers) as ex:

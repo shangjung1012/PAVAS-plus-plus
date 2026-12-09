@@ -1,7 +1,7 @@
 """Pick listening examples for the final MMAudio vs PAVAS vs PAVAS++ page (all fine-tuned on GH).
 
   timing  clips (>= 8 contacts) where label-free PAVAS++ (gh_m3s_v_nolab) beats the better of MMAudio-ft
-          (gh_b1cap) and PAVAS-ft (gh_pavas_ft) by the largest per-clip onset F1 margin
+          (gh_b1cap) and PAVAS-ft (gh_pavas_lr1_ft) by the largest per-clip onset F1 margin
   shift   clips where PAVAS++ with annotated contacts follows both the original and the shifted times
   swap    per target material: clips of another material where both judges call the PAVAS++ video-only w=12
           swap (gh_m3s_v_w12_evtxt_<m>) the target and call neither caption-only baseline swap the target
@@ -18,6 +18,7 @@ import material_probe as mp     # noqa: E402
 ap = argparse.ArgumentParser(); ap.add_argument('--feas', required=True); ap.add_argument('--out', required=True)
 a = ap.parse_args()
 F = Path(a.feas).expanduser(); G7 = F / 'gen7'
+PV = 'gh_pavas_lr1_ft'   # PAVAS in the paper's setting (phys_lr_mult=1): the PAVAS row of the final table
 ev = json.load(open(F / 'gh-test-events.json'))
 hits = {c: [e[0] for e in r['events']] for c, r in ev.items()}; ids = sorted(ev)
 lab = mp.gh_labels(F, None)
@@ -31,7 +32,7 @@ def clip_f1(d, ref_hits):
     return out
 
 
-f = {k: clip_f1(G7 / d, hits) for k, d in {'mm': 'gh_b1cap', 'pv': 'gh_pavas_ft', 'pp': 'gh_m3s_v_nolab', 'given': 'gh_m3b', 'm3': 'gh_m3'}.items()}
+f = {k: clip_f1(G7 / d, hits) for k, d in {'mm': 'gh_b1cap', 'pv': PV, 'pp': 'gh_m3s_v_nolab', 'given': 'gh_m3b', 'm3': 'gh_m3'}.items()}
 cand = sorted([c for c in ids if len(hits[c]) >= 8], key=lambda c: -(f['pp'][c] - max(f['mm'][c], f['pv'][c])))
 timing, seen = [], set()
 for c in cand:
@@ -57,7 +58,7 @@ def probs(d, tgt, clips):
 swap, used = [], set(timing) | set(shift)
 for tgt in ('metal', 'wood', 'cloth', 'rock'):
     clips = [c for c in ids if lab[c] not in (tgt, 'objects') and len(hits[c]) >= 6]
-    mm = probs(G7 / f'gh_b1cap_txt_{tgt}', tgt, clips); pv = probs(G7 / f'gh_pavas_ft_txt_{tgt}', tgt, clips)
+    mm = probs(G7 / f'gh_b1cap_txt_{tgt}', tgt, clips); pv = probs(G7 / f'{PV}_txt_{tgt}', tgt, clips)
     pp = probs(G7 / f'gh_m3s_v_w12_evtxt_{tgt}', tgt, clips)
     ok = [i for i in range(len(clips)) if all(j[1][i] == tgt for j in pp) and all(j[1][i] != tgt for j in mm + pv)]
     ok.sort(key=lambda i: -min(j[0][i] for j in pp))
