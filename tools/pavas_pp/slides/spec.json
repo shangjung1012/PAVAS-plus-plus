@@ -1,0 +1,204 @@
+[
+ {
+  "id": "vo",
+  "clip": "gh_2015-10-03-13-39-43-226_0130",
+  "items": [
+   {
+    "key": "gt",
+    "src": "gt"
+   },
+   {
+    "key": "mm",
+    "src": "/home/shangjung/datasets/greatest_hits/feas/gen7/gh_b1cap"
+   },
+   {
+    "key": "pv",
+    "src": "/home/shangjung/datasets/greatest_hits/feas/gen7/gh_pavas_lr1_ft"
+   },
+   {
+    "key": "pp",
+    "src": "/home/shangjung/datasets/greatest_hits/feas/gen7/gh_m3s_v_nolab"
+   }
+  ],
+  "meta": {
+   "caption": "Caption: \u201chitting tile with a stick\u201d",
+   "gt_sub": "F1 1.00 \u00b7 heard as paper / wood",
+   "mm_sub": "F1 0.86 \u00b7 heard as wood / metal",
+   "pv_sub": "F1 0.86 \u00b7 heard as wood / metal",
+   "pp_sub": "F1 1.00 \u00b7 heard as tile \u2713"
+  },
+  "t0": 4.0
+ },
+ {
+  "id": "detector",
+  "clip": "gh_2015-03-29-17-44-45_0135",
+  "t0": 0.0,
+  "items": [
+   {
+    "key": "gt",
+    "src": "gt"
+   }
+  ],
+  "meta": {
+   "probs": "[0.493, 0.135, 0.013, 0.002, 0.001, 0.0, 0.0, 0.0, 0.002, 0.003, 0.005, 0.02, 0.105, 0.271, 0.449, 0.622, 0.691, 0.648, 0.475, 0.234, 0.041, 0.014, 0.015, 0.008, 0.001, 0.0, 0.0, 0.0, 0.002, 0.041, 0.271, 0.58, 0.741, 0.73, 0.513, 0.245, 0.126, 0.144, 0.183, 0.253, 0.238, 0.236, 0.149, 0.004, 0.0, 0.0, 0.01, 0.138, 0.341, 0.596, 0.564, 0.445, 0.333, 0.269, 0.209, 0.111, 0.015, 0.0, 0.0, 0.0, 0.0, 0.0, 0.001, 0.007, 0.148, 0.592, 0.899, 0.9, 0.495, 0.08, 0.004, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.001, 0.049, 0.392, 0.718, 0.875, 0.728, 0.349, 0.03, 0.0, 0.0, 0.0, 0.0, 0.0, 0.014, 0.362, 0.884, 0.948, 0.681, 0.134, 0.003, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.018, 0.449, 0.909, 0.926, 0.532, 0.073, 0.003, 0.0, 0.0, 0.0, 0.0, 0.0, 0.008, 0.306, 0.849, 0.905, 0.558, 0.153, 0.024, 0.004, 0.001, 0.001, 0.002, 0.034, 0.447, 0.831, 0.807, 0.297, 0.016, 0.0, 0.0, 0.0, 0.0, 0.018, 0.238, 0.616, 0.837, 0.71, 0.39, 0.15, 0.02, 0.002, 0.0, 0.001, 0.006, 0.092, 0.525, 0.719, 0.694, 0.407, 0.083, 0.013, 0.005, 0.001, 0.0, 0.0, 0.0, 0.0, 0.011, 0.286, 0.832, 0.927, 0.695, 0.217, 0.063, 0.001, 0.0, 0.0, 0.0, 0.0, 0.017, 0.44, 0.922, 0.945, 0.549, 0.034, 0.0, 0.0, 0.0, 0.0, 0.0, 0.011, 0.101, 0.279, 0.574, 0.736, 0.675]",
+   "hits": "[0.0077, 0.6797, 1.3899, 2.0687, 2.7295, 3.4359, 3.9896, 4.4773, 4.9685, 5.4578, 5.9377, 6.4253, 7.0119, 7.4683]"
+  }
+ },
+ {
+  "id": "given",
+  "clip": "gh_2015-02-21-17-42-56_0195",
+  "items": [
+   {
+    "key": "gt",
+    "src": "gt"
+   },
+   {
+    "key": "mm",
+    "src": "/home/shangjung/datasets/greatest_hits/feas/gen7/gh_b1cap"
+   },
+   {
+    "key": "pp",
+    "src": "/home/shangjung/datasets/greatest_hits/feas/gen7/gh_m3b_mg12"
+   }
+  ],
+  "meta": {
+   "gt_sub": "metal \u00b7 F1 1.00",
+   "mm_sub": "F1 0.00",
+   "pp_sub": "F1 1.00"
+  },
+  "t0": 2.0
+ },
+ {
+  "id": "shift",
+  "clip": "gh_2015-03-25-00-42-28_0240",
+  "shift": 0.25,
+  "items": [
+   {
+    "key": "orig",
+    "src": "/home/shangjung/datasets/greatest_hits/feas/gen7/gh_m3"
+   },
+   {
+    "key": "shift",
+    "src": "/home/shangjung/datasets/greatest_hits/feas/gen7/gh_m3_shift25"
+   }
+  ],
+  "meta": {},
+  "t0": 0.0
+ },
+ {
+  "id": "swap",
+  "clip": "gh_2015-10-02-11-46-40-222_0090",
+  "items": [
+   {
+    "key": "gt",
+    "src": "gt"
+   },
+   {
+    "key": "mm_metal",
+    "src": "/home/shangjung/datasets/greatest_hits/feas/gen7/gh_b1cap_txt_metal"
+   },
+   {
+    "key": "pp_metal",
+    "src": "/home/shangjung/datasets/greatest_hits/feas/gen7/gh_m3s_v_w12_evtxt_metal"
+   },
+   {
+    "key": "mm_wood",
+    "src": "/home/shangjung/datasets/greatest_hits/feas/gen7/gh_b1cap_txt_wood"
+   },
+   {
+    "key": "pp_wood",
+    "src": "/home/shangjung/datasets/greatest_hits/feas/gen7/gh_m3s_v_w12_evtxt_wood"
+   },
+   {
+    "key": "mm_cloth",
+    "src": "/home/shangjung/datasets/greatest_hits/feas/gen7/gh_b1cap_txt_cloth"
+   },
+   {
+    "key": "pp_cloth",
+    "src": "/home/shangjung/datasets/greatest_hits/feas/gen7/gh_m3s_v_w12_evtxt_cloth"
+   }
+  ],
+  "meta": {
+   "src": "paper",
+   "mm_metal": "P(target) 0.04 / 0.35",
+   "pp_metal": "P(target) 1.00 / 0.98",
+   "mm_wood": "P(target) 0.23 / 0.00",
+   "pp_wood": "P(target) 0.99 / 0.56",
+   "mm_cloth": "P(target) 0.84 / 0.00",
+   "pp_cloth": "P(target) 1.00 / 0.88"
+  },
+  "t0": 3.75
+ },
+ {
+  "id": "abl",
+  "clip": "gh_2015-03-28-18-06-57_0150",
+  "items": [
+   {
+    "key": "mm",
+    "src": "/home/shangjung/datasets/greatest_hits/feas/gen7/gh_b1cap"
+   },
+   {
+    "key": "m3",
+    "src": "/home/shangjung/datasets/greatest_hits/feas/gen7/gh_m3"
+   },
+   {
+    "key": "m3b",
+    "src": "/home/shangjung/datasets/greatest_hits/feas/gen7/gh_m3b"
+   },
+   {
+    "key": "w12",
+    "src": "/home/shangjung/datasets/greatest_hits/feas/gen7/gh_m3b_mg12"
+   }
+  ],
+  "meta": {
+   "mm_sub": "F1 0.86 \u00b7 heard as metal",
+   "m3_sub": "F1 0.93 \u00b7 heard as plastic / metal",
+   "m3b_sub": "F1 0.93 \u00b7 heard as plastic / metal",
+   "w12_sub": "F1 0.93 \u00b7 heard as ceramic \u2713"
+  },
+  "t0": 2.25
+ },
+ {
+  "id": "problem",
+  "clip": "gh_2015-03-29-01-33-07_0010",
+  "t0": 0.0,
+  "items": [
+   {
+    "key": "gt",
+    "src": "gt"
+   },
+   {
+    "key": "zs",
+    "src": "/home/shangjung/datasets/greatest_hits/feas/gen/gh_mmaudio"
+   },
+   {
+    "key": "pv",
+    "src": "/home/shangjung/datasets/greatest_hits/feas/gen/gh_pavas"
+   }
+  ],
+  "meta": {
+   "gt_sub": "cloth \u00b7 F1 1.00 \u00b7 heard as cloth \u2713",
+   "zs_sub": "F1 0.00 \u00b7 heard as wood / tile \u00b7 strength r 0.00",
+   "pv_sub": "F1 0.00 \u00b7 heard as tile / metal \u00b7 strength r 0.69"
+  }
+ },
+ {
+  "id": "teaser",
+  "clip": "gh_2015-03-29-01-33-07_0010",
+  "t0": 0.0,
+  "items": [
+   {
+    "key": "gt",
+    "src": "gt"
+   },
+   {
+    "key": "pp",
+    "src": "/home/shangjung/datasets/greatest_hits/feas/gen7/gh_m3s_v_nolab"
+   }
+  ],
+  "meta": {
+   "gt_sub": "cloth \u00b7 F1 1.00 \u00b7 heard as cloth \u2713",
+   "pp_sub": "F1 0.91 \u00b7 heard as cloth \u2713"
+  }
+ }
+]
