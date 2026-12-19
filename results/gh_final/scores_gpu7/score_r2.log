@@ -1,0 +1,35 @@
+GT             n=244  F1@50 0.845  F1@100 0.865  chance 0.206  shift +40 ms  det/hit 1.28  material 0.574 [0.512, 0.636]
+m3b            n=244  F1@50 0.935  F1@100 0.940  chance 0.202  shift +30 ms  det/hit 1.12  material 0.417 [0.351, 0.479]
+m3b_pred       n=244  F1@50 0.541  F1@100 0.774  chance 0.195  shift +30 ms  det/hit 1.09  material 0.397 [0.335, 0.455]
+m3bg           n=244  F1@50 0.935  F1@100 0.940  chance 0.202  shift +30 ms  det/hit 1.12  material 0.360 [0.298, 0.417]
+m3bg_pred      n=244  F1@50 0.537  F1@100 0.774  chance 0.197  shift +30 ms  det/hit 1.08  material 0.318 [0.260, 0.376]
+swap m3bev:metal      n=214  flip 0.061  base 0.009  net +0.051 [+0.023, +0.084]
+swap m3bevtxt:metal   n=214  flip 0.150  base 0.009  net +0.140 [+0.098, +0.187]
+swap m3bev:wood       n=208  flip 0.721  base 0.399  net +0.322 [+0.255, +0.389]
+swap m3bevtxt:wood    n=208  flip 0.865  base 0.399  net +0.466 [+0.389, +0.538]
+swap m3bev:cloth      n=222  flip 0.162  base 0.018  net +0.144 [+0.099, +0.194]
+swap m3bevtxt:cloth   n=222  flip 0.455  base 0.018  net +0.437 [+0.369, +0.500]
+swap m3bev:rock       n=217  flip 0.014  base 0.000  net +0.014 [+0.000, +0.032]
+swap m3bevtxt:rock    n=217  flip 0.055  base 0.000  net +0.055 [+0.028, +0.088]
+swap m3bev:leaf       n=223  flip 0.013  base 0.004  net +0.009 [-0.009, +0.027]
+swap m3bevtxt:leaf    n=223  flip 0.031  base 0.004  net +0.027 [+0.004, +0.049]
+swap m3bev:water      n=237  flip 0.000  base 0.000  net +0.000 [+0.000, +0.000]
+swap m3bevtxt:water   n=237  flip 0.046  base 0.000  net +0.046 [+0.021, +0.076]
+swap m3bgev:metal     n=214  flip 0.112  base 0.019  net +0.093 [+0.056, +0.136]
+swap m3bgevtxt:metal  n=214  flip 0.187  base 0.019  net +0.168 [+0.121, +0.220]
+swap m3bgev:wood      n=208  flip 0.793  base 0.409  net +0.385 [+0.317, +0.452]
+swap m3bgevtxt:wood   n=208  flip 0.798  base 0.409  net +0.389 [+0.322, +0.452]
+swap m3bgev:cloth     n=222  flip 0.243  base 0.009  net +0.234 [+0.180, +0.293]
+swap m3bgevtxt:cloth  n=222  flip 0.311  base 0.009  net +0.302 [+0.243, +0.360]
+swap m3bgev:rock      n=217  flip 0.041  base 0.000  net +0.041 [+0.018, +0.069]
+swap m3bgevtxt:rock   n=217  flip 0.014  base 0.000  net +0.014 [+0.000, +0.032]
+swap m3bgev:leaf      n=223  flip 0.027  base 0.004  net +0.022 [+0.000, +0.045]
+swap m3bgevtxt:leaf   n=223  flip 0.031  base 0.004  net +0.027 [+0.004, +0.049]
+swap m3bgev:water     n=237  flip 0.000  base 0.000  net +0.000 [+0.000, +0.000]
+swap m3bgevtxt:water  n=237  flip 0.038  base 0.000  net +0.038 [+0.017, +0.063]
+mean net flip: {'m3bev': 0.09, 'm3bevtxt': 0.195, 'm3bgev': 0.129, 'm3bgevtxt': 0.156}
+gh_m3b 'FD-PASST': 220.53820782738273 'KL-PASST-softmax': 1.4246658086776733 'DeSync': 0.4307339474763892 
+gh_m3b_pred 'FD-PASST': 251.25409296184267 'KL-PASST-softmax': 1.603592038154602 'DeSync': 0.49587156025504847 
+gh_m3bg 'FD-PASST': 220.26906083282682 'KL-PASST-softmax': 1.4656339883804321 'DeSync': 0.4146789014681217 
+gh_m3bg_pred 'FD-PASST': 254.7283665720563 'KL-PASST-softmax': 1.6399509906768799 'DeSync': 0.5045871573645587 
+R2_DONE

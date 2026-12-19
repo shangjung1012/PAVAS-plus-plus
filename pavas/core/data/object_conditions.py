@@ -38,7 +38,7 @@ def _resolve_seg_prompt_dir(seg_root: str | Path, video_id: str, prompt_id: int 
 @dataclass
 class SampleObjectInputs:
     # per-sample
-    velocity_f: Optional[torch.Tensor]     # (O, Tv, 1) float32
+    velocity_f: Optional[torch.Tensor]     # (O, Tv, 1) float32; (O, Tv, 4) [|v|,vx,vy,vz] in vector mode
     mass_f:     Optional[torch.Tensor]     # (O, 1)     float32
     presence:   Optional[torch.Tensor]     # (O, Tv)    bool
     obj_patch_attn: Optional[torch.Tensor] = None  # (O, Tv, Gh*Gw) float32, optional
@@ -50,7 +50,7 @@ class SampleObjectInputs:
 @dataclass
 class BatchedObjectInputs:
     # batched/padded
-    velocity_f: Optional[torch.Tensor]     # (B, Omax, Tvmax, 1)
+    velocity_f: Optional[torch.Tensor]     # (B, Omax, Tvmax, 1 or 4)
     mass_f:     Optional[torch.Tensor]     # (B, Omax, 1)
     presence:   Optional[torch.Tensor]     # (B, Omax, Tvmax)
     obj_patch_attn: Optional[torch.Tensor] = None  # (B, Omax, Tvmax, GhGw)
@@ -119,21 +119,49 @@ def load_mass_json(mass_json_path: str | Path,
     return torch.from_numpy(out)  # (O,1)
 
 
+def _masked_moving_average(x: np.ndarray, mask: np.ndarray, kernel: int) -> np.ndarray:
+    """Centered moving average of `x` (O, T, C) over frames where `mask` (O, T) is set.
+
+    Absent frames neither contribute nor receive a value (they stay 0)."""
+    if kernel <= 1:
+        return x * mask[..., None]
+    k = kernel if kernel % 2 == 1 else kernel + 1
+    w = np.ones(k, dtype=np.float32)
+    m = mask.astype(np.float32)
+    out = np.zeros_like(x)
+    for o in range(x.shape[0]):
+        den = np.convolve(m[o], w, mode='same')
+        for c in range(x.shape[2]):
+            num = np.convolve(x[o, :, c] * m[o], w, mode='same')
+            out[o, :, c] = np.where(den > 0, num / np.maximum(den, 1e-8), 0.0)
+    return out * m[..., None]
+
+
 def parse_velocity_csv(instant_csv_path: str | Path,
                        label_ids_sorted: Sequence[int],
-                       tv: Optional[int] = None) -> Tuple[torch.Tensor, torch.Tensor, torch.Tensor]:
+                       tv: Optional[int] = None,
+                       velocity_mode: str = 'scalar',
+                       smooth_kernel: int = 5) -> Tuple[torch.Tensor, torch.Tensor, torch.Tensor]:
     """Read velocity and presence from `instant_speeds.csv`.
 
+    velocity_mode:
+      'scalar' (PAVAS): vel[..., 0] = speed_mps of each frame.
+      'vector' (PAVAS++): 3D velocity v = (c_to - c_from) / dt from the CUT3R object centroids,
+        smoothed over present frames with a centered moving average of `smooth_kernel` frames;
+        vel = [|v|, vx, vy, vz] (speed first, so code that reads channel 0 keeps working).
+
     Returns:
-      vel: `(O, Tv, 1)` float32
+      vel: `(O, Tv, 1)` float32, or `(O, Tv, 4)` in vector mode
       present_csv: `(O, Tv)` bool
     """
+    vector = (velocity_mode == 'vector')
+    C = 4 if vector else 1
     p = Path(instant_csv_path)
     O = len(label_ids_sorted)
     if not p.exists():
         Tv = tv or 1
         z = torch.zeros((O, Tv), dtype=torch.bool)
-        return torch.zeros((O, Tv, 1), dtype=torch.float32), z, z
+        return torch.zeros((O, Tv, C), dtype=torch.float32), z, z
 
     rows_by_label: Dict[int, List[dict]] = {lid: [] for lid in label_ids_sorted}
     max_to_frame = 0
@@ -151,6 +179,7 @@ def parse_velocity_csv(instant_csv_path: str | Path,
 
     Tv = tv if tv is not None else (max_to_frame + 1)
     vel = np.zeros((O, Tv, 1), dtype=np.float32)
+    vvec = np.zeros((O, Tv, 3), dtype=np.float32) if vector else None
     present = np.zeros((O, Tv), dtype=np.uint8)
     missing = np.zeros((O, Tv), dtype=np.uint8)
     lid_to_idx = {lid: i for i, lid in enumerate(label_ids_sorted)}
@@ -173,6 +202,18 @@ def parse_velocity_csv(instant_csv_path: str | Path,
                         if np.isfinite(sp_val):
                             vel[oi, tf, 0] = sp_val
                             present[oi, tf] = 1
+                            if vector:
+                                try:
+                                    dt = float(r["dt_s"])
+                                    c0 = np.array([float(r["cx_from"]), float(r["cy_from"]), float(r["cz_from"])])
+                                    c1 = np.array([float(r["cx_to"]), float(r["cy_to"]), float(r["cz_to"])])
+                                    vv = (c1 - c0) / dt
+                                    if dt > 0 and np.all(np.isfinite(vv)):
+                                        vvec[oi, tf] = vv
+                                    else:
+                                        present[oi, tf] = 0
+                                except (KeyError, TypeError, ValueError):
+                                    present[oi, tf] = 0
                             # missing[oi, tf] already defaults to 0.
                         else:
                             # Parsed value is inf/nan, so mark the object as absent.
@@ -188,6 +229,11 @@ def parse_velocity_csv(instant_csv_path: str | Path,
 
     # Enforce missing = !present. No velocity implies no object.
     missing = (~present.astype(np.bool_)).astype(np.uint8)
+
+    if vector:
+        vs = _masked_moving_average(vvec, present.astype(np.bool_), int(smooth_kernel))
+        speed = np.linalg.norm(vs, axis=-1, keepdims=True).astype(np.float32)
+        vel = np.concatenate([speed, vs], axis=-1).astype(np.float32)
 
     return (torch.from_numpy(vel),
             torch.from_numpy(present.astype(np.bool_)),
@@ -428,7 +474,9 @@ def collate_object_inputs(samples: List[SampleObjectInputs]) -> BatchedObjectInp
         # All samples empty: still return empty_mask if computed
         return BatchedObjectInputs(None, None, None, None, None, None, empty_mask_tensor, None)
 
-    vel_b = torch.zeros((B, Omax, Tvmax, 1), dtype=torch.float32) if Tvmax > 0 else None
+    # velocity channels: 1 (scalar speed) or 4 ([|v|, vx, vy, vz], PAVAS++ vector mode)
+    Cv = max([s.velocity_f.shape[-1] for s in samples if s.velocity_f is not None] or [1])
+    vel_b = torch.zeros((B, Omax, Tvmax, Cv), dtype=torch.float32) if Tvmax > 0 else None
     mass_b = torch.zeros((B, Omax, 1), dtype=torch.float32)
     pres_b = torch.zeros((B, Omax, Tvmax), dtype=torch.bool) if Tvmax > 0 else None
     attn_b = None
@@ -483,6 +531,8 @@ def build_vggsound_val_inputs(
     tv: Optional[int] = None,
     patch_grid_hw: Optional[Tuple[int, int]] = None,  # Grid for patch-wise attention (Gh, Gw); if None, will default
     enable_patch_attn: bool = False,
+    velocity_mode: str = 'scalar',
+    velocity_smooth_kernel: int = 5,
 ) -> SampleObjectInputs:
     """
     Load object conditions for the VGGSound validation split.
@@ -509,7 +559,9 @@ def build_vggsound_val_inputs(
             setattr(out_empty, 'stage_prof', stage_prof)
             return out_empty
         label_ids_sorted = sorted(lid2obj.keys())
-        vel_f, csv_presence, vel_missing = parse_velocity_csv(vel_csv, label_ids_sorted, tv=tv)
+        vel_f, csv_presence, vel_missing = parse_velocity_csv(vel_csv, label_ids_sorted, tv=tv,
+                                                              velocity_mode=velocity_mode,
+                                                              smooth_kernel=velocity_smooth_kernel)
     stage_prof['obj_build_velocity'] = stage_prof.get('obj_build_velocity',0.0) + (time.perf_counter()-t_stage)
 
     # Minimal integration rule: ignore segmentation-derived presence and use `~velocity_missing`.
@@ -559,6 +611,8 @@ def build_vggsound_val_inputs_all_prompts(
     tv: Optional[int] = None,
     patch_grid_hw: Optional[Tuple[int, int]] = None,
     enable_patch_attn: bool = False,
+    velocity_mode: str = 'scalar',
+    velocity_smooth_kernel: int = 5,
 ) -> SampleObjectInputs:
     """Load ALL prompt_id subdirectories for a video and merge objects.
     - For each prompt_id directory (numeric), parse its instant_speeds.csv similar to build_vggsound_val_inputs.
@@ -595,6 +649,8 @@ def build_vggsound_val_inputs_all_prompts(
                 tv=tv,
                 patch_grid_hw=patch_grid_hw,
                 enable_patch_attn=enable_patch_attn,
+                velocity_mode=velocity_mode,
+                velocity_smooth_kernel=velocity_smooth_kernel,
             )
         except Exception:
             continue

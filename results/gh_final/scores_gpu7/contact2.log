@@ -1,0 +1,6 @@
+contact2/clip_e1_s4000 val50 0.612 test50 0.595 test100 0.75 pred/gt 0.85
+contact2/clip_e5_s4000 val50 0.629 test50 0.622 test100 0.759 pred/gt 0.83
+FileNotFoundError: [Errno 2] No such file or directory: 'contact2/sync+clip_e5_s4000/metrics.json'
+contact2/clip_e5_s8000 val50 0.638 test50 0.606 test100 0.726 pred/gt 0.72
+contact2/sync_e5_s6000 val50 0.431 test50 0.424 test100 0.654 pred/gt 1.19
+CONTACT2_DONE

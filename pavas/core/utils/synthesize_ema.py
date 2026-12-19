@@ -8,7 +8,11 @@ from core.model.networks import get_my_mmaudio
 
 def synthesize_ema(cfg: DictConfig, sigma: float, step: Optional[int]):
     # vae = get_my_mmaudio(cfg.model, use_delta_mod=getattr(cfg, 'use_delta_mod', False))  # NEW
-    vae = get_my_mmaudio(cfg.model, use_delta_mod=getattr(cfg, 'use_delta_mod', False), multiply_mass_vel=getattr(cfg, 'multiply_mass_vel', False))  # NEW
+    # Build the network exactly like the runner does: without object_cond the object-conditioning
+    # modules get default shapes (e.g. Fourier mode) and the EMA checkpoints do not load.
+    vae = get_my_mmaudio(cfg.model, use_delta_mod=getattr(cfg, 'use_delta_mod', False),
+                         multiply_mass_vel=getattr(cfg, 'multiply_mass_vel', False),
+                         object_cond_cfg=getattr(cfg, 'object_cond', None))
     emas = PostHocEMA(vae,
                       sigma_rels=cfg.ema.sigma_rels,
                       update_every=cfg.ema.update_every,

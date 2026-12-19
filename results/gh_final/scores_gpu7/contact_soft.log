@@ -1,0 +1,108 @@
+/tmp/shangjung/code_gh/tools/pavas_pp/gh_contact_detector.py:34: UserWarning: The given NumPy array is not writable, and PyTorch does not support non-writable tensors. This means writing to this tensor will result in undefined behavior. You may want to copy the array to protect its data or make it writable before converting it to a tensor. This type of warning will be suppressed for the rest of this program. (Triggered internally at ../torch/csrc/utils/tensor_numpy.cpp:206.)
+  x = torch.from_numpy(np.ascontiguousarray(x))
+train (5440, 192, 1024)
+val (41, 192, 1024)
+test (244, 192, 1024)
+it 2000 loss 0.4767
+it 4000 loss 0.4101
+it 2000 loss 0.4867
+it 4000 loss 0.4250
+it 2000 loss 0.5000
+it 4000 loss 0.4027
+it 2000 loss 0.4951
+it 4000 loss 0.4137
+it 2000 loss 0.4641
+it 4000 loss 0.3560
+it 2000 loss 0.4205
+it 4000 loss 0.3793
+it 2000 loss 0.4226
+it 4000 loss 0.3533
+it 2000 loss 0.4515
+it 4000 loss 0.3279
+it 2000 loss 0.4376
+it 4000 loss 0.3749
+it 2000 loss 0.4247
+it 4000 loss 0.3651
+fold 0: 1150 train clips predicted
+it 2000 loss 0.4466
+it 4000 loss 0.3755
+it 2000 loss 0.4868
+it 4000 loss 0.3867
+it 2000 loss 0.4764
+it 4000 loss 0.3610
+it 2000 loss 0.4272
+it 4000 loss 0.3736
+it 2000 loss 0.4316
+it 4000 loss 0.3884
+fold 1: 1045 train clips predicted
+it 2000 loss 0.4138
+it 4000 loss 0.3594
+it 2000 loss 0.4391
+it 4000 loss 0.3985
+it 2000 loss 0.4536
+it 4000 loss 0.3583
+it 2000 loss 0.4586
+it 4000 loss 0.3728
+it 2000 loss 0.4296
+it 4000 loss 0.3598
+fold 2: 1135 train clips predicted
+it 2000 loss 0.4371
+it 4000 loss 0.4153
+it 2000 loss 0.4478
+it 4000 loss 0.3929
+it 2000 loss 0.4333
+it 4000 loss 0.3545
+it 2000 loss 0.4340
+it 4000 loss 0.3607
+it 2000 loss 0.4585
+it 4000 loss 0.3624
+fold 3: 1060 train clips predicted
+it 2000 loss 0.4665
+it 4000 loss 0.3655
+it 2000 loss 0.4137
+it 4000 loss 0.3737
+it 2000 loss 0.4349
+it 4000 loss 0.3604
+it 2000 loss 0.4536
+it 4000 loss 0.3628
+it 2000 loss 0.4073
+it 4000 loss 0.3737
+fold 4: 1050 train clips predicted
+{
+ "feat": "clip",
+ "threshold": 0.5,
+ "val_f1_50": 0.6287952987267386,
+ "train_50ms": {
+  "f1": 0.555048953304012,
+  "precision": 0.621591798246494,
+  "recall": 0.5013755380781305
+ },
+ "train_100ms": {
+  "f1": 0.6974211059057481,
+  "precision": 0.7810324418674638,
+  "recall": 0.6299802569828786
+ },
+ "train_pred_per_gt": 0.8065993462148429,
+ "val_50ms": {
+  "f1": 0.6287952987267386,
+  "precision": 0.6993464052287581,
+  "recall": 0.5711743772241993
+ },
+ "val_100ms": {
+  "f1": 0.7659157688540646,
+  "precision": 0.8518518518518519,
+  "recall": 0.6957295373665481
+ },
+ "val_pred_per_gt": 0.8167259786476868,
+ "test_50ms": {
+  "f1": 0.6223897001099074,
+  "precision": 0.6874783211932015,
+  "recall": 0.5685599541021228
+ },
+ "test_100ms": {
+  "f1": 0.7593028732925106,
+  "precision": 0.8387096774193549,
+  "recall": 0.693631669535284
+ },
+ "test_pred_per_gt": 0.8270223752151463
+}

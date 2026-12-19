@@ -1,0 +1,35 @@
+GT             n=244  F1@50 0.845  F1@100 0.865  chance 0.206  shift +40 ms  det/hit 1.28  material 0.574 [0.512, 0.636]
+b1             n=244  F1@50 0.586  F1@100 0.808  chance 0.188  shift +30 ms  det/hit 1.12  material 0.293 [0.236, 0.355]
+b1cap          n=244  F1@50 0.580  F1@100 0.806  chance 0.188  shift +30 ms  det/hit 1.13  material 0.417 [0.355, 0.479]
+m3             n=244  F1@50 0.925  F1@100 0.931  chance 0.201  shift +40 ms  det/hit 1.14  material 0.384 [0.322, 0.442]
+m3_pred        n=244  F1@50 0.538  F1@100 0.770  chance 0.197  shift +30 ms  det/hit 1.10  material 0.364 [0.302, 0.426]
+swap b1cap:metal      n=214  flip 0.103  base 0.019  net +0.084 [+0.047, +0.131]
+swap m3ev:metal       n=214  flip 0.023  base 0.005  net +0.019 [+0.005, +0.037]
+swap m3evtxt:metal    n=214  flip 0.098  base 0.005  net +0.093 [+0.056, +0.136]
+swap m3pred_evtxt:metal n=214  flip 0.065  base 0.014  net +0.051 [+0.019, +0.089]
+swap b1cap:wood       n=208  flip 0.582  base 0.380  net +0.202 [+0.139, +0.269]
+swap m3ev:wood        n=208  flip 0.649  base 0.418  net +0.231 [+0.168, +0.298]
+swap m3evtxt:wood     n=208  flip 0.769  base 0.418  net +0.351 [+0.284, +0.423]
+swap m3pred_evtxt:wood n=208  flip 0.755  base 0.452  net +0.303 [+0.236, +0.370]
+swap b1cap:cloth      n=222  flip 0.185  base 0.009  net +0.176 [+0.126, +0.225]
+swap m3ev:cloth       n=222  flip 0.063  base 0.023  net +0.041 [+0.018, +0.068]
+swap m3evtxt:cloth    n=222  flip 0.257  base 0.023  net +0.234 [+0.180, +0.293]
+swap m3pred_evtxt:cloth n=222  flip 0.248  base 0.041  net +0.207 [+0.153, +0.261]
+swap b1cap:rock       n=217  flip 0.018  base 0.005  net +0.014 [+0.000, +0.032]
+swap m3ev:rock        n=217  flip 0.028  base 0.005  net +0.023 [+0.000, +0.046]
+swap m3evtxt:rock     n=217  flip 0.065  base 0.005  net +0.060 [+0.028, +0.097]
+swap m3pred_evtxt:rock n=217  flip 0.046  base 0.005  net +0.041 [+0.018, +0.069]
+swap b1cap:leaf       n=223  flip 0.022  base 0.004  net +0.018 [+0.004, +0.036]
+swap m3ev:leaf        n=223  flip 0.009  base 0.009  net +0.000 [-0.013, +0.013]
+swap m3evtxt:leaf     n=223  flip 0.013  base 0.009  net +0.004 [-0.009, +0.018]
+swap m3pred_evtxt:leaf n=223  flip 0.004  base 0.000  net +0.004 [+0.000, +0.013]
+swap b1cap:water      n=237  flip 0.017  base 0.000  net +0.017 [+0.004, +0.034]
+swap m3ev:water       n=237  flip 0.000  base 0.000  net +0.000 [+0.000, +0.000]
+swap m3evtxt:water    n=237  flip 0.004  base 0.000  net +0.004 [+0.000, +0.013]
+swap m3pred_evtxt:water n=237  flip 0.017  base 0.000  net +0.017 [+0.004, +0.034]
+mean net flip: {'b1cap': 0.085, 'm3ev': 0.052, 'm3evtxt': 0.125, 'm3pred_evtxt': 0.104}
+Test metrics: {'FD-VGG': 0.6828522581557532, 'FD-PANN': 20.562767079645923, 'FD-PASST': 224.1882329017048, 'KL-PANNS-softmax': 1.7042194604873657, 'KL-PASST-softmax': 1.5388469696044922, 'ISC-PANNS-mean': 2.7395628409531008, 'ISC-PANNS-std': 0.20036210251452935, 'ISC-PASST-mean': 2.3329977058045808, 'ISC-PASST-std': 0.1841760946976983, 'IB-Score': 0.11545209586620331, 'DeSync': 0.3110091766906441}
+Test metrics: {'FD-VGG': 0.7133471066558279, 'FD-PANN': 20.2933523755584, 'FD-PASST': 223.89541505234922, 'KL-PANNS-softmax': 1.6674854755401611, 'KL-PASST-softmax': 1.430161476135254, 'ISC-PANNS-mean': 2.832805804297531, 'ISC-PANNS-std': 0.30662807464381947, 'ISC-PASST-mean': 2.4159103727825437, 'ISC-PASST-std': 0.18587030123195897, 'IB-Score': 0.11567308008670807, 'DeSync': 0.3022935800596115}
+Test metrics: {'FD-VGG': 0.637479438983803, 'FD-PANN': 20.996606744293246, 'FD-PASST': 220.08979625374093, 'KL-PANNS-softmax': 1.5920474529266357, 'KL-PASST-softmax': 1.4475184679031372, 'ISC-PANNS-mean': 2.6333852287788226, 'ISC-PANNS-std': 0.35900895732406685, 'ISC-PASST-mean': 2.3637856686529592, 'ISC-PASST-std': 0.20226146176833856, 'IB-Score': 0.10623185336589813, 'DeSync': 0.4110091763693805
+Test metrics: {'FD-VGG': 0.8642981380588015, 'FD-PANN': 21.51589345871919, 'FD-PASST': 244.39674197920806, 'KL-PANNS-softmax': 1.7100743055343628, 'KL-PASST-softmax': 1.5690922737121582, 'ISC-PANNS-mean': 2.729437137530948, 'ISC-PANNS-std': 0.3819022531634494, 'ISC-PASST-mean': 2.382949224984409, 'ISC-PASST-std': 0.18494212089335876, 'IB-Score': 0.1108085885643959, 'DeSync': 0.46467889971826054}
+SCORE_DONE

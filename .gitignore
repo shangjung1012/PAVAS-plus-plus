@@ -29,3 +29,5 @@ verification_ppe/
 ext_weights/
 ext_weights
 weights/
+# symlinks to the shared weight dirs on the cluster
+weights

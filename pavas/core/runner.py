@@ -87,8 +87,15 @@ class Runner:
             # NOTE: though train_fn and val_fn are very similar
             # (early on they are implemented as a single function)
             # keeping them separate and compiling them separately are CRUCIAL for high performance
+            # torch 2.5's DDP graph splitter (DDPOptimizer) crashes ('int' object has no attribute 'meta') once
+            # dynamo re-traces a function with a symbolic batch size (after repeated recompiles, or on the smaller
+            # last val batch). It only matters for bucketing multi-GPU all-reduce; the runs here are single-GPU.
+            import torch._dynamo as _dynamo
+            _dynamo.config.optimize_ddp = bool(cfg.get('compile_optimize_ddp', False))
             self.train_fn = torch.compile(self.train_fn)
-            self.val_fn = torch.compile(self.val_fn)
+            # dynamic=False: the val set's last (smaller) batch is compiled once more instead of being traced with a
+            # symbolic batch size, which crashes torch 2.5's DDP graph splitter when the event branch is present
+            self.val_fn = torch.compile(self.val_fn, dynamic=False)
 
         self.fm = FlowMatching(cfg.sampling.min_sigma,
                                inference_mode=cfg.sampling.method,
@@ -145,7 +152,78 @@ class Runner:
         self.null_condition_probability = cfg.null_condition_probability
         # Separate classifier-free dropout probability for object conditions (mass/velocity/patch)
         self.null_object_condition_probability = float(getattr(cfg, 'null_object_condition_probability', 0.0))
+        # Contact-event conditioning (object_cond.event): CFG dropout of the whole event track, and of the
+        # material ids alone (-> 'unknown'), so one model also runs contact-only and supports split guidance.
+        self.event_null_probability = float(getattr(cfg, 'event_null_probability', 0.1))
+        # 'events only' samples: video and text dropped, events kept. Without them the material in the events is
+        # redundant with what the video and the caption already say, and the model learns to ignore it.
+        self.event_only_probability = float(getattr(cfg, 'event_only_probability', 0.0))
+        self.event_material_drop_probability = float(getattr(cfg, 'event_material_drop_probability', 0.0))
+        # PAVAS++ transient-weighted flow-matching loss (0 = plain FM loss)
+        self.transient_loss_weight = float(getattr(cfg, 'transient_loss_weight', 0.0) or 0.0)
+        # PAVAS++ physics-consistent gain augmentation (see gain_augment); needs the VAE encoder
+        ga = getattr(cfg, 'gain_aug', None) or {}
+        self.gain_aug_prob = float(ga.get('prob', 0.0) or 0.0) if for_training else 0.0
+        self.gain_aug_db = (float(ga.get('min_db', -9.0)), float(ga.get('max_db', 6.0)))
+        # v6 impulse-consistent split: the gain g is carried by the velocity (p_vel), by the mass (p_mass), or
+        # split between them at a random fraction (p_mix). J = m|dv| always scales by g, the speed only by the
+        # velocity part, so the level can only be explained consistently through the impulse. [1,0,0] = v5.
+        sp = [float(x) for x in (ga.get('split', None) or [1.0, 0.0, 0.0])]
+        self.gain_aug_split = torch.tensor(sp) / sum(sp)
+        # v7 time-local gain: for this fraction of the augmented samples the gain (and the velocity scale) is
+        # applied only after (or only before) a random cut in [15%, 85%] of the clip, so the level has to follow
+        # the per-frame physics instead of a clip-level statistic. Velocity only (mass is per object, static).
+        self.gain_aug_seg = float(ga.get('seg_prob', 0.0) or 0.0)
+        # v11: the cache is offset to a lower reference level (precompute --offset_db), so EVERY cached sample
+        # takes a cache row (the g = 0 row when not gain-augmented or without physics); timbre-edited samples
+        # come from a timbre cache with the same offset. prob then only sets which samples get small t.
+        self.gain_aug_all = bool(ga.get('all', False))
+        # v9: the augmented mass goes to cond['mass_level'] (level path only); cond['mass_f'] keeps the video mass
+        _oc = getattr(cfg, 'object_cond', None) or {}
+        self.mass_level_only = bool(_oc.get('mass_level_only', False))
+        self.gain_ae = None
+        self.gain_cache = None
+        # v5: t of augmented samples drawn from logit-normal(t_mean, t_scale): small t forces the level
+        # to come from the conditions (at larger t the global level is readable from x_t itself)
+        self.gain_aug_t = (ga.get('t_mean', None), float(ga.get('t_scale', 1.0)))
+        if self.gain_aug_prob > 0 and ga.get('cache', None):
+            # v5: precomputed latents of the exactly gain-scaled audio (tools/pavas_pp/precompute_gain_latents.py)
+            import json as _json
+            meta = _json.load(open(Path(ga['cache']) / 'train_gain_meta.json'))
+            lat = np.load(Path(ga['cache']) / 'train_gain_latents.npy', mmap_mode='r')
+            self.gain_cache = {'lat': lat, 'gains': torch.tensor(meta['gains_db']),
+                               'row': {v: i for i, (v, ok) in enumerate(zip(meta['ids'], meta['ok'])) if ok}}
+            info_if_rank_zero(self.log, f"gain_aug cache: {len(self.gain_cache['row'])} clips x gains {meta['gains_db']} dB, "
+                                        f"t ~ logit-normal{self.gain_aug_t}")
+        elif self.gain_aug_prob > 0:
+            from core.ext.autoencoder.autoencoder import AutoEncoderModule
+            assert mode == '16k', 'gain augmentation is implemented for the 16k log10-mel VAE'
+            self.gain_ae = AutoEncoderModule(vae_ckpt_path=cfg['vae_16k_ckpt'],
+                                             vocoder_ckpt_path=cfg['bigvgan_vocoder_ckpt'],
+                                             mode='16k', need_vae_encoder=True)
+            del self.gain_ae.vocoder
+            self.gain_ae = self.gain_ae.cuda().eval()
+            info_if_rank_zero(self.log, f'gain_aug: prob {self.gain_aug_prob}, gain {self.gain_aug_db} dB')
+        # PAVAS++ v7 material controls: timbre-edited targets + their [pitch oct, damping] condition
+        ta = getattr(cfg, 'timbre_aug', None) or {}
+        self.timbre_aug_prob = float(ta.get('prob', 0.0) or 0.0) if for_training else 0.0
+        self.timbre_cache = None
+        if self.timbre_aug_prob > 0:
+            import json as _json
+            meta = _json.load(open(Path(ta['cache']) / 'train_timbre_meta.json'))
+            self.timbre_cache = {'lat': np.load(Path(ta['cache']) / 'train_timbre_latents.npy', mmap_mode='r'),
+                                 'cond': torch.tensor(meta['cond'], dtype=torch.float32),
+                                 'row': {v: i for i, (v, ok) in enumerate(zip(meta['ids'], meta['ok'])) if ok}}
+            info_if_rank_zero(self.log, f"timbre_aug: prob {self.timbre_aug_prob}, {len(self.timbre_cache['row'])} clips "
+                                        f"x variants {meta['variants']}")
         self.cfg_strength = cfg.cfg_strength
+        # PAVAS++ split guidance: separate CFG scale for the physics (object) conditions; None = joint CFG.
+        _pcs = getattr(cfg, 'phys_cfg_strength', None)
+        self.phys_cfg_strength = None if _pcs is None else float(_pcs)
+        # what the second guidance term contrasts (with phys_cfg_strength = its weight):
+        #   'object'   v_c vs. all object / event conditions removed (PAVAS++ split guidance)
+        #   'material' v_c vs. the same events with every material id set to 'unknown' (contact timing kept)
+        self.phys_guidance = str(getattr(cfg, 'phys_guidance', 'object') or 'object')
 
         # setting up logging
         # self.log = log
@@ -241,6 +319,30 @@ class Runner:
         else:
             self.enter_val()
 
+    def _cfg_ode_wrapper(self, clip_f, sync_f, text_f, cond: Optional[dict], bs: int):
+        """ODE velocity function with CFG; split physics guidance when phys_cfg_strength is set."""
+        net = self.network.module
+        try:
+            conditions = net.preprocess_conditions(clip_f, sync_f, text_f, cond=cond, object_null_mask=None)
+        except TypeError:
+            conditions = net.preprocess_conditions(clip_f, sync_f, text_f)
+        empty_conditions = net.get_empty_conditions(bs)
+        noobj_conditions = None
+        if self.phys_cfg_strength is not None and cond and self.phys_guidance == 'material' \
+                and cond.get('ev_material') is not None:
+            from core.data.event_tracks import MAT_UNKNOWN
+            mat = cond['ev_material']
+            cond_u = dict(cond)
+            cond_u['ev_material'] = torch.where(mat > 0, torch.full_like(mat, MAT_UNKNOWN), mat)
+            noobj_conditions = net.preprocess_conditions(clip_f, sync_f, text_f, cond=cond_u, object_null_mask=None)
+        elif self.phys_cfg_strength is not None and cond:
+            null_all = torch.ones(bs, dtype=torch.bool, device=clip_f.device)
+            noobj_conditions = net.preprocess_conditions(clip_f, sync_f, text_f, cond=cond,
+                                                         object_null_mask=null_all)
+        return lambda t, x: net.ode_wrapper(t, x, conditions, empty_conditions, self.cfg_strength,
+                                            noobj_conditions=noobj_conditions,
+                                            phys_cfg_strength=self.phys_cfg_strength)
+
     def _extract_object_cond(self, data) -> dict:
         """
         Extract object-condition tensors from the batch and move them to CUDA.
@@ -261,11 +363,37 @@ class Runner:
             cond['obj_empty_mask'] = data['obj_empty_mask'].cuda(non_blocking=True)
         if 'velocity_missing' in data:
             cond['velocity_missing'] = data['velocity_missing'].cuda(non_blocking=True)
+        for k in ('ev_contact', 'ev_action', 'ev_material'):
+            if k in data:
+                cond[k] = data[k].cuda(non_blocking=True)
         # Optional bookkeeping tensors (kept on CPU unless needed on GPU later)
         if 'obj_label_ids' in data:
             cond['obj_label_ids'] = data['obj_label_ids']  # int64 (Omax,) per sample broadcast after padding (not yet padded here)
         if 'obj_prompt_ids' in data:
             cond['obj_prompt_ids'] = data['obj_prompt_ids']
+        return cond
+
+    def _event_dropout(self, cond: dict, null_video: torch.Tensor,
+                       keep: Optional[torch.Tensor] = None) -> dict:
+        """Classifier-free dropout for the contact events. The events go wherever the video goes (a sample
+        without video has no events either, so the unconditional path stays as frequent as in MMAudio), plus an
+        independent drop that trains the video-without-events path used by the split guidance."""
+        if 'ev_contact' not in cond:
+            return cond
+        bs, dev = null_video.shape[0], null_video.device
+        live = ~null_video
+        if cond.get('video_exist') is not None:
+            live = live & cond['video_exist']
+        drop = torch.rand(bs, device=dev, generator=self.rng) < self.event_null_probability
+        null = (~live) | drop
+        if keep is not None:
+            null = null & ~keep
+        cond['event_null_mask'] = null
+        if self.event_material_drop_probability > 0:
+            from core.data.event_tracks import MAT_UNKNOWN
+            md = torch.rand(bs, device=dev, generator=self.rng) < self.event_material_drop_probability
+            mat = cond['ev_material']
+            cond['ev_material'] = torch.where(md.view(-1, 1) & (mat > 0), torch.full_like(mat, MAT_UNKNOWN), mat)
         return cond
 
     def train_fn(
@@ -278,6 +406,20 @@ class Runner:
         *,
         cond: Optional[dict] = None,
     ) -> tuple[torch.Tensor, torch.Tensor, torch.Tensor, torch.Tensor]:
+        cond = cond or {}
+        aug_sel = None
+        ids = cond.pop('_ids', None)
+        if self.gain_aug_prob > 0:
+            if self.gain_aug_all and self.timbre_cache is not None:
+                # v11: timbre edits first (from the offset timbre cache), every other sample from the gain cache
+                a_mean, cond, t_sel = self.timbre_augment(a_mean, cond, ids)
+                a_mean, a_std, cond, aug_sel = self.gain_augment(a_mean, a_std, cond, ids=ids, exclude=t_sel)
+                aug_sel = t_sel if aug_sel is None else (aug_sel | t_sel)
+            else:
+                a_mean, a_std, cond, aug_sel = self.gain_augment(a_mean, a_std, cond, ids=ids)
+        if self.timbre_cache is not None and not (self.gain_aug_prob > 0 and self.gain_aug_all):
+            a_mean, cond, t_sel = self.timbre_augment(a_mean, cond, ids, exclude=aug_sel)
+            aug_sel = t_sel if aug_sel is None else (aug_sel | t_sel)
         # sample
         a_randn = torch.empty_like(a_mean).normal_(generator=self.rng)
         x1 = a_mean + a_std * a_randn
@@ -290,6 +432,9 @@ class Runner:
                               generator=self.rng,
                               m=self.log_normal_sampling_mean,
                               s=self.log_normal_sampling_scale)
+        if aug_sel is not None and aug_sel.any() and self.gain_aug_t[0] is not None:
+            t_aug = log_normal_sample(x1, generator=self.rng, m=float(self.gain_aug_t[0]), s=self.gain_aug_t[1])
+            t = torch.where(aug_sel, t_aug, t)
         x0, x1, xt, (clip_f, sync_f, text_f) = self.fm.get_x0_xt_c(x1,
                                                                    t,
                                                                    Cs=[clip_f, sync_f, text_f],
@@ -298,6 +443,12 @@ class Runner:
         # classifier-free training
         samples = torch.rand(bs, device=x1.device, generator=self.rng)
         null_video = (samples < self.null_condition_probability)
+        if aug_sel is not None:
+            null_video = null_video & ~aug_sel   # the gain is only explained by the physics input
+        ev_only = None
+        if self.event_only_probability > 0 and 'ev_contact' in (cond or {}):
+            ev_only = torch.rand(bs, device=x1.device, generator=self.rng) < self.event_only_probability
+            null_video = null_video | ev_only
         if null_video.any():
             vmask = null_video.view(-1, 1, 1)
             empty_clip = (self.network.module.empty_clip_feat
@@ -311,6 +462,8 @@ class Runner:
 
         samples = torch.rand(bs, device=x1.device, generator=self.rng)
         null_text = (samples < self.null_condition_probability)
+        if ev_only is not None:
+            null_text = null_text | ev_only
         if null_text.any():
             tmask = null_text.view(-1, 1, 1)
             empty_text = (self.network.module.empty_string_feat
@@ -320,6 +473,7 @@ class Runner:
 
         # Forward object conditions only when they are available.
         cond = cond or {}
+        cond = self._event_dropout(cond, null_video, keep=ev_only)
         if self.null_object_condition_probability > 0.0 and any(
                 k in cond for k in ('velocity_f', 'mass_f', 'obj_patch_attn', 'presence_mask')):
             with torch.no_grad():
@@ -330,6 +484,8 @@ class Runner:
                     live_video = live_video & video_exist_mask
                 samples_obj = torch.rand(bs, device=x1.device, generator=self.rng)
                 obj_drop_live = (samples_obj < self.null_object_condition_probability) & live_video
+                if aug_sel is not None:
+                    obj_drop_live = obj_drop_live & ~aug_sel
                 # Disable object conditions for non-live samples or dropped live samples.
                 object_null_mask = (~live_video) | obj_drop_live
             cond['object_null_mask'] = object_null_mask
@@ -338,9 +494,167 @@ class Runner:
         except TypeError:
             pred_v = self.network(xt, clip_f, sync_f, text_f, t)
 
-        loss = self.fm.loss(pred_v, x0, x1)
+        if self.transient_loss_weight > 0:
+            loss = self.transient_weighted_loss(pred_v, x0, x1)
+        else:
+            loss = self.fm.loss(pred_v, x0, x1)
         mean_loss = loss.mean()
         return x1, loss, mean_loss, t
+
+    @torch.no_grad()
+    def timbre_augment(self, a_mean, cond, ids, exclude=None):
+        """v7: for a random subset (not already gain-augmented) replace the target latent by a precomputed
+        pitch-scaled or damped version and set cond['timbre'] to its [pitch oct, damping] value; all other
+        samples get [0, 0] (= the material as in the video). Video / text / physics carry no information
+        about the edit, so only the timbre input can explain it. Returns (a_mean, cond, selected)."""
+        bs, dev = a_mean.shape[0], a_mean.device
+        tb = torch.zeros(bs, 2, device=dev)
+        rows = [self.timbre_cache['row'].get(str(i), -1) for i in (ids or [None] * bs)]
+        sel = (torch.rand(bs, device=dev, generator=self.rng) < self.timbre_aug_prob) & \
+              torch.tensor([r >= 0 for r in rows], device=dev)
+        if exclude is not None:
+            sel = sel & ~exclude
+        if sel.any():
+            idx = sel.nonzero().flatten().tolist()
+            K = self.timbre_cache['cond'].shape[0]
+            k = torch.randint(0, K, (len(idx),), generator=self.rng, device=dev).cpu()
+            z = np.stack([self.timbre_cache['lat'][rows[i], int(kk)] for i, kk in zip(idx, k)])
+            a_mean = a_mean.clone()
+            a_mean[sel] = torch.from_numpy(z.astype(np.float32)).to(dev, a_mean.dtype)
+            tb[sel] = self.timbre_cache['cond'][k].to(dev)
+        cond = dict(cond); cond['timbre'] = tb
+        return a_mean, cond, sel
+
+    @staticmethod
+    def _seg_mask(T, seg):
+        """(n, T) bool: frames that carry the gain. Rows that are not time-local are all True."""
+        is_seg, cut, after = seg
+        tc = (torch.arange(T, device=cut.device, dtype=torch.float32) + 0.5) / T
+        m = torch.where(after.unsqueeze(1), tc.unsqueeze(0) >= cut.unsqueeze(1), tc.unsqueeze(0) < cut.unsqueeze(1))
+        return m | ~is_seg.unsqueeze(1)
+
+    def _scale_physics(self, cond, sel, g_db, seg=None):
+        """Scale the physics of the selected samples so that the impulse J = m|dv| changes by g_db (dB):
+        velocity by u*g, mass by (1-u)*g, u per sample from the split (1 = velocity only, 0 = mass only,
+        U(0,1) = mixed). Samples without a positive mass on a present object always use u = 1."""
+        v, m, pres = cond['velocity_f'], cond.get('mass_f'), cond.get('presence_mask')
+        n = int(sel.sum()); dev = v.device
+        mode = torch.multinomial(self.gain_aug_split, n, replacement=True, generator=None).to(dev)
+        u = torch.where(mode == 0, torch.ones(n, device=dev),
+                        torch.where(mode == 1, torch.zeros(n, device=dev), torch.rand(n, device=dev, generator=self.rng)))
+        if m is None:
+            u = torch.ones_like(u)
+        else:
+            pm = pres.any(dim=2) if pres is not None else torch.ones(m.shape[:2], dtype=torch.bool, device=dev)
+            m_ok = ((m[..., 0] > 0) & pm).any(dim=1)[sel]
+            u = torch.where(m_ok, u, torch.ones_like(u))
+        if seg is not None:
+            u = torch.where(seg[0], torch.ones_like(u), u)                       # time-local: velocity only
+        g_db = g_db.to(dev).float()
+        gv = (10.0 ** (u * g_db / 20.0)).to(v.dtype).view(-1, *([1] * (v.dim() - 1)))   # (n,1,1,1)
+        if seg is not None:                                                       # v: (B, O, T, C)
+            fm = self._seg_mask(v.shape[2], seg).to(v.dtype).view(-1, 1, v.shape[2], 1)
+            gv = 1.0 + (gv - 1.0) * fm
+        v = v.clone(); v[sel] = v[sel] * gv
+        cond = dict(cond); cond['velocity_f'] = v
+        if m is not None and bool((u < 1).any()):
+            gm = (10.0 ** ((1 - u) * g_db / 20.0)).to(m.dtype)
+            m = m.clone(); m[sel] = m[sel] * gm.view(-1, *([1] * (m.dim() - 1)))
+            cond['mass_level' if getattr(self, 'mass_level_only', False) else 'mass_f'] = m
+        return cond
+
+    def gain_augment(self, a_mean, a_std, cond, ids=None, exclude=None):
+        """Physics-consistent gain augmentation. For a random subset of samples that have object
+        physics, scale the target audio amplitude by g and the object velocities by the same g
+        (impact sound pressure ~ impact speed; the impulse J = m|dv| scales with it). Video and text
+        carry no information about g, so the model can only explain the level change through the
+        physics input. In latent space: decode -> log10 mel + g_dB/20 (floor re-clamped) -> encode.
+        Returns (a_mean, a_std, cond, selected mask)."""
+        bs = a_mean.shape[0]
+        v = cond.get('velocity_f')
+        pres = cond.get('presence_mask')
+        if v is None or pres is None:
+            return a_mean, a_std, cond, None
+        has_phys = pres.flatten(1).any(dim=1) & (v.flatten(1).abs().sum(dim=1) > 0)
+        if self.gain_aug_all and self.gain_cache is not None:
+            return self._gain_augment_all(a_mean, a_std, cond, ids, has_phys, exclude)
+        sel = (torch.rand(bs, device=a_mean.device, generator=self.rng) < self.gain_aug_prob) & has_phys
+        if self.gain_cache is not None:
+            rows = [self.gain_cache['row'].get(str(i), -1) for i in (ids or [None] * bs)]
+            sel = sel & torch.tensor([r >= 0 for r in rows], device=sel.device)
+        if not sel.any():
+            return a_mean, a_std, cond, sel
+        if self.gain_cache is not None:
+            idx = sel.nonzero().flatten().tolist()
+            K = len(self.gain_cache['gains'])
+            k = torch.randint(0, K, (len(idx),), generator=self.rng, device=sel.device).cpu()
+            z = np.stack([self.gain_cache['lat'][rows[i], int(kk)] for i, kk in zip(idx, k)])
+            zg = torch.from_numpy(z.astype(np.float32)).to(a_mean.device, a_mean.dtype)
+            g_db = self.gain_cache['gains'][k].to(a_mean.device)
+            seg = None
+            if self.gain_aug_seg > 0:
+                n, dev = len(idx), a_mean.device
+                is_seg = torch.rand(n, device=dev, generator=self.rng) < self.gain_aug_seg
+                cut = torch.rand(n, device=dev, generator=self.rng) * 0.7 + 0.15
+                after = torch.rand(n, device=dev, generator=self.rng) < 0.5
+                seg = (is_seg, cut, after)
+                lm = self._seg_mask(a_mean.shape[1], seg)                      # (n, T_lat) True = gained
+                zg = torch.where(lm.unsqueeze(-1), zg, a_mean[sel])
+            a_mean = a_mean.clone()
+            a_mean[sel] = zg
+            cond = self._scale_physics(cond, sel, g_db, seg=seg)
+            return a_mean, a_std, cond, sel
+        lo, hi = self.gain_aug_db
+        g_db = torch.rand(int(sel.sum()), device=a_mean.device, generator=self.rng) * (hi - lo) + lo
+        floor = math.log10(1e-5)
+        z = a_mean[sel].float().transpose(1, 2)                       # (n, C, T)
+        mel = self.gain_ae.decode(z)
+        mel = (mel + (g_db / 20.0).view(-1, 1, 1)).clamp(min=floor)
+        post = self.gain_ae.encode(mel)
+        a_mean = a_mean.clone(); a_std = a_std.clone()
+        a_mean[sel] = post.mean.transpose(1, 2).to(a_mean.dtype)
+        a_std[sel] = post.std.transpose(1, 2).to(a_std.dtype)
+        cond = self._scale_physics(cond, sel, g_db)
+        return a_mean, a_std, cond, sel
+
+    def _gain_augment_all(self, a_mean, a_std, cond, ids, has_phys, exclude):
+        """v11: every cached sample (not excluded) is replaced by a row of the offset gain cache: a random gain
+        when it has physics (physics scaled by the same gain), the g = 0 row otherwise. Returns as gain_augment;
+        the mask marks the gain-changed samples drawn for small t (with probability gain_aug_prob)."""
+        bs, dev = a_mean.shape[0], a_mean.device
+        rows = [self.gain_cache['row'].get(str(i), -1) for i in (ids or [None] * bs)]
+        sel = torch.tensor([r >= 0 for r in rows], device=dev)
+        if exclude is not None:
+            sel = sel & ~exclude
+        if not sel.any():
+            return a_mean, a_std, cond, sel
+        gains = self.gain_cache['gains']
+        k0 = int((gains == 0).nonzero().flatten()[0])
+        idx = sel.nonzero().flatten().tolist()
+        k = torch.randint(0, len(gains), (len(idx),), generator=self.rng, device=dev).cpu()
+        k = torch.where(has_phys[sel].cpu(), k, torch.full_like(k, k0))
+        z = np.stack([self.gain_cache['lat'][rows[i], int(kk)] for i, kk in zip(idx, k)])
+        a_mean = a_mean.clone()
+        a_mean[sel] = torch.from_numpy(z.astype(np.float32)).to(dev, a_mean.dtype)
+        cond = self._scale_physics(cond, sel, gains[k].to(dev))                  # g = 0 rows: identity
+        changed = torch.zeros(bs, dtype=torch.bool, device=dev)
+        changed[sel] = (k != k0).to(dev)
+        small_t = changed & (torch.rand(bs, device=dev, generator=self.rng) < self.gain_aug_prob)
+        return a_mean, a_std, cond, small_t
+
+    def transient_weighted_loss(self, pred_v: torch.Tensor, x0: torch.Tensor, x1: torch.Tensor) -> torch.Tensor:
+        """Flow-matching loss with more weight on latent frames where the target audio changes fast
+        (impact transients). x1: (B, N, C) normalised target latents. Per frame
+            d_n = ||x1[n] - x1[n-1]||,  w_n = 1 + beta * d_n / mean_n(d),  w normalised to mean 1,
+        so the total loss scale stays that of the plain FM loss. Returns the per-sample loss (B,)."""
+        target_v = x1 - (1 - self.fm.min_sigma) * x0
+        err = (pred_v - target_v).pow(2).mean(dim=-1)                       # (B, N)
+        with torch.no_grad():
+            d = (x1[:, 1:] - x1[:, :-1]).norm(dim=-1)                       # (B, N-1)
+            d = torch.cat([d[:, :1], d], dim=1)                             # (B, N)
+            w = 1 + self.transient_loss_weight * d / d.mean(dim=1, keepdim=True).clamp_min(1e-6)
+            w = w / w.mean(dim=1, keepdim=True)
+        return (w * err).mean(dim=1)
 
     def val_fn(
         self,
@@ -389,6 +703,9 @@ class Runner:
             text_f = torch.where(tmask, empty_text, text_f)
 
         cond = cond or {}
+        # (event dropout for validation happens in validation_pass, outside torch.compile: inside the compiled
+        #  val_fn the smaller last batch makes dynamo trace it with a symbolic batch size, which crashes the DDP
+        #  graph splitter of torch 2.5 on the event masks)
         if self.null_object_condition_probability > 0.0 and any(
                 k in cond for k in ('velocity_f', 'mass_f', 'obj_patch_attn', 'presence_mask')):
             with torch.no_grad():
@@ -446,6 +763,8 @@ class Runner:
 
             # Extract object conditions.
             cond = self._extract_object_cond(data)
+            if self.gain_cache is not None or self.timbre_cache is not None:
+                cond['_ids'] = list(data['id'])
             # Keep video_exist in cond so it can be used for object CFG masking.
             try:
                 cond['video_exist'] = video_exist  # (B,) bool
@@ -457,7 +776,7 @@ class Runner:
                 unmasked_clip_f = clip_f.clone()
                 unmasked_sync_f = sync_f.clone()
                 unmasked_text_f = text_f.clone()
-                unmasked_cond = {k: v.clone() for k, v in cond.items()}
+                unmasked_cond = {k: (v.clone() if torch.is_tensor(v) else v) for k, v in cond.items() if k != "_ids"}
             # Forward / loss timing (excludes optimizer update)
             with io_timer('forward_train'):
                 x1, loss, mean_loss, t = self.train_fn(clip_f, sync_f, text_f, a_mean, a_std, cond=cond)
@@ -543,18 +862,10 @@ class Runner:
                     sync_f = unmasked_sync_f[0:1]
                     text_f = unmasked_text_f[0:1]
                     # Try creating conditions with `cond`; fall back if unsupported.
-                    try:
-                        conditions = self.network.module.preprocess_conditions(
-                            clip_f, sync_f, text_f,
-                            cond=unmasked_cond,
-                            object_null_mask=None
-                        )
-                    except TypeError:
-                        # Backward-compatibility fallback when the `cond` argument is unsupported.
-                        conditions = self.network.module.preprocess_conditions(clip_f, sync_f, text_f)
-                    empty_conditions = self.network.module.get_empty_conditions(x0.shape[0])
-                    cfg_ode_wrapper = lambda t, x: self.network.module.ode_wrapper(
-                        t, x, conditions, empty_conditions, self.cfg_strength)
+                    # slice the object conditions to the single logged sample (upstream passed the full batch
+                    # here, which raised a size mismatch and skipped the sampled-audio log)
+                    cond1 = {k: (v[0:1] if torch.is_tensor(v) else v) for k, v in (unmasked_cond or {}).items()}
+                    cfg_ode_wrapper = self._cfg_ode_wrapper(clip_f, sync_f, text_f, cond1, x0.shape[0])
                         
                     x1_hat = self.fm.to_data(cfg_ode_wrapper, x0)
                     x1_hat = self.network.module.unnormalize(x1_hat)
@@ -787,6 +1098,8 @@ class Runner:
                 cond['video_exist'] = video_exist
             except Exception:
                 pass
+            # contact events: dropout here, outside the compiled val_fn (see val_fn); independent of the video drop
+            cond = self._event_dropout(cond, torch.zeros_like(video_exist))
 
             self.log.data_timer.end()
             loss, mean_loss, t = self.val_fn(clip_f.clone(), sync_f.clone(), text_f.clone(), x1, cond=cond)
@@ -826,22 +1139,15 @@ class Runner:
             cond = self._extract_object_cond(data)
             # Try creating conditions with `cond`; fall back if unsupported.
 
-            try:
-                conditions = self.network.module.preprocess_conditions(
-                    clip_f, sync_f, text_f,
-                    cond=cond,
-                    object_null_mask=None
-                )
-            except TypeError:
-                conditions = self.network.module.preprocess_conditions(clip_f, sync_f, text_f)
-            empty_conditions = self.network.module.get_empty_conditions(x0.shape[0])
-            cfg_ode_wrapper = lambda t, x: self.network.module.ode_wrapper(
-                t, x, conditions, empty_conditions, self.cfg_strength)
+            cfg_ode_wrapper = self._cfg_ode_wrapper(clip_f, sync_f, text_f, cond, x0.shape[0])
                 
             x1_hat = self.fm.to_data(cfg_ode_wrapper, x0)
             x1_hat = self.network.module.unnormalize(x1_hat)
             mel = self.features.decode(x1_hat)
             audio = self.features.vocode(mel).cpu()
+            _og = float(getattr(self.cfg, 'output_gain_db', 0.0) or 0.0)
+            if _og:
+                audio = audio * (10.0 ** (_og / 20.0))     # v11: undo the training reference offset for metrics
             for i in range(audio.shape[0]):
                 video_id = data['id'][i]
                 # if (not self.for_training) and i == 0:
@@ -917,14 +1223,7 @@ class Runner:
                             cond_sub['video_exist'] = video_exist[:n]
                         except Exception:
                             pass
-                        try:
-                            conditions = self.network.module.preprocess_conditions(
-                                clip_sub, sync_sub, text_sub, cond=cond_sub, object_null_mask=None)
-                        except TypeError:
-                            conditions = self.network.module.preprocess_conditions(clip_sub, sync_sub, text_sub)
-                        empty_conditions = self.network.module.get_empty_conditions(x0.shape[0])
-                        cfg_ode_wrapper = lambda t_, x_: self.network.module.ode_wrapper(
-                            t_, x_, conditions, empty_conditions, self.cfg_strength)
+                        cfg_ode_wrapper = self._cfg_ode_wrapper(clip_sub, sync_sub, text_sub, cond_sub, x0.shape[0])
                         x1_pred = self.fm.to_data(cfg_ode_wrapper, x0)
                         x1_pred = self.network.module.unnormalize(x1_pred)
                         mel_pred = self.features.decode(x1_pred)
@@ -1004,25 +1303,35 @@ class Runner:
     def eval(self, audio_dir: Path, it: int, data_cfg: DictConfig) -> dict[str, float]:
         with torch.amp.autocast('cuda', enabled=False):
             if local_rank == 0:
-                from av_bench.evaluate import evaluate
-                from av_bench.extract import extract
-
+                # av-benchmark runs in a subprocess: its feature models (PaSST, CLAP, ImageBind, ...) left
+                # GPU memory allocated in the training process, and the next training step OOMed a 24 GB card.
+                import json, subprocess, sys
                 pred_cache = audio_dir / 'cache'
                 pred_cache.mkdir(parents=True, exist_ok=True)
-                extract(
-                    audio_path=audio_dir,
-                    output_path=pred_cache,
-                    device='cuda',
-                    batch_size=32,
-                    audio_length=float(getattr(self, 'duration_sec', 8.0)),
-                )
-                if not getattr(data_cfg, 'compute_metrics', True):
+                torch.cuda.empty_cache()
+                compute = bool(getattr(data_cfg, 'compute_metrics', True))
+                code = (
+                    "import json, sys\n"
+                    "from pathlib import Path\n"
+                    "from av_bench.extract import extract\n"
+                    "from av_bench.evaluate import evaluate\n"
+                    "a = json.loads(sys.argv[1])\n"
+                    "extract(audio_path=Path(a['audio']), output_path=Path(a['cache']), device='cuda',\n"
+                    "        batch_size=a['bs'], audio_length=a['len'])\n"
+                    "m = evaluate(gt_audio_cache=Path(a['gt']), pred_audio_cache=Path(a['cache'])) if a['compute'] else {}\n"
+                    "print('AVBENCH_METRICS ' + json.dumps({k: float(v) for k, v in m.items()}), flush=True)\n")
+                args = json.dumps(dict(audio=str(audio_dir), cache=str(pred_cache), gt=str(data_cfg.gt_cache),
+                                       bs=int(getattr(self.cfg, 'av_bench_batch_size', None) or 8),
+                                       len=float(getattr(self, 'duration_sec', 8.0)), compute=compute))
+                r = subprocess.run([sys.executable, '-c', code, args], capture_output=True, text=True)
+                line = [l for l in r.stdout.splitlines() if l.startswith('AVBENCH_METRICS ')]
+                if r.returncode != 0 or not line:
+                    self.log.warning(f'av-benchmark eval failed (rc={r.returncode}): {r.stderr[-2000:]}')
+                    return None
+                if not compute:
                     self.log.info(f'{data_cfg.tag}: prediction cache extracted; metric computation skipped')
                     return None
-                output_metrics = evaluate(
-                    gt_audio_cache=Path(data_cfg.gt_cache),
-                    pred_audio_cache=pred_cache
-                )
+                output_metrics = json.loads(line[-1][len('AVBENCH_METRICS '):])
                 for k, v in output_metrics.items():
                     self.log.log_scalar(f'{data_cfg.tag}/{k}', v, it)  # Also reaches W&B when configured.
                     self.log.info(f'{data_cfg.tag}/{k:<18}: {v:.6f}')
@@ -1137,8 +1446,9 @@ class Runner:
 
     def load_checkpoint(self, path):
         # This method loads everything and should be used to resume training
-        map_location = 'cuda:%d' % local_rank
-        checkpoint = torch.load(path, map_location={'cuda:0': map_location}, weights_only=True)
+        # Load to CPU: a GPU copy of weights+optimizer+EMA on top of the live model fragmented memory and
+        # the first step after resuming OOMed a 24 GB card at batch 64. load_state_dict moves state to the GPU.
+        checkpoint = torch.load(path, map_location='cpu', weights_only=True)
 
         it = checkpoint['it']
         weights = checkpoint['weights']
@@ -1153,6 +1463,8 @@ class Runner:
         self.optimizer.load_state_dict(optimizer)
         self.scheduler.load_state_dict(scheduler)
 
+        del checkpoint, weights, optimizer, scheduler
+        torch.cuda.empty_cache()
         self.log.info(f'Global iteration {it} loaded.')
         self.log.info('Network weights, optimizer states, and scheduler states loaded.')
 

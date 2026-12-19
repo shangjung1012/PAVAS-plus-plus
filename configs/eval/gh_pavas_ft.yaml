@@ -1,0 +1,27 @@
+# @package _global_
+# Greatest Hits test clips with the GH fine-tuned PAVAS (train/gh_pavas): generation + av-benchmark.
+#   evaluate.py --config-name eval/gh_pavas_ft exp_id=<name> +test.weight_path=<gh_pavas_ema_final.pth> gh_root=<root>
+defaults:
+  - /eval/gh_event
+  - _self_
+
+exp_id: gh_pavas_ft_eval
+gh_ppe: ${gh_root}/ppe
+use_delta_mod: true
+object_cond:
+  delta_init: { zero: true, alpha: 1.0 }
+data:
+  ExtractedVGG_test:
+    object_cond:
+      enabled: true
+      enable_patch_attn: true
+      mass_root: ${gh_ppe}/mass
+      velocity_root: ${gh_ppe}/velocity
+      seg_root: ${gh_ppe}/segmentation
+      skip_no_prompt: true
+      velocity_mode: scalar
+      velocity_smooth_kernel: 5
+    clip_patches:
+      tsv: ${gh_root}/clip_patches/gh-test/vgg-patches.tsv
+      npy: ${gh_root}/clip_patches/gh-test/vgg-patches/clip_patches.npy
+      cache_items: 128

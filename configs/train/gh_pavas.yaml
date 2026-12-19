@@ -1,0 +1,64 @@
+# @package _global_
+# PAVAS fine-tuned on Greatest Hits: the fair PAVAS baseline for the final comparison
+# (MMAudio vs PAVAS vs PAVAS++). Same data, captions, schedule and EMA as train/gh_b1 (MMAudio) and
+# train/gh_event* (PAVAS++); the only difference is PAVAS's physics conditioning (PPE mass / velocity /
+# segmentation -> Phy-Adapter Δ-modulation), with the two fixes that give PAVAS its best chance:
+# zero-initialised Δ-modulation outputs (the released code's xavier init overwrote them) and a 10x learning
+# rate for the physics modules (the same multiplier PAVAS++ uses for its event encoder).
+#   gh_ppe: PPE outputs of tools/pavas_pp/gh_ppe_worker.sh (train + val) and gh_features.sh (test), merged
+#   clip patches: tools/pavas_pp/clip_extract_spawn.py -> ${gh_root}/clip_patches/gh-<split>
+defaults:
+  - /train/gh_b1
+  - _self_
+
+exp_id: gh_pavas
+gh_ppe: ${gh_root}/ppe
+use_delta_mod: true
+null_object_condition_probability: 0.1
+phys_lr_mult: 10.0
+object_cond:
+  delta_init: { zero: true, alpha: 1.0 }
+
+data:
+  ExtractedVGG:
+    object_cond:
+      enabled: true
+      enable_patch_attn: true
+      mass_root: ${gh_ppe}/mass
+      velocity_root: ${gh_ppe}/velocity
+      seg_root: ${gh_ppe}/segmentation
+      skip_no_prompt: true
+      velocity_mode: scalar
+      velocity_smooth_kernel: 5
+    clip_patches:
+      tsv: ${gh_root}/clip_patches/gh-train/vgg-patches.tsv
+      npy: ${gh_root}/clip_patches/gh-train/vgg-patches/clip_patches.npy
+      cache_items: 128
+  ExtractedVGG_val:
+    object_cond:
+      enabled: true
+      enable_patch_attn: true
+      mass_root: ${gh_ppe}/mass
+      velocity_root: ${gh_ppe}/velocity
+      seg_root: ${gh_ppe}/segmentation
+      skip_no_prompt: true
+      velocity_mode: scalar
+      velocity_smooth_kernel: 5
+    clip_patches:
+      tsv: ${gh_root}/clip_patches/gh-val/vgg-patches.tsv
+      npy: ${gh_root}/clip_patches/gh-val/vgg-patches/clip_patches.npy
+      cache_items: 128
+  ExtractedVGG_test:
+    object_cond:
+      enabled: true
+      enable_patch_attn: true
+      mass_root: ${gh_ppe}/mass
+      velocity_root: ${gh_ppe}/velocity
+      seg_root: ${gh_ppe}/segmentation
+      skip_no_prompt: true
+      velocity_mode: scalar
+      velocity_smooth_kernel: 5
+    clip_patches:
+      tsv: ${gh_root}/clip_patches/gh-test/vgg-patches.tsv
+      npy: ${gh_root}/clip_patches/gh-test/vgg-patches/clip_patches.npy
+      cache_items: 128

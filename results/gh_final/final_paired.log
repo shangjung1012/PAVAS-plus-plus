@@ -1,0 +1,5 @@
+pavaspp_nolab 0.606 vs mmaudio_ft 0.580: diff +0.026 [+0.012, +0.040]  P(diff<=0)=0.0000
+pavaspp_nolab 0.606 vs pavas_ft 0.591: diff +0.016 [-0.001, +0.033]  P(diff<=0)=0.0332
+pavaspp_video 0.613 vs mmaudio_ft 0.580: diff +0.033 [+0.020, +0.047]  P(diff<=0)=0.0000
+pavaspp_video 0.613 vs pavas_ft 0.591: diff +0.023 [+0.006, +0.040]  P(diff<=0)=0.0040
+pavas_ft 0.591 vs mmaudio_ft 0.580: diff +0.011 [-0.005, +0.026]  P(diff<=0)=0.1028

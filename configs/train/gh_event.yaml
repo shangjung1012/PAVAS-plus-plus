@@ -1,0 +1,19 @@
+# @package _global_
+# M3: B1+cap plus contact-event conditioning (contact time / action / material tracks, networks.EventEncoder).
+#   object_cond.event.mode=contact        -> M1 (timing + action only)
+#   object_cond.event.mode=clip_material  -> M2 (clip-level material only, no timing)
+defaults:
+  - /train/gh_b1
+  - _self_
+
+exp_id: gh_event
+object_cond:
+  event:
+    enable: true
+    mode: full
+    dim: 256
+    scale: 1.0
+# The event encoder starts from a zero output layer: at the fine-tuning LR it would barely move.
+phys_lr_mult: 10.0
+event_null_probability: 0.1
+event_material_drop_probability: 0.15

@@ -1,0 +1,339 @@
+Warning: FMAX is None setting to 15000 
+
+
+ Loading PASST TRAINED ON AUDISET 
+
+
+  0%|          | 0.00/329M [00:00<?, ?B/s]  0%|          | 128k/329M [00:00<04:57, 1.16MB/s]  0%|          | 640k/329M [00:00<01:40, 3.42MB/s]  1%|          | 2.62M/329M [00:00<00:30, 11.1MB/s]  2%|▏         | 6.88M/329M [00:00<00:16, 20.8MB/s]  3%|▎         | 11.5M/329M [00:00<00:13, 25.4MB/s]  8%|▊         | 24.8M/329M [00:00<00:05, 57.2MB/s]  9%|▉         | 30.8M/329M [00:00<00:06, 51.2MB/s] 11%|█▏        | 37.1M/329M [00:00<00:05, 55.2MB/s] 13%|█▎        | 42.8M/329M [00:01<00:07, 41.6MB/s] 14%|█▍        | 47.4M/329M [00:01<00:06, 43.1MB/s] 16%|█▌        | 52.1M/329M [00:01<00:06, 44.6MB/s] 17%|█▋        | 57.0M/329M [00:01<00:06, 45.9MB/s] 19%|█▉        | 61.9M/329M [00:01<00:05, 46.8MB/s] 20%|██        | 66.8M/329M [00:01<00:05, 47.7MB/s] 22%|██▏       | 71.6M/329M [00:01<00:05, 48.6MB/s] 23%|██▎       | 76.6M/329M [00:01<00:05, 49.1MB/s] 25%|██▍       | 81.6M/329M [00:02<00:05, 49.6MB/s] 26%|██▋       | 86.5M/329M [00:02<00:05, 49.9MB/s] 28%|██▊       | 91.4M/329M [00:02<00:04, 50.1MB/s] 29%|██▉       | 96.2M/329M [00:02<00:04, 49.4MB/s] 31%|███       | 101M/329M [00:02<00:04, 49.9MB/s]  32%|███▏      | 106M/329M [00:02<00:04, 50.3MB/s] 34%|███▍      | 111M/329M [00:02<00:04, 50.8MB/s] 35%|███▌      | 116M/329M [00:02<00:04, 51.2MB/s] 37%|███▋      | 121M/329M [00:02<00:04, 51.4MB/s] 38%|███▊      | 126M/329M [00:02<00:04, 51.7MB/s] 40%|███▉      | 131M/329M [00:03<00:03, 52.0MB/s] 42%|████▏     | 136M/329M [00:03<00:03, 52.4MB/s] 43%|████▎     | 142M/329M [00:03<00:03, 51.9MB/s] 45%|████▍     | 147M/329M [00:03<00:03, 52.3MB/s] 46%|████▋     | 152M/329M [00:03<00:03, 53.0MB/s] 48%|████▊     | 157M/329M [00:03<00:03, 53.5MB/s] 49%|████▉     | 162M/329M [00:03<00:03, 52.3MB/s] 51%|█████     | 168M/329M [00:03<00:03, 53.0MB/s] 53%|█████▎    | 173M/329M [00:03<00:03, 53.3MB/s] 54%|█████▍    | 178M/329M [00:03<00:02, 53.6MB/s] 56%|█████▌    | 184M/329M [00:04<00:02, 54.0MB/s] 57%|█████▋    | 189M/329M [00:04<00:02, 54.2MB/s] 59%|█████▉    | 194M/329M [00:04<00:02, 54.4MB/s] 61%|██████    | 199M/329M [00:04<00:02, 51.5MB/s] 62%|██████▏   | 205M/329M [00:04<00:02, 52.4MB/s] 64%|██████▍   | 210M/329M [00:04<00:02, 52.7MB/s] 65%|██████▌   | 215M/329M [00:04<00:02, 53.3MB/s] 67%|██████▋   | 220M/329M [00:04<00:02, 54.1MB/s] 69%|██████▊   | 226M/329M [00:04<00:01, 54.3MB/s] 70%|███████   | 231M/329M [00:04<00:01, 54.8MB/s] 72%|███████▏  | 236M/329M [00:05<00:01, 55.1MB/s] 74%|███████▎  | 242M/329M [00:05<00:01, 55.3MB/s] 75%|███████▌  | 247M/329M [00:05<00:01, 55.5MB/s] 77%|███████▋  | 253M/329M [00:05<00:01, 55.5MB/s] 78%|███████▊  | 258M/329M [00:05<00:01, 55.5MB/s] 80%|████████  | 264M/329M [00:05<00:01, 55.8MB/s] 82%|████████▏ | 269M/329M [00:05<00:01, 56.1MB/s] 84%|████████▎ | 274M/329M [00:05<00:01, 56.3MB/s] 85%|████████▌ | 280M/329M [00:05<00:00, 56.4MB/s] 87%|████████▋ | 286M/329M [00:05<00:00, 56.6MB/s] 89%|████████▊ | 291M/329M [00:06<00:00, 56.8MB/s] 90%|█████████ | 296M/329M [00:06<00:00, 55.7MB/s] 92%|█████████▏| 302M/329M [00:06<00:00, 56.0MB/s] 94%|█████████▎| 307M/329M [00:06<00:00, 56.0MB/s] 95%|█████████▌| 313M/329M [00:06<00:00, 56.0MB/s] 97%|█████████▋| 318M/329M [00:06<00:00, 56.4MB/s] 99%|█████████▊| 324M/329M [00:06<00:00, 56.6MB/s]100%|██████████| 329M/329M [00:06<00:00, 50.7MB/s]
+PaSST(
+  (patch_embed): PatchEmbed(
+    (proj): Conv2d(1, 768, kernel_size=(16, 16), stride=(10, 10))
+    (norm): Identity()
+  )
+  (pos_drop): Dropout(p=0.0, inplace=False)
+  (blocks): Sequential(
+    (0): Block(
+      (norm1): LayerNorm((768,), eps=1e-06, elementwise_affine=True)
+      (attn): Attention(
+        (qkv): Linear(in_features=768, out_features=2304, bias=True)
+        (attn_drop): Dropout(p=0.0, inplace=False)
+        (proj): Linear(in_features=768, out_features=768, bias=True)
+        (proj_drop): Dropout(p=0.0, inplace=False)
+      )
+      (drop_path): Identity()
+      (norm2): LayerNorm((768,), eps=1e-06, elementwise_affine=True)
+      (mlp): Mlp(
+        (fc1): Linear(in_features=768, out_features=3072, bias=True)
+        (act): GELU(approximate='none')
+        (fc2): Linear(in_features=3072, out_features=768, bias=True)
+        (drop): Dropout(p=0.0, inplace=False)
+      )
+    )
+    (1): Block(
+      (norm1): LayerNorm((768,), eps=1e-06, elementwise_affine=True)
+      (attn): Attention(
+        (qkv): Linear(in_features=768, out_features=2304, bias=True)
+        (attn_drop): Dropout(p=0.0, inplace=False)
+        (proj): Linear(in_features=768, out_features=768, bias=True)
+        (proj_drop): Dropout(p=0.0, inplace=False)
+      )
+      (drop_path): Identity()
+      (norm2): LayerNorm((768,), eps=1e-06, elementwise_affine=True)
+      (mlp): Mlp(
+        (fc1): Linear(in_features=768, out_features=3072, bias=True)
+        (act): GELU(approximate='none')
+        (fc2): Linear(in_features=3072, out_features=768, bias=True)
+        (drop): Dropout(p=0.0, inplace=False)
+      )
+    )
+    (2): Block(
+      (norm1): LayerNorm((768,), eps=1e-06, elementwise_affine=True)
+      (attn): Attention(
+        (qkv): Linear(in_features=768, out_features=2304, bias=True)
+        (attn_drop): Dropout(p=0.0, inplace=False)
+        (proj): Linear(in_features=768, out_features=768, bias=True)
+        (proj_drop): Dropout(p=0.0, inplace=False)
+      )
+      (drop_path): Identity()
+      (norm2): LayerNorm((768,), eps=1e-06, elementwise_affine=True)
+      (mlp): Mlp(
+        (fc1): Linear(in_features=768, out_features=3072, bias=True)
+        (act): GELU(approximate='none')
+        (fc2): Linear(in_features=3072, out_features=768, bias=True)
+        (drop): Dropout(p=0.0, inplace=False)
+      )
+    )
+    (3): Block(
+      (norm1): LayerNorm((768,), eps=1e-06, elementwise_affine=True)
+      (attn): Attention(
+        (qkv): Linear(in_features=768, out_features=2304, bias=True)
+        (attn_drop): Dropout(p=0.0, inplace=False)
+        (proj): Linear(in_features=768, out_features=768, bias=True)
+        (proj_drop): Dropout(p=0.0, inplace=False)
+      )
+      (drop_path): Identity()
+      (norm2): LayerNorm((768,), eps=1e-06, elementwise_affine=True)
+      (mlp): Mlp(
+        (fc1): Linear(in_features=768, out_features=3072, bias=True)
+        (act): GELU(approximate='none')
+        (fc2): Linear(in_features=3072, out_features=768, bias=True)
+        (drop): Dropout(p=0.0, inplace=False)
+      )
+    )
+    (4): Block(
+      (norm1): LayerNorm((768,), eps=1e-06, elementwise_affine=True)
+      (attn): Attention(
+        (qkv): Linear(in_features=768, out_features=2304, bias=True)
+        (attn_drop): Dropout(p=0.0, inplace=False)
+        (proj): Linear(in_features=768, out_features=768, bias=True)
+        (proj_drop): Dropout(p=0.0, inplace=False)
+      )
+      (drop_path): Identity()
+      (norm2): LayerNorm((768,), eps=1e-06, elementwise_affine=True)
+      (mlp): Mlp(
+        (fc1): Linear(in_features=768, out_features=3072, bias=True)
+        (act): GELU(approximate='none')
+        (fc2): Linear(in_features=3072, out_features=768, bias=True)
+        (drop): Dropout(p=0.0, inplace=False)
+      )
+    )
+    (5): Block(
+      (norm1): LayerNorm((768,), eps=1e-06, elementwise_affine=True)
+      (attn): Attention(
+        (qkv): Linear(in_features=768, out_features=2304, bias=True)
+        (attn_drop): Dropout(p=0.0, inplace=False)
+        (proj): Linear(in_features=768, out_features=768, bias=True)
+        (proj_drop): Dropout(p=0.0, inplace=False)
+      )
+      (drop_path): Identity()
+      (norm2): LayerNorm((768,), eps=1e-06, elementwise_affine=True)
+      (mlp): Mlp(
+        (fc1): Linear(in_features=768, out_features=3072, bias=True)
+        (act): GELU(approximate='none')
+        (fc2): Linear(in_features=3072, out_features=768, bias=True)
+        (drop): Dropout(p=0.0, inplace=False)
+      )
+    )
+    (6): Block(
+      (norm1): LayerNorm((768,), eps=1e-06, elementwise_affine=True)
+      (attn): Attention(
+        (qkv): Linear(in_features=768, out_features=2304, bias=True)
+        (attn_drop): Dropout(p=0.0, inplace=False)
+        (proj): Linear(in_features=768, out_features=768, bias=True)
+        (proj_drop): Dropout(p=0.0, inplace=False)
+      )
+      (drop_path): Identity()
+      (norm2): LayerNorm((768,), eps=1e-06, elementwise_affine=True)
+      (mlp): Mlp(
+        (fc1): Linear(in_features=768, out_features=3072, bias=True)
+        (act): GELU(approximate='none')
+        (fc2): Linear(in_features=3072, out_features=768, bias=True)
+        (drop): Dropout(p=0.0, inplace=False)
+      )
+    )
+    (7): Block(
+      (norm1): LayerNorm((768,), eps=1e-06, elementwise_affine=True)
+      (attn): Attention(
+        (qkv): Linear(in_features=768, out_features=2304, bias=True)
+        (attn_drop): Dropout(p=0.0, inplace=False)
+        (proj): Linear(in_features=768, out_features=768, bias=True)
+        (proj_drop): Dropout(p=0.0, inplace=False)
+      )
+      (drop_path): Identity()
+      (norm2): LayerNorm((768,), eps=1e-06, elementwise_affine=True)
+      (mlp): Mlp(
+        (fc1): Linear(in_features=768, out_features=3072, bias=True)
+        (act): GELU(approximate='none')
+        (fc2): Linear(in_features=3072, out_features=768, bias=True)
+        (drop): Dropout(p=0.0, inplace=False)
+      )
+    )
+    (8): Block(
+      (norm1): LayerNorm((768,), eps=1e-06, elementwise_affine=True)
+      (attn): Attention(
+        (qkv): Linear(in_features=768, out_features=2304, bias=True)
+        (attn_drop): Dropout(p=0.0, inplace=False)
+        (proj): Linear(in_features=768, out_features=768, bias=True)
+        (proj_drop): Dropout(p=0.0, inplace=False)
+      )
+      (drop_path): Identity()
+      (norm2): LayerNorm((768,), eps=1e-06, elementwise_affine=True)
+      (mlp): Mlp(
+        (fc1): Linear(in_features=768, out_features=3072, bias=True)
+        (act): GELU(approximate='none')
+        (fc2): Linear(in_features=3072, out_features=768, bias=True)
+        (drop): Dropout(p=0.0, inplace=False)
+      )
+    )
+    (9): Block(
+      (norm1): LayerNorm((768,), eps=1e-06, elementwise_affine=True)
+      (attn): Attention(
+        (qkv): Linear(in_features=768, out_features=2304, bias=True)
+        (attn_drop): Dropout(p=0.0, inplace=False)
+        (proj): Linear(in_features=768, out_features=768, bias=True)
+        (proj_drop): Dropout(p=0.0, inplace=False)
+      )
+      (drop_path): Identity()
+      (norm2): LayerNorm((768,), eps=1e-06, elementwise_affine=True)
+      (mlp): Mlp(
+        (fc1): Linear(in_features=768, out_features=3072, bias=True)
+        (act): GELU(approximate='none')
+        (fc2): Linear(in_features=3072, out_features=768, bias=True)
+        (drop): Dropout(p=0.0, inplace=False)
+      )
+    )
+    (10): Block(
+      (norm1): LayerNorm((768,), eps=1e-06, elementwise_affine=True)
+      (attn): Attention(
+        (qkv): Linear(in_features=768, out_features=2304, bias=True)
+        (attn_drop): Dropout(p=0.0, inplace=False)
+        (proj): Linear(in_features=768, out_features=768, bias=True)
+        (proj_drop): Dropout(p=0.0, inplace=False)
+      )
+      (drop_path): Identity()
+      (norm2): LayerNorm((768,), eps=1e-06, elementwise_affine=True)
+      (mlp): Mlp(
+        (fc1): Linear(in_features=768, out_features=3072, bias=True)
+        (act): GELU(approximate='none')
+        (fc2): Linear(in_features=3072, out_features=768, bias=True)
+        (drop): Dropout(p=0.0, inplace=False)
+      )
+    )
+    (11): Block(
+      (norm1): LayerNorm((768,), eps=1e-06, elementwise_affine=True)
+      (attn): Attention(
+        (qkv): Linear(in_features=768, out_features=2304, bias=True)
+        (attn_drop): Dropout(p=0.0, inplace=False)
+        (proj): Linear(in_features=768, out_features=768, bias=True)
+        (proj_drop): Dropout(p=0.0, inplace=False)
+      )
+      (drop_path): Identity()
+      (norm2): LayerNorm((768,), eps=1e-06, elementwise_affine=True)
+      (mlp): Mlp(
+        (fc1): Linear(in_features=768, out_features=3072, bias=True)
+        (act): GELU(approximate='none')
+        (fc2): Linear(in_features=3072, out_features=768, bias=True)
+        (drop): Dropout(p=0.0, inplace=False)
+      )
+    )
+  )
+  (norm): LayerNorm((768,), eps=1e-06, elementwise_affine=True)
+  (pre_logits): Identity()
+  (head): Sequential(
+    (0): LayerNorm((768,), eps=1e-05, elementwise_affine=True)
+    (1): Linear(in_features=768, out_features=527, bias=True)
+  )
+  (head_dist): Linear(in_features=768, out_features=527, bias=True)
+)/home/shangjung/.venvs/ghfeas/lib/python3.11/site-packages/torch/functional.py:730: UserWarning: stft with return_complex=False is deprecated. In a future pytorch release, stft will return complex tensors for all inputs, and return_complex=False will raise an error.
+Note: you can still call torch.view_as_real on the complex output to recover the old return format. (Triggered internally at /pytorch/aten/src/ATen/native/SpectralOps.cpp:875.)
+  return _VF.stft(  # type: ignore[attr-defined]
+/home/shangjung/.venvs/ghfeas/lib/python3.11/site-packages/hear21passt/models/preprocess.py:71: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.
+  with torch.cuda.amp.autocast(enabled=False):
+/home/shangjung/.venvs/ghfeas/lib/python3.11/site-packages/hear21passt/models/passt.py:304: UserWarning: Input image size (128*1000) doesn't match model (128*998).
+  warnings.warn(f"Input image size ({H}*{W}) doesn't match model ({self.img_size[0]}*{self.img_size[1]}).")
+/home/shangjung/.venvs/ghfeas/lib/python3.11/site-packages/hear21passt/models/preprocess.py:71: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.
+  with torch.cuda.amp.autocast(enabled=False):
+/home/shangjung/.venvs/ghfeas/lib/python3.11/site-packages/hear21passt/models/passt.py:304: UserWarning: Input image size (128*1000) doesn't match model (128*998).
+  warnings.warn(f"Input image size ({H}*{W}) doesn't match model ({self.img_size[0]}*{self.img_size[1]}).")
+/home/shangjung/.venvs/ghfeas/lib/python3.11/site-packages/hear21passt/models/preprocess.py:71: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.
+  with torch.cuda.amp.autocast(enabled=False):
+/home/shangjung/.venvs/ghfeas/lib/python3.11/site-packages/hear21passt/models/passt.py:304: UserWarning: Input image size (128*1000) doesn't match model (128*998).
+  warnings.warn(f"Input image size ({H}*{W}) doesn't match model ({self.img_size[0]}*{self.img_size[1]}).")
+/home/shangjung/.venvs/ghfeas/lib/python3.11/site-packages/hear21passt/models/preprocess.py:71: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.
+  with torch.cuda.amp.autocast(enabled=False):
+/home/shangjung/.venvs/ghfeas/lib/python3.11/site-packages/hear21passt/models/passt.py:304: UserWarning: Input image size (128*1000) doesn't match model (128*998).
+  warnings.warn(f"Input image size ({H}*{W}) doesn't match model ({self.img_size[0]}*{self.img_size[1]}).")
+/home/shangjung/.venvs/ghfeas/lib/python3.11/site-packages/hear21passt/models/preprocess.py:71: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.
+  with torch.cuda.amp.autocast(enabled=False):
+/home/shangjung/.venvs/ghfeas/lib/python3.11/site-packages/hear21passt/models/passt.py:304: UserWarning: Input image size (128*1000) doesn't match model (128*998).
+  warnings.warn(f"Input image size ({H}*{W}) doesn't match model ({self.img_size[0]}*{self.img_size[1]}).")
+/home/shangjung/.venvs/ghfeas/lib/python3.11/site-packages/hear21passt/models/preprocess.py:71: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.
+  with torch.cuda.amp.autocast(enabled=False):
+/home/shangjung/.venvs/ghfeas/lib/python3.11/site-packages/hear21passt/models/passt.py:304: UserWarning: Input image size (128*1000) doesn't match model (128*998).
+  warnings.warn(f"Input image size ({H}*{W}) doesn't match model ({self.img_size[0]}*{self.img_size[1]}).")
+/home/shangjung/.venvs/ghfeas/lib/python3.11/site-packages/hear21passt/models/preprocess.py:71: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.
+  with torch.cuda.amp.autocast(enabled=False):
+/home/shangjung/.venvs/ghfeas/lib/python3.11/site-packages/hear21passt/models/passt.py:304: UserWarning: Input image size (128*1000) doesn't match model (128*998).
+  warnings.warn(f"Input image size ({H}*{W}) doesn't match model ({self.img_size[0]}*{self.img_size[1]}).")
+/home/shangjung/.venvs/ghfeas/lib/python3.11/site-packages/hear21passt/models/preprocess.py:71: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.
+  with torch.cuda.amp.autocast(enabled=False):
+/home/shangjung/.venvs/ghfeas/lib/python3.11/site-packages/hear21passt/models/passt.py:304: UserWarning: Input image size (128*1000) doesn't match model (128*998).
+  warnings.warn(f"Input image size ({H}*{W}) doesn't match model ({self.img_size[0]}*{self.img_size[1]}).")
+/home/shangjung/.venvs/ghfeas/lib/python3.11/site-packages/hear21passt/models/preprocess.py:71: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.
+  with torch.cuda.amp.autocast(enabled=False):
+/home/shangjung/.venvs/ghfeas/lib/python3.11/site-packages/hear21passt/models/passt.py:304: UserWarning: Input image size (128*1000) doesn't match model (128*998).
+  warnings.warn(f"Input image size ({H}*{W}) doesn't match model ({self.img_size[0]}*{self.img_size[1]}).")
+/home/shangjung/.venvs/ghfeas/lib/python3.11/site-packages/hear21passt/models/preprocess.py:71: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.
+  with torch.cuda.amp.autocast(enabled=False):
+/home/shangjung/.venvs/ghfeas/lib/python3.11/site-packages/hear21passt/models/passt.py:304: UserWarning: Input image size (128*1000) doesn't match model (128*998).
+  warnings.warn(f"Input image size ({H}*{W}) doesn't match model ({self.img_size[0]}*{self.img_size[1]}).")
+/home/shangjung/.venvs/ghfeas/lib/python3.11/site-packages/hear21passt/models/preprocess.py:71: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.
+  with torch.cuda.amp.autocast(enabled=False):
+/home/shangjung/.venvs/ghfeas/lib/python3.11/site-packages/hear21passt/models/passt.py:304: UserWarning: Input image size (128*1000) doesn't match model (128*998).
+  warnings.warn(f"Input image size ({H}*{W}) doesn't match model ({self.img_size[0]}*{self.img_size[1]}).")
+/home/shangjung/.venvs/ghfeas/lib/python3.11/site-packages/hear21passt/models/preprocess.py:71: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.
+  with torch.cuda.amp.autocast(enabled=False):
+/home/shangjung/.venvs/ghfeas/lib/python3.11/site-packages/hear21passt/models/passt.py:304: UserWarning: Input image size (128*1000) doesn't match model (128*998).
+  warnings.warn(f"Input image size ({H}*{W}) doesn't match model ({self.img_size[0]}*{self.img_size[1]}).")
+/home/shangjung/.venvs/ghfeas/lib/python3.11/site-packages/hear21passt/models/preprocess.py:71: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.
+  with torch.cuda.amp.autocast(enabled=False):
+/home/shangjung/.venvs/ghfeas/lib/python3.11/site-packages/hear21passt/models/passt.py:304: UserWarning: Input image size (128*1000) doesn't match model (128*998).
+  warnings.warn(f"Input image size ({H}*{W}) doesn't match model ({self.img_size[0]}*{self.img_size[1]}).")
+/home/shangjung/.venvs/ghfeas/lib/python3.11/site-packages/hear21passt/models/preprocess.py:71: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.
+  with torch.cuda.amp.autocast(enabled=False):
+/home/shangjung/.venvs/ghfeas/lib/python3.11/site-packages/hear21passt/models/passt.py:304: UserWarning: Input image size (128*1000) doesn't match model (128*998).
+  warnings.warn(f"Input image size ({H}*{W}) doesn't match model ({self.img_size[0]}*{self.img_size[1]}).")
+/home/shangjung/.venvs/ghfeas/lib/python3.11/site-packages/hear21passt/models/preprocess.py:71: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.
+  with torch.cuda.amp.autocast(enabled=False):
+/home/shangjung/.venvs/ghfeas/lib/python3.11/site-packages/hear21passt/models/passt.py:304: UserWarning: Input image size (128*1000) doesn't match model (128*998).
+  warnings.warn(f"Input image size ({H}*{W}) doesn't match model ({self.img_size[0]}*{self.img_size[1]}).")
+/home/shangjung/.venvs/ghfeas/lib/python3.11/site-packages/hear21passt/models/preprocess.py:71: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.
+  with torch.cuda.amp.autocast(enabled=False):
+/home/shangjung/.venvs/ghfeas/lib/python3.11/site-packages/hear21passt/models/passt.py:304: UserWarning: Input image size (128*1000) doesn't match model (128*998).
+  warnings.warn(f"Input image size ({H}*{W}) doesn't match model ({self.img_size[0]}*{self.img_size[1]}).")
+/home/shangjung/.venvs/ghfeas/lib/python3.11/site-packages/hear21passt/models/preprocess.py:71: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.
+  with torch.cuda.amp.autocast(enabled=False):
+/home/shangjung/.venvs/ghfeas/lib/python3.11/site-packages/hear21passt/models/passt.py:304: UserWarning: Input image size (128*1000) doesn't match model (128*998).
+  warnings.warn(f"Input image size ({H}*{W}) doesn't match model ({self.img_size[0]}*{self.img_size[1]}).")
+/home/shangjung/.venvs/ghfeas/lib/python3.11/site-packages/hear21passt/models/preprocess.py:71: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.
+  with torch.cuda.amp.autocast(enabled=False):
+/home/shangjung/.venvs/ghfeas/lib/python3.11/site-packages/hear21passt/models/passt.py:304: UserWarning: Input image size (128*1000) doesn't match model (128*998).
+  warnings.warn(f"Input image size ({H}*{W}) doesn't match model ({self.img_size[0]}*{self.img_size[1]}).")
+/home/shangjung/.venvs/ghfeas/lib/python3.11/site-packages/hear21passt/models/preprocess.py:71: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.
+  with torch.cuda.amp.autocast(enabled=False):
+/home/shangjung/.venvs/ghfeas/lib/python3.11/site-packages/hear21passt/models/passt.py:304: UserWarning: Input image size (128*1000) doesn't match model (128*998).
+  warnings.warn(f"Input image size ({H}*{W}) doesn't match model ({self.img_size[0]}*{self.img_size[1]}).")
+/home/shangjung/.venvs/ghfeas/lib/python3.11/site-packages/hear21passt/models/preprocess.py:71: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.
+  with torch.cuda.amp.autocast(enabled=False):
+/home/shangjung/.venvs/ghfeas/lib/python3.11/site-packages/hear21passt/models/passt.py:304: UserWarning: Input image size (128*1000) doesn't match model (128*998).
+  warnings.warn(f"Input image size ({H}*{W}) doesn't match model ({self.img_size[0]}*{self.img_size[1]}).")
+/home/shangjung/.venvs/ghfeas/lib/python3.11/site-packages/hear21passt/models/preprocess.py:71: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.
+  with torch.cuda.amp.autocast(enabled=False):
+/home/shangjung/.venvs/ghfeas/lib/python3.11/site-packages/hear21passt/models/passt.py:304: UserWarning: Input image size (128*1000) doesn't match model (128*998).
+  warnings.warn(f"Input image size ({H}*{W}) doesn't match model ({self.img_size[0]}*{self.img_size[1]}).")
+/home/shangjung/.venvs/ghfeas/lib/python3.11/site-packages/hear21passt/models/preprocess.py:71: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.
+  with torch.cuda.amp.autocast(enabled=False):
+/home/shangjung/.venvs/ghfeas/lib/python3.11/site-packages/hear21passt/models/passt.py:304: UserWarning: Input image size (128*1000) doesn't match model (128*998).
+  warnings.warn(f"Input image size ({H}*{W}) doesn't match model ({self.img_size[0]}*{self.img_size[1]}).")
+
+train windows 3842 test windows 658 classes 17 {'ceramic': 59, 'metal': 679, 'cloth': 379, 'wood': 635, 'plastic': 280, 'rock': 376, 'plastic-bag': 68, 'drywall': 112, 'paper': 271, 'leaf': 251, 'glass': 47, 'dirt': 355, 'carpet': 61, 'tile': 51, 'gravel': 42, 'grass': 110, 'water': 66}
+x torch.Size([32, 1, 128, 1000])
+self.norm(x) torch.Size([32, 768, 12, 99])
+ patch_embed :  torch.Size([32, 768, 12, 99])
+ self.time_new_pos_embed.shape torch.Size([1, 768, 1, 99])
+ self.freq_new_pos_embed.shape torch.Size([1, 768, 12, 1])
+X flattened torch.Size([32, 1188, 768])
+ self.new_pos_embed.shape torch.Size([1, 2, 768])
+ self.cls_tokens.shape torch.Size([32, 1, 768])
+ self.dist_token.shape torch.Size([32, 1, 768])
+ final sequence x torch.Size([32, 1190, 768])
+ after 12 atten blocks x torch.Size([32, 1190, 768])
+forward_features torch.Size([32, 768])
+head torch.Size([32, 527])
+{'acc': 0.6322188449848024, 'bacc': 0.5845229321114157} {'carpet': [0.7777777777777778, 9], 'ceramic': [0.6875, 16], 'cloth': [0.8591549295774648, 71], 'dirt': [0.7291666666666666, 48], 'drywall': [0.36363636363636365, 11], 'glass': [0.45454545454545453, 11], 'grass': [0.4, 5], 'gravel': [0.5454545454545454, 11], 'leaf': [0.68, 50], 'metal': [0.6436781609195402, 87], 'paper': [0.6808510638297872, 47], 'plastic': [0.38271604938271603, 81], 'plastic-bag': [0.36363636363636365, 11], 'rock': [0.7627118644067796, 59], 'tile': [0.3333333333333333, 9], 'water': [0.6818181818181818, 22], 'wood': [0.5909090909090909, 110]}
+gh-test GT {'n': 242, 'acc': 0.5702479338842975, 'bacc': 0.5756627903686726}
+gh_mmaudio {'n': 242, 'acc': 0.19421487603305784, 'bacc': 0.1884276943100473}
+gh_pavas {'n': 242, 'acc': 0.12396694214876033, 'bacc': 0.15965962142432732}
+gh_pavas5 {'n': 242, 'acc': 0.17768595041322313, 'bacc': 0.18076139546727782}
+gh_pavaspp5 {'n': 242, 'acc': 0.17768595041322313, 'bacc': 0.17131398013750954}
+EQ flip overall 0.06740702479338843 {'carpet': [0.02074688796680498, 241], 'ceramic': [0.029535864978902954, 237], 'cloth': [0.17272727272727273, 220], 'dirt': [0.07692307692307693, 221], 'drywall': [0.0375, 240], 'glass': [0.029535864978902954, 237], 'grass': [0.04219409282700422, 237], 'gravel': [0.016877637130801686, 237], 'leaf': [0.05429864253393665, 221], 'metal': [0.15566037735849056, 212], 'paper': [0.043859649122807015, 228], 'plastic': [0.10526315789473684, 209], 'plastic-bag': [0.04184100418410042, 239], 'rock': [0.16744186046511628, 215], 'tile': [0.02109704641350211, 237], 'water': [0.0, 235], 'wood': [0.17475728155339806, 206]}

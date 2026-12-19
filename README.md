@@ -1,249 +1,128 @@
-<h1 align="center">PAVAS: Physics-Aware Video-to-Audio Synthesis</h1>
+<div align="center">
 
-<p align="center"><strong>CVPR 2026 (Oral)</strong></p>
+# PAVAS++: Event-Conditioned Video-to-Audio for Impact Sounds
 
-<p align="center">
-  Oh Hyun-Bin<sup>1,†</sup>, Yuhta Takida<sup>2</sup>, Toshimitsu Uesaka<sup>2</sup>,
-  Tae-Hyun Oh<sup>4</sup>, Yuki Mitsufuji<sup>2,3</sup>
-</p>
+*When does it hit, and what does it hit?*
 
-<p align="center">
-  <sup>1</sup>POSTECH &nbsp; <sup>2</sup>Sony AI &nbsp; <sup>3</sup>Sony Group Corporation &nbsp; <sup>4</sup>KAIST
-  <br>
-  <em><sup>†</sup>Work done during an internship at Sony AI.</em>
-</p>
+蔡尚融, 張盛瑋, 賴邑城, 周廷威
 
-<p align="center">
-  <a href="https://physics-aware-video-to-audio-synthesis.github.io/">
-    <img src="https://img.shields.io/badge/Project%20Page-PAVAS-0F766E?style=flat-square" alt="Project Page">
-  </a>
-  <a href="https://arxiv.org/abs/2512.08282">
-    <img src="https://img.shields.io/badge/arXiv-2512.08282-9F1239?style=flat-square" alt="arXiv">
-  </a>
-</p>
+Image and Video Generation (IVG) Final Project · Group 4
 
-<p align="center">
-  <img src="teaser_pavas.png" alt="PAVAS teaser" width="600">
-</p>
+<a href="https://shangjung1012.github.io/PAVAS-plus-plus/"><img src="https://img.shields.io/badge/Project%20Page-PAVAS%2B%2B-A8423A?style=flat-square" alt="Project Page"></a>
+<a href="https://docs.google.com/presentation/d/1sQCfujfQ7ML7vfrcKaE1uU4OqEzu6V-lmJo3cQFXALA/edit?usp=sharing"><img src="https://img.shields.io/badge/Slides-Google%20Slides-F4B400?style=flat-square" alt="Slides"></a>
+<a href="results/gh_final/RESULTS.md"><img src="https://img.shields.io/badge/Results-Greatest%20Hits-3A3938?style=flat-square" alt="Results"></a>
+<a href="https://github.com/SonyResearch/PAVAS"><img src="https://img.shields.io/badge/Built%20on-PAVAS-0F766E?style=flat-square" alt="Built on PAVAS"></a>
 
-<p align="center">
-  PAVAS is a physics-aware video-to-audio synthesis system built on top of MMAudio.<br>
-  It augments the generation backbone with object-centric conditioning derived from mass, velocity,
-  segmentation, and patch-level visual features so that generated audio better reflects the physical
-  interactions in a video.
-</p>
+</div>
 
-## Repository Overview
+PAVAS++ adds an **event** condition to MMAudio: a 31.25 fps track that says *when* each contact happens, whether it
+is a hit or a scratch, and *what* material it touches. A zero-initialised `EventEncoder` adds the tracks to MMAudio's
+frame-wise adaLN. At test time the contacts come from a small video contact detector, so no annotations are needed.
+The listening examples (the same clips as in the slides) are on the [project page](https://shangjung1012.github.io/PAVAS-plus-plus/).
 
-The repository contains the PAVAS model and training code in [pavas/core](pavas/core),
-the independent Physics Parameter Estimator (PPE) and other offline stages in
-[precompute](precompute), and the [training](train.py) and
-[evaluation](evaluate.py) entrypoints.
+<p align="center"><img src="project_page/static/images/method.svg" alt="PAVAS++ architecture" width="820"></p>
 
-PPE is **training-free**: its pretrained estimators extract moving objects,
-mass, segmentation, and velocity without training PAVAS. You can use these
-outputs in other tasks; see the [standalone PPE guide](precompute/ppe/README.md).
+## Results
 
-Training and benchmark evaluation use prepared features. For efficient
-training, PPE, Phy-Adapter input preparation, and the generator backbone have
-not yet been streamlined into a single raw-video inference path. An end-to-end
-`generate.py` for arbitrary videos is planned for a later release.
+Greatest Hits, 244 test clips. MMAudio, PAVAS and PAVAS++ are all fine-tuned from MMAudio-S-16k on the same
+5,440 training clips with the same recipe and captions. Video only: PAVAS++ uses its detected contacts and the
+caption's material. Mean ± sd over 3 seeds.
 
-**Only need benchmark scores?** The [VGGSound precomputed results](https://huggingface.co/datasets/HBoh/PAVAS-precomputed-results/tree/main)
-let you [evaluate existing caches](#evaluate-precomputed-results) without
-training PAVAS or extracting the full training dataset. FoleyBench,
-VGGSounder, and FlatSound results are planned for a later release.
+| Metric | Real | MMAudio | PAVAS | **PAVAS++ (ours)** |
+|---|---|---|---|---|
+| Hit timing F1@50 ↑ | 0.845 | 0.577 ± 0.007 | 0.568 ± 0.005 | **0.607 ± 0.009** |
+| Material acc., PaSST judge (%) ↑ | 57.4 | 40.6 ± 1.0 | 38.8 ± 1.8 | **50.6 ± 1.7** |
+| Material acc., CLAP judge (%) ↑ | 48.3 | 38.8 ± 2.2 | 36.4 ± 0.7 | **40.9 ± 1.2** |
+| FD-PaSST ↓ | — | 224.5 ± 1.9 | 226.2 ± 2.1 | **221.2 ± 0.6** |
+| DeSync | 0.490 | 0.307 | **0.281** | 0.355 |
 
-## Getting Started
+PAVAS++ − MMAudio, 95% clip-paired CI: F1 +0.030 [+0.018, +0.042], PaSST +9.9 [+6.1, +13.9], CLAP +2.1 [−0.8, +5.1]
+(not significant). Against PAVAS all three are significant (+0.038, +11.7, +4.5).
 
-The following steps prepare a VGGSound training run and cache-based evaluation.
-Full-dataset VGGSound feature caches, CLIP patch grids, and PPE outputs can
-require **tens of terabytes** of storage. These intermediate features are not
-distributed here; prepare sufficient storage and extract them locally. If you
-only want to evaluate the released results, skip to
-[Evaluate Precomputed Results](#evaluate-precomputed-results).
+The event tracks also work as controls, which neither baseline offers:
 
-### 1. Install and Check the Environment
+- **Given contact times:** hit-timing F1@50 0.929, above the real recording (0.845). Shift every contact by +0.25 s and the hits follow (F1 0.856 against the shifted times).
+- **Change the material:** net flip to the target material +39.9 points (video only, PaSST judge), against +8.5 for editing MMAudio's caption and +7.9 for an EQ transfer.
 
-From the repository root, use Python 3.10+ on a machine with an NVIDIA GPU:
+Full tables, ablations, limitations and the score files are in [`results/gh_final/RESULTS.md`](results/gh_final/RESULTS.md) (Traditional Chinese).
 
-```bash
-bash scripts/setup_env.sh
-source .venv/bin/activate
-bash scripts/run_smoke_tests.sh
-```
+## What is in this repository
 
-The smoke tests check imports and data contracts, not full GPU inference.
-See [INSTALL.md](INSTALL.md) for manual installation and FFmpeg requirements.
+The code is the [PAVAS](https://github.com/SonyResearch/PAVAS) release plus our changes:
 
-### 2. Prepare VGGSound and External Weights
+| Path | Contents |
+|---|---|
+| `pavas/core/model/networks.py` | `EventEncoder` and the event branch; zero-init applied after MMAudio's weight init (also fixes PAVAS's physics adapter) |
+| `pavas/core/data/event_tracks.py` | contact / action / material tracks at 31.25 fps, incl. soft contact curves from the detector |
+| `pavas/core/runner.py` | event-only samples, material guidance (`phys_guidance=material`), `phys_lr_mult` |
+| `configs/train/gh_*.yaml`, `configs/eval/gh_*.yaml`, `configs/data/gh.yaml` | Greatest Hits training and evaluation |
+| `tools/pavas_pp/` | data preparation, contact detector, training / generation launchers, metrics ([README](tools/pavas_pp/README.md)) |
+| `results/gh_final/` | results write-up and the score files behind every number |
+| `project_page/` | the project page (deployed to GitHub Pages by `.github/workflows/pages.yml`) |
 
-Download VGGSound and arrange videos as `/path/to/vggsound/video/<id>.mp4`,
-where `<id>` comes from `sets/vgg-{train,val,test}.tsv`. The videos and their
-audio are needed to produce the feature caches; the dataset is not bundled.
+`pavas/core` still contains options from our earlier pilot (velocity vectors, impulse, gain augmentation, level and
+timbre paths). They are off by default and not used by the final models; the pilot code and configs are kept on the
+[`pavas-pp` branch](https://github.com/shangjung1012/PAVAS-plus-plus/tree/pavas-pp) (tag `pavas-pp-archive`).
 
-Place the VAE, vocoder, empty-string embedding, and Synchformer assets in
-`ext_weights/` using the [required filenames](INSTALL.md#step-5-prepare-external-weights).
-Download an [MMAudio model checkpoint](https://github.com/hkchengrex/MMAudio/blob/main/docs/MODELS.md)
-separately for PAVAS training initialization. The visual encoders download
-their pretrained weights on first use: DFN5B-CLIP for MMAudio visual features
-and LAION CLIP ViT-B/16 for PAVAS patch features. Ensure the Hugging Face
-cache is accessible. [INSTALL.md](INSTALL.md) lists the exact weights and paths.
+### Models
 
-### 3. Extract VGGSound Feature Caches
+| Name in the results | Config | Run |
+|---|---|---|
+| MMAudio (GH fine-tune) | `train/gh_b1` | `gh_b1cap` |
+| PAVAS (GH fine-tune) | `train/gh_pavas` with `phys_lr_mult=1.0` (paper setting) | `gh_pavas_lr1` |
+| PAVAS++ (ours), video only | `train/gh_event_soft` | `gh_m3s` |
+| PAVAS++, given contacts (control experiments) | `train/gh_event_eo` | `gh_m3b` |
 
-Follow [MMAudio's training guide](https://github.com/hkchengrex/MMAudio/blob/main/docs/TRAINING.md)
-to extract the audio/video/text feature caches for train, val, and test.
-PAVAS expects each split's `vgg-<split>.tsv` and matching `vgg-<split>/`
-memmap directory. These are **VGGSound feature caches**, not the
-`av-benchmark` ground-truth audio cache used for metrics. See the
-[cache notes](precompute/mmaudio_cache/README.md) for the PAVAS-side layout.
+All runs: 6,000 iterations, batch 64, lr 1e-5 (dropped at 4,000 and 5,500), EMA weights.
 
-### 4. Extract CLIP Patch Features
+## Reproducing
 
-Run the extractor once for each split:
+Set up the environment and external weights as in [INSTALL.md](INSTALL.md) (PAVAS's instructions; MMAudio-S-16k
+weights are the starting point). The scripts in `tools/pavas_pp/` were written for our cluster: they contain
+hard-coded node-local paths (`/tmp/shangjung/...`) that you will need to change.
 
-```bash
-for split in train val test; do
-  python precompute/clip_patches/extract_clip_patches_mp.py \
-    --video_root /path/to/vggsound/video \
-    --tsv "sets/vgg-${split}.tsv" \
-    --output_dir "/path/to/clip_patches/${split}" \
-    --clip_model vit_b_16 --clip_size 224 \
-    --batch_size 8 --num_workers 8
-done
-```
-
-Each split produces `vgg-patches.tsv` and `vgg-patches/clip_patches.npy`.
-Use the **generated TSV and NPY from the same run** in the config, not the
-input `sets/vgg-*.tsv`. Patch grids are especially storage-intensive; see the
-[CLIP patch guide](precompute/clip_patches/README.md) before a full run.
-
-### 5. Extract PPE Outputs
-
-Download the public pretrained PPE assets, then try one video before
-processing the entire dataset:
-
-```bash
-python precompute/ppe/scripts/download_ppe_assets.py
-python precompute/ppe/scripts/run_ppe_pipeline.py \
-  --tsv sets/vgg-train.tsv \
-  --video-root /path/to/vggsound/video \
-  --output-root /path/to/ppe --limit 1
-```
-
-Inspect the summary under `/path/to/ppe/work/`, then rerun without `--limit`
-for the full train split. Repeat with `sets/vgg-val.tsv` and
-`sets/vgg-test.tsv` for the other splits. Outputs are written to
-`/path/to/ppe/{mass,segmentation,velocity}/`; `work/` holds intermediate
-files. For multiple GPUs, run **every** shard index from `0` to `N-1`, one
-process per GPU. The runner can resume completed outputs. See the
-[PPE guide](precompute/ppe/README.md) for sharding, retries, and standalone
-use on a different collection of videos.
-
-### 6. Point the Configs to Your Outputs
-
-Set these paths for `ExtractedVGG`, `ExtractedVGG_val`, and
-`ExtractedVGG_test` in [configs/data/base.yaml](configs/data/base.yaml):
-
-| Config key in each split | Expected output |
-| --- | --- |
-| `tsv`, `memmap_dir` | VGGSound feature-cache TSV and matching memmap directory |
-| `clip_patches.tsv`, `clip_patches.npy` | Generated CLIP patch index and NPY from the same run |
-| `object_cond.mass_root`, `seg_root`, `velocity_root` | PPE `mass/`, `segmentation/`, `velocity/` directories |
-| `gt_cache` (val/test) | Separate `av-benchmark` VGGSound ground-truth audio cache |
-
-For the GT cache, follow [MMAudio's evaluation guide](https://github.com/hkchengrex/MMAudio/blob/main/docs/EVAL.md).
-Check external-weight paths in [configs/base_config.yaml](configs/base_config.yaml)
-and the model variant in the [training](configs/train/finetune.yaml) and
-[evaluation](configs/eval/eval.yaml) configs. `configs/paths.example.yaml` is
-a worksheet, **not** an active Hydra config.
-
-### 7. Train PAVAS
-
-This single-GPU example uses the MMAudio checkpoint only to initialize
-training:
-
-```bash
-source .venv/bin/activate
-OMP_NUM_THREADS=4 torchrun --standalone --nproc_per_node=1 \
-  train.py exp_id=pavas_finetune model=small_16k batch_size=4 \
-  weights=/path/to/mmaudio_small_16k.pth
-```
-
-The configured **global** batch size is 512; this example overrides it to
-fit one GPU. Match `model=` to the checkpoint variant. Training writes
-`<exp_id>_last.pth` for evaluation and `<exp_id>_ckpt_last.pth` for resuming
-training in its output directory. See [Training](docs/training.md).
-
-## Evaluate Your Trained Model
-
-Use the PAVAS weights produced by your own training run and the prepared test
-features and GT cache:
-
-```bash
-source .venv/bin/activate
-python scripts/download_eval_assets.py
-OMP_NUM_THREADS=4 torchrun --standalone --nproc_per_node=1 \
-  evaluate.py model=small_16k \
-  +test.weight_path=/path/to/pavas_finetune_last.pth
-```
-
-`evaluate.py` generates audio, extracts its prediction cache, and computes
-metrics with `av-benchmark` in the same run. Do not run a separate metric step
-afterward. The model variant must match your trained weights. See
-[Evaluation](docs/evaluation.md).
-
-## Evaluate Precomputed Results
-
-The [VGGSound prediction cache on Hugging Face](https://huggingface.co/datasets/HBoh/PAVAS-precomputed-results/tree/main)
-provides a shorter route to the metrics: download and extract its cache,
-prepare the matching VGGSound test GT cache using the
-[MMAudio evaluation guide](https://github.com/hkchengrex/MMAudio/blob/main/docs/EVAL.md),
-and run:
-
-```bash
-source .venv/bin/activate
-python scripts/download_eval_assets.py
-python scripts/evaluate_precomputed.py \
-  --gt-cache /path/to/vggsound_eval_cache \
-  --pred-cache /path/to/PAVAS_large_vggsound_cache
-```
-
-This computes metrics from existing caches without generating audio or
-repeating prediction feature extraction. Install and asset details are in
-[INSTALL.md](INSTALL.md); cache format and options are in
-[Evaluation](docs/evaluation.md). FoleyBench, VGGSounder, and FlatSound
-results will be added later.
-
-## Documentation
-
-- [INSTALL.md](INSTALL.md)
-- [docs/architecture.md](docs/architecture.md)
-- [docs/training.md](docs/training.md)
-- [docs/evaluation.md](docs/evaluation.md)
-- [precompute/README.md](precompute/README.md)
+1. **Data.** Download Greatest Hits (`vis-data-256`) and cut 8 s clips with their hit annotations:
+   `python tools/pavas_pp/gh_prepare.py --split all ...`
+2. **Features.** MMAudio feature caches for train / val (`gh_train_features.sh`) and test (`gh_features.sh`, which
+   also runs PPE and av-benchmark GT caches). PAVAS additionally needs PPE on train / val (`gh_ppe_worker.sh`) and
+   CLIP patch features (`clip_extract_spawn.py`).
+3. **Contact detector.** `python tools/pavas_pp/gh_contact_detector.py --feat clip --ensemble 5 --kfold 5 ...` writes the
+   cross-fitted train curves and the test predictions used by `train/gh_event_soft`.
+4. **Train.** For example
+   ```bash
+   torchrun --standalone --nproc_per_node=2 train.py --config-name train/gh_event_soft \
+     exp_id=gh_m3s weights=weights/mmaudio_small_16k.pth gh_root=<prepared GH dir>
+   ```
+   (`tools/pavas_pp/gh_train.sh` wraps the same call.)
+5. **Generate.** `evaluate.py --config-name eval/gh_event` (MMAudio, PAVAS++) or `eval/gh_pavas_ft` (PAVAS), with
+   `+test.weight_path=<ema weights>`. For PAVAS++ add `object_cond.event.enable=true` and the detector's
+   events / contact curve; `phys_guidance=material phys_cfg_strength=12` turns on material guidance.
+   `tools/pavas_pp/gh_eval_queue.sh` runs a job list.
+6. **Score.** Onset F1 (`gh_onset_metrics.py`), material judges and swaps (`gh_eval.py`), seeds and paired CIs
+   (`gh_final_seeds.py`); `results/gh_final/score_final*.sh` are the exact calls.
 
 ## Acknowledgements
 
-This project makes use of the following open-source repositories and modules:
-
-- [MMAudio](https://github.com/hkchengrex/MMAudio)
-- [av-benchmark](https://github.com/hkchengrex/av-benchmark)
-- [Qwen2.5-VL](https://github.com/QwenLM/Qwen2.5-VL)
-- [Grounded-SAM-2](https://github.com/IDEA-Research/Grounded-SAM-2)
-- [CUT3R](https://github.com/CUT3R/CUT3R)
-
-Copies of third-party license and notice files used in this repository are
-collected under [third_party_licenses/](third_party_licenses).
-
-## Related Projects
-
-If you are also interested in a more versatile and actively updated Sony video(+text)-to-audio line of work, we recommend checking out [Woosh](https://github.com/SonyResearch/Woosh).
+Built on [PAVAS](https://github.com/SonyResearch/PAVAS) and [MMAudio](https://github.com/hkchengrex/MMAudio), and
+evaluated with [av-benchmark](https://github.com/hkchengrex/av-benchmark), PaSST and LAION-CLAP on the
+[Greatest Hits](https://andrewowens.com/vis/) dataset. The project page uses the
+[Academic Project Page Template](https://github.com/eliahuhorwitz/Academic-project-page-template).
+PAVAS's license and third-party notices are kept in [LICENSE](LICENSE), [NOTICE](NOTICE) and
+[third_party_licenses/](third_party_licenses/).
 
 ## Citation
 
-If you find this repository or research useful, please cite both PAVAS and MMAudio.
+```bibtex
+@misc{pavaspp2026,
+  title  = {{PAVAS++}: Event-Conditioned Video-to-Audio for Impact Sounds},
+  author = {蔡尚融 and 張盛瑋 and 賴邑城 and 周廷威},
+  note   = {Image and Video Generation final project, Group 4},
+  year   = {2026},
+  url    = {https://github.com/shangjung1012/PAVAS-plus-plus}
+}
+```
+
+Please also cite PAVAS and MMAudio:
 
 ```bibtex
 @inproceedings{hyun2026pavas,
@@ -260,7 +139,3 @@ If you find this repository or research useful, please cite both PAVAS and MMAud
   year={2025}
 }
 ```
-
-## Contact
-
-hyunbinoh@postech.ac.kr or hyunbin70@gmail.com

@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <meta name="title" content="PAVAS++: Event-Conditioned Video-to-Audio for Impact Sounds">
+  <meta name="description" content="PAVAS++ conditions a video-to-audio model on per-hit events (when each contact happens and what it hits). From video alone it times hits and renders materials better than MMAudio and PAVAS fine-tuned on the same data.">
+  <meta name="keywords" content="video-to-audio, impact sounds, Foley, MMAudio, PAVAS, Greatest Hits, flow matching, audio generation">
+  <meta name="author" content="蔡尚融, 張盛瑋, 賴邑城, 周廷威">
+  <meta name="robots" content="index, follow">
+
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="PAVAS++: Event-Conditioned Video-to-Audio for Impact Sounds">
+  <meta property="og:description" content="When does it hit, and what does it hit? Event-conditioned video-to-audio on Greatest Hits.">
+  <meta property="og:url" content="https://shangjung1012.github.io/PAVAS-plus-plus/">
+  <meta property="og:image" content="https://shangjung1012.github.io/PAVAS-plus-plus/static/images/teaser.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="PAVAS++: Event-Conditioned Video-to-Audio for Impact Sounds">
+  <meta name="twitter:description" content="When does it hit, and what does it hit? Event-conditioned video-to-audio on Greatest Hits.">
+  <meta name="twitter:image" content="https://shangjung1012.github.io/PAVAS-plus-plus/static/images/teaser.jpg">
+  <meta name="theme-color" content="#A8423A">
+
+  <title>PAVAS++: Event-Conditioned Video-to-Audio for Impact Sounds</title>
+
+  <link rel="icon" type="image/svg+xml" href="static/images/favicon.svg">
+
+  <link rel="stylesheet" href="static/css/bulma.min.css">
+  <link rel="stylesheet" href="static/css/index.css">
+  <link rel="stylesheet" href="static/css/pavaspp.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <script defer src="static/js/fontawesome.all.min.js"></script>
+  <script defer src="static/js/clips.js"></script>
+  <script defer src="static/js/pavaspp.js"></script>
+  <script defer src="static/js/index.js"></script>
+</head>
+<body>
+
+  <button class="scroll-to-top" onclick="scrollToTop()" title="Scroll to top" aria-label="Scroll to top">
+    <i class="fas fa-chevron-up"></i>
+  </button>
+
+  <main id="main-content">
+
+  <!-- Title -->
+  <section class="hero">
+    <div class="hero-body">
+      <div class="container is-max-desktop">
+        <div class="columns is-centered">
+          <div class="column has-text-centered">
+            <h1 class="title is-1 publication-title">PAVAS++: Event-Conditioned Video-to-Audio for Impact Sounds</h1>
+            <p class="is-size-4 publication-subtitle">When does it hit, and what does it hit?</p>
+            <div class="is-size-5 publication-authors">
+              <span class="author-block">蔡尚融,</span>
+              <span class="author-block">張盛瑋,</span>
+              <span class="author-block">賴邑城,</span>
+              <span class="author-block">周廷威</span>
+            </div>
+            <div class="is-size-6 publication-venue-line">Image and Video Generation (IVG) Final Project · Group 4 · 2026</div>
+
+            <div class="column has-text-centered">
+              <div class="publication-links">
+                <span class="link-block">
+                  <a href="https://docs.google.com/presentation/d/1sQCfujfQ7ML7vfrcKaE1uU4OqEzu6V-lmJo3cQFXALA/edit?usp=sharing" target="_blank" rel="noopener" class="external-link button is-normal is-rounded is-dark">
+                    <span class="icon"><i class="fas fa-file-powerpoint"></i></span>
+                    <span>Slides</span>
+                  </a>
+                </span>
+                <span class="link-block">
+                  <a href="https://github.com/shangjung1012/PAVAS-plus-plus" target="_blank" rel="noopener" class="external-link button is-normal is-rounded is-dark">
+                    <span class="icon"><i class="fab fa-github"></i></span>
+                    <span>Code</span>
+                  </a>
+                </span>
+                <span class="link-block">
+                  <a href="https://github.com/shangjung1012/PAVAS-plus-plus/blob/main/results/gh_final/RESULTS.md" target="_blank" rel="noopener" class="external-link button is-normal is-rounded is-dark">
+                    <span class="icon"><i class="fas fa-table"></i></span>
+                    <span>Results</span>
+                  </a>
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Teaser -->
+  <section class="hero teaser">
+    <div class="container is-max-desktop">
+      <div class="hero-body">
+        <div class="clip-grid cols-2">
+          <figure class="clip" data-g="teaser" data-k="gt" data-label="Real recording" data-sub="cloth · F1 1.00 · heard as cloth ✓"></figure>
+          <figure class="clip" data-g="teaser" data-k="pp" data-ours data-label="PAVAS++ (ours), video only" data-sub="F1 0.91 · heard as cloth ✓"></figure>
+        </div>
+        <div class="strip-legend">
+          <span><span class="sw" style="background:#A8423A"></span>onset envelope of the audio</span>
+          <span><span class="dash"></span>annotated hits</span>
+          <span><span class="head"></span>playhead</span>
+        </div>
+        <h2 class="subtitle has-text-centered" style="margin-top:1rem">
+          A Greatest Hits test clip. PAVAS++ sees only the silent video and a caption; its own contact detector tells it
+          <b>when</b> the stick hits, and the caption tells it <b>what</b> it hits. Turn the sound on.
+        </h2>
+      </div>
+    </div>
+  </section>
+
+  <!-- Abstract -->
+  <section class="section hero is-light">
+    <div class="container is-max-desktop">
+      <div class="columns is-centered has-text-centered">
+        <div class="column is-four-fifths">
+          <h2 class="title is-3">Abstract</h2>
+          <div class="content has-text-justified">
+            <p>
+              Video-to-audio models such as MMAudio, and the physics-aware PAVAS built on it, produce plausible sound for
+              impacts, but on a stick hitting objects they put hits about 70–80 ms late and often render the wrong
+              material. PAVAS++ adds an <b>event</b> condition to MMAudio: a 31.25 fps track that says when each contact
+              happens, whether it is a hit or a scratch, and what material it touches. A zero-initialised
+              EventEncoder adds these tracks to MMAudio's frame-wise adaLN, at the rate of the audio latents.
+            </p>
+            <p>
+              At test time the contacts come from a small video contact detector, so PAVAS++ needs no annotations. We
+              fine-tune MMAudio, PAVAS and PAVAS++ on Greatest Hits with the same data, recipe and captions. From video alone,
+              PAVAS++ times hits better (onset F1@50 0.607 vs 0.577 / 0.568) and renders the right material more often
+              (50.6% vs 40.6% / 38.8% for one classifier; on the second, it is ahead of PAVAS but its lead over MMAudio is
+              not significant). The event tracks also work as controls: with given contacts, hit-timing F1 reaches 0.929,
+              above the real recording's 0.845, and changing the material label converts the sound about 4.7× more often
+              than editing the caption.
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Problem -->
+  <section class="section">
+    <div class="container is-max-desktop">
+      <h2 class="title is-3 has-text-centered">The problem: hits arrive late and sound wrong</h2>
+      <p class="section-lead has-text-centered">
+        PAVAS is designed to infer <i>how hard</i> something hits from estimated mass and velocity, but neither model
+        puts hits at the right time or renders <i>what</i> is hit.
+      </p>
+      <div class="clip-grid cols-3">
+        <figure class="clip" data-g="problem" data-k="gt" data-label="Real recording" data-sub="cloth · F1 1.00 · heard as cloth ✓"></figure>
+        <figure class="clip" data-g="problem" data-k="zs" data-label="MMAudio" data-sub="F1 0.00 · heard as wood / tile"></figure>
+        <figure class="clip" data-g="problem" data-k="pv" data-label="PAVAS*" data-sub="F1 0.00 · heard as tile / metal"></figure>
+      </div>
+      <div class="stats">
+        <div class="stat"><span class="value">0.24 / 0.23</span><span class="unit">real 0.85</span><div class="label">onset F1 @ ±50 ms</div></div>
+        <div class="stat"><span class="value">~70 / ~80 ms</span><div class="label">systematic lag</div></div>
+        <div class="stat"><span class="value">19% / 12%</span><span class="unit">real 57%</span><div class="label">right material</div></div>
+      </div>
+      <p class="small-note has-text-centered">
+        MMAudio / PAVAS before fine-tuning on Greatest Hits, all 244 test clips. *Our reproduction of PAVAS (no official checkpoint is released).
+      </p>
+    </div>
+  </section>
+
+  <!-- Method -->
+  <section class="section hero is-light">
+    <div class="container is-max-desktop">
+      <h2 class="title is-3 has-text-centered">Method: event-conditioned video-to-audio</h2>
+      <img class="method-figure" src="static/images/method.svg" alt="PAVAS++ architecture: video frames and caption feed MMAudio's flow-matching DiT; event tracks for contact, action and material go through a zero-initialised EventEncoder and are added to the frame-wise adaLN alongside the sync features.">
+      <div class="content" style="margin-top:1.25rem">
+        <ul>
+          <li><b>Event tracks.</b> Every contact becomes a short bump on the <i>contact</i> track, plus its <i>action</i> (hit or scratch) and <i>material</i> (17 Greatest Hits materials, or unknown), held until the next contact. The tracks run at 31.25 fps, the rate of MMAudio's audio latents.</li>
+          <li><b>EventEncoder.</b> A small MLP whose output is added to MMAudio's frame-wise adaLN conditioning, next to the Synchformer sync features. It is the only new module; the rest is MMAudio-S-16k.</li>
+          <li><b>Zero-init that survives.</b> MMAudio's weight initialisation re-initialises every Linear layer, which overwrites PAVAS's zero-initialised adapter and makes it start as noise. We apply zero-init <i>after</i> weight init, for our encoder and for the PAVAS baseline.</li>
+        </ul>
+      </div>
+
+      <h3 class="title is-4" style="margin-top:2rem">Video only: contacts come from a detector</h3>
+      <div class="columns">
+        <div class="column is-7">
+          <p>CLIP frame features → small 1-D conv, 5-seed ensemble. Test F1@50 = <b>0.622</b>.</p>
+          <div class="contact-curve-box" style="margin-top:0.5rem"></div>
+          <div class="strip-legend">
+            <span><span class="sw" style="background:#A8423A"></span>detector contact probability</span>
+            <span><span class="dash"></span>annotated hits (not used at inference)</span>
+          </div>
+        </div>
+        <div class="column is-5">
+          <div class="trick"><div class="num">1</div><div><div class="card-title">Train on detector output</div><div class="body">Train-set contact curves are 5-fold cross-predicted, so the model sees real detector errors during training.</div></div></div>
+          <div class="trick"><div class="num">2</div><div><div class="card-title">25% event-only samples</div><div class="body">Drop video and caption for a quarter of the samples, so the model must read the material from the events.</div></div></div>
+          <div class="trick"><div class="num">3</div><div><div class="card-title">Material guidance</div><div class="body">v + w·( v(events) − v(events, material = unknown) ). Contact times are the same in both terms, so only the material is amplified.</div></div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Results -->
+  <section class="section">
+    <div class="container is-max-desktop">
+      <h2 class="title is-3 has-text-centered">Fair comparison: video only, no annotations</h2>
+      <div class="content section-lead">
+        <ul>
+          <li>Greatest Hits: 692 train videos → 5,440 clips; 244 test clips (8 s).</li>
+          <li>All three models are fine-tuned from MMAudio-S-16k with the same recipe and captions that name the main material.</li>
+          <li>PAVAS uses PPE mass, velocity and segmentation, with the paper's learning rate and our zero-init fix.</li>
+          <li>PAVAS++ uses its detected contacts and the caption's material; no annotated hit times at inference.</li>
+          <li>3 seeds per model. The material is judged by two classifiers trained on real Greatest Hits audio (PaSST + LR and LAION-CLAP + LR).</li>
+        </ul>
+      </div>
+      <div class="table-wrap">
+        <table class="table result-table is-hoverable">
+          <thead>
+            <tr><th>Metric</th><th>Real</th><th>MMAudio</th><th>PAVAS</th><th class="ours">PAVAS++ (ours)</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Hit timing F1@50 ↑</td><td class="real">0.845</td><td>0.577 ± 0.007</td><td>0.568 ± 0.005</td><td class="ours">0.607 ± 0.009</td></tr>
+            <tr><td>Material acc., PaSST judge (%) ↑</td><td class="real">57.4</td><td>40.6 ± 1.0</td><td>38.8 ± 1.8</td><td class="ours">50.6 ± 1.7</td></tr>
+            <tr><td>Material acc., CLAP judge (%) ↑</td><td class="real">48.3</td><td>38.8 ± 2.2</td><td>36.4 ± 0.7</td><td class="ours">40.9 ± 1.2</td></tr>
+            <tr><td>FD-PaSST ↓</td><td class="real">—</td><td>224.5 ± 1.9</td><td>226.2 ± 2.1</td><td class="ours">221.2 ± 0.6</td></tr>
+            <tr><td>DeSync</td><td class="real">0.490</td><td>0.307</td><td>0.281</td><td>0.355</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="has-text-centered">
+        Ours − MMAudio (95% clip-paired CI): F1 <span class="ours-text">+0.030</span> [+0.018, +0.042] · PaSST <span class="ours-text">+9.9</span> [+6.1, +13.9] · CLAP +2.1 [−0.8, +5.1] (n.s.)<br>
+        Ours − PAVAS: F1 <span class="ours-text">+0.038</span> · PaSST <span class="ours-text">+11.7</span> · CLAP <span class="ours-text">+4.5</span>, all significant
+      </p>
+
+      <h3 class="title is-4" style="margin-top:2.5rem">Listen: video-only comparison</h3>
+      <p class="muted">Caption: “hitting tile with a stick”. All three models see the video frames and the caption, and each adds one cue inferred from the same video: PAVAS uses mass and velocity, PAVAS++ uses the contact curve from its own detector.</p>
+      <div class="clip-grid cols-4" style="margin-top:1rem">
+        <figure class="clip" data-g="vo" data-k="gt" data-label="Real recording" data-sub="F1 1.00 · heard as paper / wood"></figure>
+        <figure class="clip" data-g="vo" data-k="mm" data-label="MMAudio" data-sub="F1 0.86 · heard as wood / metal"></figure>
+        <figure class="clip" data-g="vo" data-k="pv" data-label="PAVAS" data-sub="F1 0.86 · heard as wood / metal"></figure>
+        <figure class="clip" data-g="vo" data-k="pp" data-ours data-label="PAVAS++ (ours)" data-sub="F1 1.00 · heard as tile ✓"></figure>
+      </div>
+    </div>
+  </section>
+
+  <!-- Control 1: timing -->
+  <section class="section hero is-light">
+    <div class="container is-max-desktop">
+      <h2 class="title is-3 has-text-centered">Control ①: put hits exactly where you want</h2>
+      <p class="section-lead has-text-centered">Give PAVAS++ the contact times (here, the annotated ones) and the hits land on them.</p>
+      <div class="columns">
+        <div class="column is-8">
+          <div class="clip-grid cols-3">
+            <figure class="clip" data-g="given" data-k="gt" data-label="Real recording" data-sub="metal · F1 1.00"></figure>
+            <figure class="clip" data-g="given" data-k="mm" data-label="MMAudio" data-sub="F1 0.00"></figure>
+            <figure class="clip" data-g="given" data-k="pp" data-ours data-label="Ours, given contacts" data-sub="F1 1.00"></figure>
+          </div>
+        </div>
+        <div class="column is-4">
+          <div class="bar-title">Hit timing F1@50 (all 244 clips)</div>
+          <div class="bars" data-max="1">
+            <div data-label="Ours" data-v="0.929" data-t="0.929" data-ours></div>
+            <div data-label="Retrieval*" data-v="0.909" data-t="0.909"></div>
+            <div data-label="Real recording" data-v="0.845" data-t="0.845" data-real></div>
+            <div data-label="MMAudio" data-v="0.577" data-t="0.577"></div>
+          </div>
+          <p class="small-note">*Oracle that pastes real train-set hit sounds at the annotated times, with the true material.</p>
+        </div>
+      </div>
+      <div class="columns" style="margin-top:1rem">
+        <div class="column is-8">
+          <div class="clip-grid cols-2">
+            <figure class="clip" data-g="shift" data-k="orig" data-shifted data-label="Ours, original events"></figure>
+            <figure class="clip" data-g="shift" data-k="shift" data-shifted data-ours data-label="Ours, events +0.25 s"></figure>
+          </div>
+        </div>
+        <div class="column is-4">
+          <p style="font-size:1.1rem">Shift every contact by <b>+0.25 s</b> and the hits move with it.</p>
+          <p>F1 against the shifted times: <span class="ours-text">0.856</span> with shifted events, vs 0.036 with the original events, 0.063 for MMAudio, and 0.074 for the real recording.</p>
+          <p class="small-note">Dashed lines here are the shifted target times.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Control 2: material -->
+  <section class="section">
+    <div class="container is-max-desktop">
+      <h2 class="title is-3 has-text-centered">Control ②: change the material</h2>
+      <p class="section-lead has-text-centered">The original clip hits <b>paper</b>. We ask for metal, wood and cloth. Under each clip: the probability that the PaSST / CLAP judge assigns to the target material.</p>
+      <div class="columns is-vcentered">
+        <div class="column is-3">
+          <figure class="clip" data-g="swap" data-k="gt" data-nostrip data-label="Original (paper)"></figure>
+        </div>
+        <div class="column is-9">
+          <div class="swap-grid">
+            <div></div>
+            <div class="col-head">→ metal</div>
+            <div class="col-head">→ wood</div>
+            <div class="col-head">→ cloth</div>
+            <div class="row-head">MMAudio, caption only</div>
+            <figure class="clip" data-g="swap" data-k="mm_metal" data-nostrip data-sub="P(target) 0.04 / 0.35"></figure>
+            <figure class="clip" data-g="swap" data-k="mm_wood" data-nostrip data-sub="P(target) 0.23 / 0.00"></figure>
+            <figure class="clip" data-g="swap" data-k="mm_cloth" data-nostrip data-sub="P(target) 0.84 / 0.00"></figure>
+            <div class="row-head ours-text">Ours, events + caption</div>
+            <figure class="clip" data-g="swap" data-k="pp_metal" data-nostrip data-ours data-sub="P(target) 1.00 / 0.98"></figure>
+            <figure class="clip" data-g="swap" data-k="pp_wood" data-nostrip data-ours data-sub="P(target) 0.99 / 0.56"></figure>
+            <figure class="clip" data-g="swap" data-k="pp_cloth" data-nostrip data-ours data-sub="P(target) 1.00 / 0.88"></figure>
+          </div>
+        </div>
+      </div>
+      <div class="columns is-centered" style="margin-top:1.5rem">
+        <div class="column is-8">
+          <div class="bar-title">Net flip to the target material (percentage points), average of 6 materials, PaSST judge, video only</div>
+          <div class="bars" data-max="45">
+            <div data-label="Ours" data-v="39.9" data-t="+39.9" data-ours></div>
+            <div data-label="MMAudio, caption" data-v="8.5" data-t="+8.5"></div>
+            <div data-label="EQ transfer (DSP)" data-v="7.9" data-t="+7.9"></div>
+            <div data-label="PAVAS, caption" data-v="7.4" data-t="+7.4"></div>
+          </div>
+          <p class="small-note">Net flip: share of clips judged as the target after the change, minus the share judged as the target before it.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Ablation -->
+  <section class="section hero is-light">
+    <div class="container is-max-desktop">
+      <h2 class="title is-3 has-text-centered">Ablation: building up the model</h2>
+        <div class="table-wrap">
+          <table class="table result-table">
+            <thead><tr><th>Model (steps 3–5: annotated contacts)</th><th>F1@50 ↑</th><th>Material ↑</th><th>Swap ↑</th><th>FD ↓</th></tr></thead>
+            <tbody>
+              <tr><td>0 · MMAudio zero-shot</td><td>0.240</td><td>19.4</td><td>—</td><td>329.9</td></tr>
+              <tr><td>1 · + GH fine-tune</td><td>0.586</td><td>29.3</td><td>—</td><td>224.2</td></tr>
+              <tr><td>2 · + material in caption</td><td>0.580</td><td>41.7</td><td>+8.5</td><td>223.9</td></tr>
+              <tr><td>3 · + event tracks</td><td>0.925</td><td>38.4</td><td>+12.5</td><td>220.1</td></tr>
+              <tr><td>4 · + 25% event-only</td><td>0.935</td><td>41.7</td><td>+19.5</td><td>220.5</td></tr>
+              <tr class="ours"><td>5 · + material guidance</td><td>0.929</td><td>53.7</td><td>+40.2</td><td>220.4</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="small-note">Material: PaSST judge. Swap: event and caption material changed. 1 seed.</p>
+      
+      <div class="clip-grid cols-4" style="margin-top:1rem">
+        <figure class="clip" data-g="abl" data-k="mm" data-label="2 · caption" data-sub="F1 0.86 · heard as metal"></figure>
+        <figure class="clip" data-g="abl" data-k="m3" data-label="3 · + events" data-sub="F1 0.93 · heard as plastic / metal"></figure>
+        <figure class="clip" data-g="abl" data-k="m3b" data-label="4 · + event-only" data-sub="F1 0.93 · heard as plastic / metal"></figure>
+        <figure class="clip" data-g="abl" data-k="w12" data-ours data-label="5 · + guidance" data-sub="F1 0.93 · heard as ceramic ✓"></figure>
+      </div>
+
+      <h3 class="title is-4" style="margin-top:2rem">Design choices</h3>
+      <div class="columns is-multiline">
+        <div class="column is-6">
+          <p class="title is-6">(a) Train on detected or annotated contacts?</p>
+          <div class="bars" data-max="0.7">
+            <div data-label="annotated (GT)" data-v="0.54" data-t="0.54"></div>
+            <div data-label="MMAudio" data-v="0.577" data-t="0.577"></div>
+            <div data-label="detector curves" data-v="0.607" data-t="0.607" data-ours></div>
+          </div>
+          <p class="small-note">Inference uses detected contacts; F1@50.</p>
+        </div>
+        <div class="column is-6">
+          <p class="title is-6">(b) Event-only training samples</p>
+          <div class="bars" data-max="12">
+            <div data-label="without" data-v="5.2" data-t="+5.2"></div>
+            <div data-label="with 25%" data-v="9.0" data-t="+9.0" data-ours></div>
+          </div>
+          <p class="small-note">Net flip when only the event material changes (PaSST).</p>
+        </div>
+        <div class="column is-6">
+          <p class="title is-6">(c) Material guidance strength</p>
+          <table class="table result-table is-narrow">
+            <thead><tr><th>w</th><th>Material (PaSST)</th><th>FD-PaSST</th></tr></thead>
+            <tbody>
+              <tr><td>0</td><td>41.7</td><td>220.5</td></tr>
+              <tr><td>6</td><td>46.3</td><td>219.6</td></tr>
+              <tr class="ours"><td>12 (used)</td><td>53.7</td><td>220.4</td></tr>
+              <tr><td>18</td><td>55.4</td><td>227.8</td></tr>
+              <tr><td>24</td><td>64.5</td><td>241.0</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="column is-6">
+          <p class="title is-6">(d) Contact detector features</p>
+          <div class="bars" data-max="0.7">
+            <div data-label="Synchformer ×5" data-v="0.424" data-t="0.424"></div>
+            <div data-label="CLIP ×1" data-v="0.595" data-t="0.595"></div>
+            <div data-label="CLIP ×5 (used)" data-v="0.622" data-t="0.622" data-ours></div>
+          </div>
+          <p class="small-note">Detector test F1@50.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Lessons -->
+  <section class="section">
+    <div class="container is-max-desktop">
+      <h2 class="title is-3 has-text-centered">Problems we hit</h2>
+      <div class="columns is-multiline">
+        <div class="column is-6"><div class="lesson">
+          <div class="card-title">PAVAS's physics branch starts as noise</div>
+          <div>MMAudio's weight init re-initialises every Linear layer, overwriting the adapter's zero-init.</div>
+          <div class="fix">→ Re-apply zero-init after weight init (also used for our event branch).</div>
+        </div></div>
+        <div class="column is-6"><div class="lesson">
+          <div class="card-title">A learned force knob ≈ DSP</div>
+          <div>Our first proposal added impulse and velocity vectors to PAVAS. The knob reached +5.7 dB per doubling, yet scored no better than gain + spectral tilt.</div>
+          <div class="fix">→ Moved to timing and material, which gain and EQ cannot produce.</div>
+        </div></div>
+        <div class="column is-6"><div class="lesson">
+          <div class="card-title">Annotated contacts don't transfer</div>
+          <div>A model trained on annotated contact times drops to F1 0.54 when fed detected contacts, below MMAudio.</div>
+          <div class="fix">→ Train on 5-fold cross-predicted detector curves → 0.607.</div>
+        </div></div>
+        <div class="column is-6"><div class="lesson">
+          <div class="card-title">Event material was ignored</div>
+          <div>Video and caption already name the material, so changing only the event material barely moved the output (+5.2).</div>
+          <div class="fix">→ Drop video and caption for 25% of training samples → +9.0.</div>
+        </div></div>
+      </div>
+
+      <h3 class="title is-4" style="margin-top:2rem">Limitations and future work</h3>
+      <div class="content">
+        <ul>
+          <li>Video-only timing is limited by the contact detector (F1 0.62); with given contacts PAVAS++ reaches 0.93. A stronger detector is the main next step.</li>
+          <li>Under the CLAP judge, the material gain over MMAudio (+2.1 points) is not significant, and DeSync is highest for PAVAS++ (0.355 vs 0.307).</li>
+          <li>Swapping to leaf barely works under either judge, and water is weak. With material labels, the retrieval oracle swaps more strongly (+80).</li>
+          <li>All metrics are objective; a listening test and impact datasets beyond Greatest Hits are left for future work.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- References -->
+  <section class="section hero is-light">
+    <div class="container is-max-desktop">
+      <h2 class="title is-3 has-text-centered">References</h2>
+      <ol class="references">
+        <li>Oh, H.-B., Takida, Y., Uesaka, T., Oh, T.-H., &amp; Mitsufuji, Y. (2026). PAVAS: Physics-aware video-to-audio synthesis. CVPR.</li>
+        <li>Cheng, H. K., Ishii, M., Hayakawa, A., Shibuya, T., Schwing, A., &amp; Mitsufuji, Y. (2025). MMAudio: Taming multimodal joint training for high-quality video-to-audio synthesis. CVPR.</li>
+        <li>Owens, A., Isola, P., McDermott, J., Torralba, A., Adelson, E. H., &amp; Freeman, W. T. (2016). Visually indicated sounds. CVPR.</li>
+        <li>Su, K., Qian, K., Shlizerman, E., Torralba, A., &amp; Gan, C. (2023). Physics-driven diffusion models for impact sound synthesis from videos. CVPR.</li>
+        <li>Lipman, Y., Chen, R. T. Q., Ben-Hamu, H., Nickel, M., &amp; Le, M. (2023). Flow matching for generative modeling. ICLR.</li>
+        <li>Ho, J., &amp; Salimans, T. (2022). Classifier-free diffusion guidance. arXiv:2207.12598.</li>
+        <li>Radford, A., et al. (2021). Learning transferable visual models from natural language supervision. ICML.</li>
+        <li>Iashin, V., Xie, W., Rahtu, E., &amp; Zisserman, A. (2024). Synchformer: Efficient synchronization from sparse cues. ICASSP.</li>
+        <li>Koutini, K., Schlüter, J., Eghbal-zadeh, H., &amp; Widmer, G. (2022). Efficient training of audio transformers with patchout (PaSST). Interspeech.</li>
+        <li>Wu, Y., Chen, K., Zhang, T., et al. (2023). Large-scale contrastive language-audio pretraining (LAION-CLAP). ICASSP.</li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- BibTeX -->
+  <section class="section" id="BibTeX">
+    <div class="container is-max-desktop content">
+      <div class="bibtex-header">
+        <h2 class="title">BibTeX</h2>
+        <button class="copy-bibtex-btn" onclick="copyBibTeX()" title="Copy BibTeX to clipboard">
+          <i class="fas fa-copy"></i>
+          <span class="copy-text">Copy</span>
+        </button>
+      </div>
+      <pre id="bibtex-code"><code>@misc{pavaspp2026,
+  title  = {{PAVAS++}: Event-Conditioned Video-to-Audio for Impact Sounds},
+  author = {蔡尚融 and 張盛瑋 and 賴邑城 and 周廷威},
+  note   = {Image and Video Generation final project, Group 4},
+  year   = {2026},
+  url    = {https://github.com/shangjung1012/PAVAS-plus-plus}
+}</code></pre>
+    </div>
+  </section>
+
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <div class="columns is-centered">
+        <div class="column is-8">
+          <div class="content">
+            <p>
+              Built on <a href="https://github.com/SonyResearch/PAVAS" target="_blank" rel="noopener">PAVAS</a> and
+              <a href="https://github.com/hkchengrex/MMAudio" target="_blank" rel="noopener">MMAudio</a>; clips from the
+              <a href="https://andrewowens.com/vis/" target="_blank" rel="noopener">Greatest Hits</a> dataset.
+            </p>
+            <p>
+              This page was built using the <a href="https://github.com/eliahuhorwitz/Academic-project-page-template" target="_blank" rel="noopener">Academic Project Page Template</a> which was adopted from the <a href="https://nerfies.github.io" target="_blank" rel="noopener">Nerfies</a> project page.
+              You are free to borrow the source code of this website, we just ask that you link back to this page in the footer. <br> This website is licensed under a <a rel="license" href="http://creativecommons.org/licenses/by-sa/4.0/" target="_blank">Creative
+              Commons Attribution-ShareAlike 4.0 International License</a>.
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+</body>
+</html>

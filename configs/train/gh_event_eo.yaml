@@ -1,0 +1,9 @@
+# @package _global_
+# M3b: M3 + 'events only' samples (25%: video and caption dropped, events kept), so the material ids have to be
+# used instead of being redundant with the video / caption. gh_text=-generic -> M3b without material captions.
+defaults:
+  - /train/gh_event
+  - _self_
+
+exp_id: gh_event_eo
+event_only_probability: 0.25

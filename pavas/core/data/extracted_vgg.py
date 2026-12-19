@@ -3,6 +3,7 @@ from collections import defaultdict
 from pathlib import Path
 from typing import Union
 
+import json
 import pandas as pd
 import torch
 from tensordict import TensorDict
@@ -16,7 +17,10 @@ from core.utils.io_profile import ENABLE_IO_PROFILE
 from core.utils.dist_utils import local_rank
 # Object-condition builder.
 from core.data.object_conditions import build_vggsound_val_inputs_all_prompts
+from core.data.event_tracks import build_event_tracks
 import time
+import hashlib
+import os
 
 log = logging.getLogger()
 _condition_gap_counts = defaultdict(int)
@@ -70,7 +74,30 @@ class ExtractedVGG(Dataset):
 
         # Store condition configuration and split.
         self._object_cond = object_cond or {}
+        # PAVAS++ automatic impact strength: optional {video_id: factor} JSON (tools/pavas_pp/vlm_impact_speed.py)
+        # that rescales the PPE velocity of each clip (the 8 fps PPE track misses how fast an impact is).
+        _vsj = self._object_cond.get('velocity_scale_json', None)
+        self._vel_scale = json.load(open(_vsj)) if _vsj else {}
         self._split_tag = split_tag or self._object_cond.get('tag', None)
+        # Event conditioning (Greatest Hits): {clip_id: {"events": [[t, material, action, reaction], ...]}} from
+        # tools/pavas_pp/gh_prepare.py -> per-frame contact / action / material tracks (core/data/event_tracks.py).
+        # Independent of object_cond.enabled (no PPE involved).
+        _evj = self._object_cond.get('events_json', None)
+        self._events = None
+        if _evj:
+            self._events = {k: (v['events'] if isinstance(v, dict) else v) for k, v in json.load(open(_evj)).items()}
+            self._event_hold_s = float(self._object_cond.get('event_hold_s', 1.0))
+            self._event_jitter_s = float(self._object_cond.get('event_jitter_s', 0.0))
+            log.info(f'Loaded events for {len(self._events)} clips from {_evj}')
+        # Soft contacts (final project, video-only pipeline): per-clip contact probability from the video contact
+        # detector (tools/pavas_pp/gh_contact_detector.py probs.npz, keys '<split>__<clip>', 24 fps) replaces
+        # the impulse train of ev_contact; action / material tracks still come from events_json.
+        _cp = self._object_cond.get('contact_prob_npz', None)
+        self._contact_prob = None
+        if _cp:
+            z = np.load(_cp)
+            self._contact_prob = {k.split('__', 1)[1]: z[k] for k in z.files}
+            log.info(f'Loaded soft contact tracks for {len(self._contact_prob)} clips from {_cp}')
 
         # Load optional CLIP patch tokens.
         self.clip_patches = None
@@ -229,6 +256,19 @@ class ExtractedVGG(Dataset):
             'text_exist': self.text_exist,
         }
 
+        if self._events is not None:
+            data.update(build_event_tracks(self._events.get(str(data['id']), []), n=self.data_dim['latent_seq_len'],
+                                           hold_s=self._event_hold_s, jitter_s=self._event_jitter_s))
+            if self._contact_prob is not None:
+                p = self._contact_prob.get(str(data['id']))
+                n = self.data_dim['latent_seq_len']
+                if p is None:
+                    data['ev_contact'] = torch.zeros(n)
+                else:
+                    src = (np.arange(len(p)) + 0.5) / len(p)
+                    dst = (np.arange(n) + 0.5) / n
+                    data['ev_contact'] = torch.from_numpy(np.interp(dst, src, p).astype(np.float32))
+
         # Attach raw video path if available
         if self.video_root is not None:
             try:
@@ -305,7 +345,7 @@ class ExtractedVGG(Dataset):
 
                 # Always merge all prompts (multi-prompt default)
                 t_obj0 = time.perf_counter() if ENABLE_IO_PROFILE else None
-                obj = build_vggsound_val_inputs_all_prompts(
+                obj_kw = dict(
                     video_id=video_id,
                     mass_root=oc['mass_root'],
                     velocity_root=oc['velocity_root'],
@@ -313,13 +353,19 @@ class ExtractedVGG(Dataset):
                     tv=tv,
                     patch_grid_hw=patch_grid_hw,
                     enable_patch_attn=bool(oc.get('enable_patch_attn', False)),
+                    # PAVAS++: 'vector' gives smoothed 3D velocity [|v|, vx, vy, vz] per frame
+                    velocity_mode=str(oc.get('velocity_mode', 'scalar')),
+                    velocity_smooth_kernel=int(oc.get('velocity_smooth_kernel', 5)),
                 )
+                obj = _cached_object_inputs(obj_kw)
                 if all(getattr(obj, key) is None for key in ('velocity_f', 'mass_f', 'presence', 'obj_patch_attn')):
                     _warn_condition_gap('object_inputs_absent_or_no_moving', video_id)
                 if t_obj0 is not None:
                     prof['obj_build_time'] = prof.get('obj_build_time',0.0)+(time.perf_counter()-t_obj0)
                 if obj.velocity_f is not None:
                     data['velocity_f'] = obj.velocity_f
+                    if video_id in self._vel_scale:
+                        data['velocity_f'] = obj.velocity_f * float(self._vel_scale[video_id])
                 if obj.mass_f is not None:
                     data['mass_f'] = obj.mass_f
                 if obj.presence is not None:
@@ -346,3 +392,28 @@ class ExtractedVGG(Dataset):
 
     def __len__(self):
         return len(self.ids)
+
+
+def _cached_object_inputs(kw: dict):
+    """build_vggsound_val_inputs_all_prompts with an optional on-disk cache (env PAVAS_OBJ_CACHE = dir).
+    The build is deterministic but CPU-heavy (segmentation masks -> patch attention, ~0.4 s/sample) and
+    is otherwise repeated every epoch. Entries are keyed by every argument that changes the result."""
+    root = os.environ.get('PAVAS_OBJ_CACHE')
+    if not root:
+        return build_vggsound_val_inputs_all_prompts(**kw)
+    key = hashlib.sha1(repr(sorted((k, str(v)) for k, v in kw.items())).encode()).hexdigest()[:16]
+    path = Path(root) / f"{kw['video_id']}__{key}.pt"
+    if path.exists():
+        try:
+            return torch.load(path, weights_only=False)
+        except Exception:
+            pass
+    obj = build_vggsound_val_inputs_all_prompts(**kw)
+    try:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        tmp = path.with_suffix(f'.tmp{os.getpid()}')
+        torch.save(obj, tmp)
+        os.replace(tmp, path)
+    except Exception:
+        pass
+    return obj

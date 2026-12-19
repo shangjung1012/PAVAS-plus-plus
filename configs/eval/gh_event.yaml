@@ -1,0 +1,19 @@
+# @package _global_
+# Greatest Hits test clips with a model from train/gh_b1 or train/gh_event.
+#   torchrun --standalone --nproc_per_node=1 evaluate.py --config-name eval/gh_event exp_id=<name> \
+#     +test.weight_path=<weights.pth> [object_cond.event.enable=true object_cond.event.mode=full] \
+#     [data.ExtractedVGG_test.object_cond.events_json=<edited events>] [phys_cfg_strength=<w_event>]
+defaults:
+  - /eval/eval
+  - override /data: gh
+  - _self_
+
+exp_id: gh_event_eval
+model: small_16k
+use_delta_mod: false
+gh_root: /tmp/shangjung/gh/pp
+gh_text: ''
+
+hydra:
+  run:
+    dir: /tmp/shangjung/eval/${exp_id}

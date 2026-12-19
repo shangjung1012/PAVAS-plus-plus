@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1630" height="600" viewBox="0 0 1630 600" font-family="'DM Sans','Helvetica Neue',Arial,sans-serif">
+  <title>PAVAS++ architecture: event tracks are encoded by a zero-initialised EventEncoder and added to MMAudio's frame-wise adaLN</title>
+  <defs>
+    <marker id="ah" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1E1E1E"/></marker>
+    <marker id="ahA" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#A8423A"/></marker>
+  </defs>
+  <rect width="1630" height="600" fill="#FFFFFF"/>
+  <!-- inputs -->
+  <rect x="2" y="20" width="300" height="80" rx="10" fill="#FFFFFF" stroke="#1E1E1E" stroke-width="2"/>
+  <text x="152" y="54" text-anchor="middle" font-size="26" font-weight="500" fill="#3A3938">Video frames</text>
+  <text x="152" y="84" text-anchor="middle" font-size="20" fill="#8B8884">CLIP + Synchformer</text>
+  <rect x="2" y="130" width="300" height="80" rx="10" fill="#FFFFFF" stroke="#1E1E1E" stroke-width="2"/>
+  <text x="152" y="164" text-anchor="middle" font-size="26" font-weight="500" fill="#3A3938">Caption</text>
+  <text x="152" y="194" text-anchor="middle" font-size="20" fill="#8B8884">“hitting wood with a stick”</text>
+  <!-- event tracks -->
+  <rect x="2" y="250" width="420" height="330" rx="10" fill="#FBF4F2" stroke="#A8423A" stroke-width="3"/>
+  <text x="22" y="288" font-size="26" font-weight="700" fill="#A8423A">Event tracks (31.25 fps)</text>
+  <text x="22" y="340" font-size="21" fill="#3A3938">contact</text>
+  <text x="22" y="420" font-size="21" fill="#3A3938">action</text>
+  <text x="22" y="500" font-size="21" fill="#3A3938">material</text>
+  <g>
+    <path d="M128.4,356 Q142.4,300 156.4,356" fill="#A8423A" opacity="0.85"/><rect x="132.4" y="392" width="20" height="36" fill="#6F6D6A"/><rect x="132.4" y="472" width="20" height="36" fill="#8C6A43"/>
+    <path d="M162,356 Q176,300 190,356" fill="#A8423A" opacity="0.85"/><rect x="166" y="392" width="20" height="36" fill="#6F6D6A"/><rect x="166" y="472" width="20" height="36" fill="#8C6A43"/>
+    <path d="M192.8,356 Q206.8,300 220.8,356" fill="#A8423A" opacity="0.85"/><rect x="196.8" y="392" width="20" height="36" fill="#6F6D6A"/><rect x="196.8" y="472" width="20" height="36" fill="#7C8B99"/>
+    <path d="M237.6,356 Q251.6,300 265.6,356" fill="#A8423A" opacity="0.85"/><rect x="241.6" y="392" width="20" height="36" fill="#C9A227"/><rect x="241.6" y="472" width="20" height="36" fill="#7C8B99"/>
+    <path d="M274,356 Q288,300 302,356" fill="#A8423A" opacity="0.85"/><rect x="278" y="392" width="20" height="36" fill="#6F6D6A"/><rect x="278" y="472" width="20" height="36" fill="#8C6A43"/>
+    <path d="M307.6,356 Q321.6,300 335.6,356" fill="#A8423A" opacity="0.85"/><rect x="311.6" y="392" width="20" height="36" fill="#6F6D6A"/><rect x="311.6" y="472" width="20" height="36" fill="#B9A27E"/>
+    <path d="M349.6,356 Q363.6,300 377.6,356" fill="#A8423A" opacity="0.85"/><rect x="353.6" y="392" width="20" height="36" fill="#6F6D6A"/><rect x="353.6" y="472" width="20" height="36" fill="#B9A27E"/>
+  </g>
+  <line x1="110" x2="410" y1="356" y2="356" stroke="#1E1E1E" stroke-width="1.5"/>
+  <text x="22" y="560" font-size="19" fill="#8B8884">hit / scratch · 17 materials + unknown</text>
+  <!-- encoder -->
+  <rect x="520" y="370" width="250" height="100" rx="10" fill="#F3E1DE" stroke="#A8423A" stroke-width="3"/>
+  <text x="645" y="414" text-anchor="middle" font-size="26" font-weight="700" fill="#A8423A">EventEncoder</text>
+  <text x="645" y="444" text-anchor="middle" font-size="20" fill="#8B8884">MLP, zero-init</text>
+  <path d="M422,420 L512,420" fill="none" stroke="#A8423A" stroke-width="3" marker-end="url(#ahA)"/>
+  <!-- DiT -->
+  <rect x="880" y="20" width="430" height="560" rx="12" fill="#FFFFFF" stroke="#1E1E1E" stroke-width="2"/>
+  <text x="1095" y="60" text-anchor="middle" font-size="26" font-weight="500" fill="#3A3938">MMAudio flow-matching DiT</text>
+  <rect x="910" y="90" width="370" height="70" rx="10" fill="#EEE9E3" stroke="#1E1E1E" stroke-width="2"/>
+  <text x="1095" y="134" text-anchor="middle" font-size="26" font-weight="500" fill="#3A3938">Joint-attention blocks</text>
+  <rect x="910" y="180" width="370" height="70" rx="10" fill="#EEE9E3" stroke="#1E1E1E" stroke-width="2"/>
+  <text x="1095" y="224" text-anchor="middle" font-size="26" font-weight="500" fill="#3A3938">Single-modal blocks</text>
+  <rect x="910" y="300" width="370" height="110" rx="10" fill="#F3E1DE" stroke="#A8423A" stroke-width="3"/>
+  <text x="1095" y="349" text-anchor="middle" font-size="26" font-weight="700" fill="#A8423A">frame-wise adaLN</text>
+  <text x="1095" y="379" text-anchor="middle" font-size="20" fill="#8B8884">sync features  +  events</text>
+  <text x="1095" y="470" text-anchor="middle" font-size="21" fill="#8B8884">events are added frame by frame,</text>
+  <text x="1095" y="498" text-anchor="middle" font-size="21" fill="#8B8884">at the audio-latent rate</text>
+  <path d="M302,60 L872,60" fill="none" stroke="#1E1E1E" stroke-width="2" marker-end="url(#ah)"/>
+  <path d="M302,170 L872,170" fill="none" stroke="#1E1E1E" stroke-width="2" marker-end="url(#ah)"/>
+  <path d="M770,420 C830,420 840,355 902,355" fill="none" stroke="#A8423A" stroke-width="3" marker-end="url(#ahA)"/>
+  <!-- output -->
+  <rect x="1400" y="250" width="220" height="90" rx="10" fill="#FFFFFF" stroke="#1E1E1E" stroke-width="2"/>
+  <text x="1510" y="304" text-anchor="middle" font-size="26" font-weight="500" fill="#3A3938">VAE + vocoder</text>
+  <rect x="1400" y="400" width="220" height="90" rx="10" fill="#FFFFFF" stroke="#1E1E1E" stroke-width="2"/>
+  <text x="1510" y="439" text-anchor="middle" font-size="26" font-weight="500" fill="#3A3938">Audio</text>
+  <text x="1510" y="469" text-anchor="middle" font-size="20" fill="#8B8884">16 kHz, 8 s</text>
+  <path d="M1310,295 L1392,295" fill="none" stroke="#1E1E1E" stroke-width="2" marker-end="url(#ah)"/>
+  <path d="M1510,340 L1510,392" fill="none" stroke="#1E1E1E" stroke-width="2" marker-end="url(#ah)"/>
+</svg>

@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><title>PAVAS++：MMAudio vs PAVAS vs PAVAS++</title>
+<style>
+:root{--bg:#fbfaf7;--fg:#1d1d1f;--mut:#6b6b70;--line:#e2dfd8;--acc:#b4532a;--card:#fff;--tint:#fbefe8}
+@media(prefers-color-scheme:dark){:root{--bg:#161617;--fg:#eceae6;--mut:#a09d97;--line:#34322f;--acc:#e08a5f;--card:#1f1f21;--tint:#2b211c}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.65 -apple-system,"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif}
+main{max-width:1280px;margin:0 auto;padding:28px 20px 80px}h1{font-size:28px;margin:0 0 6px}
+h2{font-size:21px;margin:42px 0 6px;padding-top:18px;border-top:1px solid var(--line)}h3{font-size:15px;margin:0 0 8px;font-weight:600}
+p,li{max-width:900px}.sub{color:var(--mut);margin:0 0 16px}
+.tbl{overflow-x:auto;border:1px solid var(--line);border-radius:10px;background:var(--card);margin:10px 0 6px}
+table{border-collapse:collapse;min-width:100%}th,td{padding:9px 14px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+thead th{font-size:13px;color:var(--mut);font-weight:600}tbody th{text-align:left;font-weight:600}tr:last-child th,tr:last-child td{border-bottom:0}
+tr.ours th,tr.ours td{background:var(--tint)}td span{font-size:12px;color:var(--mut)}
+.ex{margin:14px 0 22px}.row{display:flex;gap:10px;overflow-x:auto;padding-bottom:4px}
+figure{margin:0;flex:0 0 240px;padding:6px;border:1px solid var(--line);border-radius:10px;background:var(--card)}
+figure.ours{border-color:var(--acc);background:var(--tint)}video{width:100%;aspect-ratio:16/9;display:block;background:#000;border-radius:6px}
+figcaption{font-size:13px;margin-top:5px;line-height:1.4}figcaption span{color:var(--mut)}b{color:var(--acc)}
+.note{font-size:14px;color:var(--mut)}
+</style></head><body><main>
+<h1>MMAudio vs PAVAS vs PAVAS++（ours）</h1>
+<p class="sub">IVG 期末專題 Group 4．Greatest Hits 測試集 244 段．三個模型都從 MMAudio-small-16k 出發，在 Greatest Hits 上用相同的資料、caption 與訓練設定 fine-tune（6,000 步、batch 64、lr 1e-5、EMA）。</p>
+<ul class="note">
+<li><b>MMAudio</b>：只 fine-tune，沒有額外條件。</li>
+<li><b>PAVAS</b>：加上 PPE 估出的物體質量、速度與分割（5,377/5,440 段有物理估計，照上游設定略過其餘 63 段），並修正官方程式的 zero-init 問題。主表的 PAVAS 用論文原始設定（物理模組和其他參數同一個學習率）；另一個版本讓物理模組用 10 倍學習率，FD 明顯變差，一併列出。</li>
+<li><b>PAVAS++（ours）</b>：加上事件條件：每一下接觸的時間、動作、材質。主表中推論時完全不用人工標註：接觸時間由影片偵測器預測，材質取 caption 的主要材質，和其他兩個模型拿到的資訊相同。</li>
+</ul>
+
+<h2>1. 主結果（只看影片，推論時不用任何標註）</h2>
+<p class="note">每個模型生成 3 個 seed，數字是平均 ± 標準差。</p>
+<div class="tbl"><table><thead><tr><th></th><th>敲擊時間 F1@50ms ↑</th><th>材質辨識率（PaSST）↑</th><th>材質辨識率（CLAP）↑</th><th>FD-PaSST ↓</th><th>DeSync（越接近真實越好）</th></tr></thead>
+<tbody>__MAIN__</tbody></table></div>
+<p class="note">材質辨識率由兩個在真實 Greatest Hits 音訊上訓練的分類器判定（PaSST 與 LAION-CLAP，架構不同，作為兩個獨立評審）。</p>
+<h3>PAVAS++ 減掉各基線（3 個 seed 平均；95% 信賴區間，以片段為單位配對重抽 5,000 次）</h3>
+<div class="tbl"><table><thead><tr><th></th><th>敲擊時間 F1@50</th><th>材質辨識率（PaSST，百分點）</th><th>材質辨識率（CLAP，百分點）</th></tr></thead><tbody>__PAIRS__</tbody></table></div>
+
+<h3>依材質數分開（3 個 seed 平均；F1@50 / 材質辨識率 PaSST / CLAP）</h3>
+<div class="tbl"><table><thead><tr><th></th><th>MMAudio</th><th>PAVAS（論文設定）</th><th>PAVAS（10 倍 lr）</th><th>PAVAS++（ours）</th></tr></thead><tbody>__SUB__</tbody></table></div>
+
+<h2>2. 控制能力（只有 PAVAS++ 做得到）</h2>
+<div class="tbl"><table><thead><tr><th></th><th>MMAudio</th><th>PAVAS（論文設定）</th><th>PAVAS++（ours）</th></tr></thead><tbody>__CTRL__</tbody></table></div>
+<p class="note">淨翻轉：畫面不變、把材質換成目標材質後，分類器判成目標材質的比例，扣掉沒換時本來就判成目標的比例（六種目標材質平均，百分點）。MMAudio 與 PAVAS 只能改 caption；PAVAS++ 改事件材質並加材質 guidance。</p>
+
+<h2>3. 試聽：敲擊時間</h2>
+<p class="note"><b>以下例子是挑選過的</b>：依每段的客觀分數，選 PAVAS++ 比兩個基線進步最多的片段，不代表平均表現（平均見上表）。有底色的是 PAVAS++。</p>
+__T__
+
+<h2>4. 試聽：把敲擊移到指定時間</h2>
+<p class="note">同一段影片，指定的接觸時間全部延後 0.25 秒；最右邊的聲音應該明顯比畫面晚。</p>
+__S__
+
+<h2>5. 試聽：換材質</h2>
+<p class="note">挑選條件：兩個分類器都把 PAVAS++ 的結果判成目標材質，而且都沒有把 MMAudio、PAVAS 改 caption 的結果判成目標材質。PAVAS++ 用影片預測的接觸時間。</p>
+__M__
+
+<h2>限制</h2>
+<ul class="note">
+<li>只看影片時，敲擊時間的瓶頸在影片接觸偵測器（F1 0.62）；給定時間時 PAVAS++ 的 F1 是 0.935。</li>
+<li>換成 leaf 幾乎無效，water 偏弱。</li>
+<li>CLAP 評審下，PAVAS++ 的材質辨識率比 MMAudio 高 2.1 個百分點，但信賴區間含 0，不顯著；PaSST 評審下則顯著高 9.9 個百分點。</li>
+<li>DeSync 是 PAVAS++ 最高（0.355，MMAudio 0.307，論文設定的 PAVAS 0.281）；真實錄音是 0.49，這項只當參考。</li>
+<li>PAVAS 的物理條件（質量、速度）在 Greatest Hits 上沒有讓時序或材質超過 MMAudio。</li>
+</ul>
+</main>
+<script>document.addEventListener('play',e=>{document.querySelectorAll('video').forEach(v=>{if(v!==e.target)v.pause()})},true);</script>
+</body></html>
