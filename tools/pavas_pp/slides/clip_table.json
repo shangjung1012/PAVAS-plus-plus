@@ -1,0 +1,7322 @@
+[
+ {
+  "clip": "gh_2015-02-16-17-08-51_0165",
+  "mat": "metal",
+  "single": false,
+  "n": 9,
+  "f1_gt": 1.0,
+  "f1_mm": 0.25,
+  "f1_pv": 0.133,
+  "f1_pp": 0.7,
+  "pred_gt": [
+   "metal",
+   "metal"
+  ],
+  "pred_mm": [
+   "wood",
+   "metal"
+  ],
+  "pred_pv": [
+   "wood",
+   "metal"
+  ],
+  "pred_pp": [
+   "metal",
+   "metal"
+  ],
+  "gt_range": 17.1,
+  "r_mm": -0.23,
+  "r_pv": 0.06,
+  "r_pp": 0.24
+ },
+ {
+  "clip": "gh_2015-02-16-17-27-53_0160",
+  "mat": "wood",
+  "single": true,
+  "n": 13,
+  "f1_gt": 1.0,
+  "f1_mm": 0.769,
+  "f1_pv": 0.786,
+  "f1_pp": 0.0,
+  "pred_gt": [
+   "wood",
+   "wood"
+  ],
+  "pred_mm": [
+   "drywall",
+   "carpet"
+  ],
+  "pred_pv": [
+   "carpet",
+   "carpet"
+  ],
+  "pred_pp": [
+   "metal",
+   "metal"
+  ],
+  "gt_range": 18.1,
+  "r_mm": 0.46,
+  "r_pv": 0.7,
+  "r_pp": 0.83
+ },
+ {
+  "clip": "gh_2015-02-16-17-32-18_0035",
+  "mat": "carpet",
+  "single": true,
+  "n": 8,
+  "f1_gt": 0.696,
+  "f1_mm": 0.0,
+  "f1_pv": 0.0,
+  "f1_pp": 0.636,
+  "pred_gt": [
+   "cloth",
+   "carpet"
+  ],
+  "pred_mm": [
+   "carpet",
+   "carpet"
+  ],
+  "pred_pv": [
+   "carpet",
+   "paper"
+  ],
+  "pred_pp": [
+   "carpet",
+   "carpet"
+  ],
+  "gt_range": 12.2,
+  "r_mm": 0.17,
+  "r_pv": 0.21,
+  "r_pp": 0.76
+ },
+ {
+  "clip": "gh_2015-02-16-17-40-35_0235",
+  "mat": "plastic-bag",
+  "single": false,
+  "n": 14,
+  "f1_gt": 0.824,
+  "f1_mm": 0.516,
+  "f1_pv": 0.56,
+  "f1_pp": 0.267,
+  "pred_gt": [
+   "plastic-bag",
+   "plastic"
+  ],
+  "pred_mm": [
+   "metal",
+   "cloth"
+  ],
+  "pred_pv": [
+   "wood",
+   "plastic"
+  ],
+  "pred_pp": [
+   "plastic",
+   "paper"
+  ],
+  "gt_range": 30.7,
+  "r_mm": 0.41,
+  "r_pv": 0.55,
+  "r_pp": 0.68
+ },
+ {
+  "clip": "gh_2015-02-21-17-34-22_0010",
+  "mat": "cloth",
+  "single": true,
+  "n": 9,
+  "f1_gt": 1.0,
+  "f1_mm": 0.444,
+  "f1_pv": 0.222,
+  "f1_pp": 0.455,
+  "pred_gt": [
+   "cloth",
+   "cloth"
+  ],
+  "pred_mm": [
+   "cloth",
+   "tile"
+  ],
+  "pred_pv": [
+   "carpet",
+   "carpet"
+  ],
+  "pred_pp": [
+   "cloth",
+   "cloth"
+  ],
+  "gt_range": 8.9,
+  "r_mm": -0.24,
+  "r_pv": -0.31,
+  "r_pp": 0.04
+ },
+ {
+  "clip": "gh_2015-02-21-17-37-20_0135",
+  "mat": "metal",
+  "single": true,
+  "n": 9,
+  "f1_gt": 0.818,
+  "f1_mm": 0.0,
+  "f1_pv": 0.0,
+  "f1_pp": 0.364,
+  "pred_gt": [
+   "plastic",
+   "plastic"
+  ],
+  "pred_mm": [
+   "wood",
+   "metal"
+  ],
+  "pred_pv": [
+   "carpet",
+   "metal"
+  ],
+  "pred_pp": [
+   "wood",
+   "metal"
+  ],
+  "gt_range": 14.0,
+  "r_mm": 0.27,
+  "r_pv": 0.31,
+  "r_pp": 0.38
+ },
+ {
+  "clip": "gh_2015-02-21-17-42-56_0195",
+  "mat": "metal",
+  "single": true,
+  "n": 11,
+  "f1_gt": 1.0,
+  "f1_mm": 0.16,
+  "f1_pv": 0.308,
+  "f1_pp": 0.3,
+  "pred_gt": [
+   "metal",
+   "metal"
+  ],
+  "pred_mm": [
+   "wood",
+   "metal"
+  ],
+  "pred_pv": [
+   "wood",
+   "carpet"
+  ],
+  "pred_pp": [
+   "metal",
+   "metal"
+  ],
+  "gt_range": 13.6,
+  "r_mm": 0.47,
+  "r_pv": 0.51,
+  "r_pp": 0.41
+ },
+ {
+  "clip": "gh_2015-02-21-17-45-03_0010",
+  "mat": "objects",
+  "single": true,
+  "n": 8,
+  "f1_gt": 1.0,
+  "f1_mm": 0.533,
+  "f1_pv": 0.667,
+  "f1_pp": 0.706,
+  "pred_gt": [
+   "metal",
+   "metal"
+  ],
+  "pred_mm": [
+   "paper",
+   "tile"
+  ],
+  "pred_pv": [
+   "paper",
+   "paper"
+  ],
+  "pred_pp": [
+   "paper",
+   "paper"
+  ],
+  "gt_range": 19.0,
+  "r_mm": 0.85,
+  "r_pv": 0.89,
+  "r_pp": 0.97
+ },
+ {
+  "clip": "gh_2015-02-21-17-53-09_0000",
+  "mat": "paper",
+  "single": true,
+  "n": 8,
+  "f1_gt": 1.0,
+  "f1_mm": 0.4,
+  "f1_pv": 0.4,
+  "f1_pp": 1.0,
+  "pred_gt": [
+   "paper",
+   "paper"
+  ],
+  "pred_mm": [
+   "wood",
+   "plastic"
+  ],
+  "pred_pv": [
+   "metal",
+   "metal"
+  ],
+  "pred_pp": [
+   "paper",
+   "plastic"
+  ],
+  "gt_range": 8.6,
+  "r_mm": 0.47,
+  "r_pv": 0.34,
+  "r_pp": 0.66
+ },
+ {
+  "clip": "gh_2015-02-22-14-21-41_0050",
+  "mat": "paper",
+  "single": true,
+  "n": 11,
+  "f1_gt": 0.833,
+  "f1_mm": 0.273,
+  "f1_pv": 0.308,
+  "f1_pp": 0.545,
+  "pred_gt": [
+   "paper",
+   "paper"
+  ],
+  "pred_mm": [
+   "plastic",
+   "metal"
+  ],
+  "pred_pv": [
+   "plastic",
+   "rock"
+  ],
+  "pred_pp": [
+   "paper",
+   "plastic"
+  ],
+  "gt_range": 45.5,
+  "r_mm": 0.49,
+  "r_pv": 0.46,
+  "r_pp": 0.77
+ },
+ {
+  "clip": "gh_2015-02-22-14-32-02_0200",
+  "mat": "plastic",
+  "single": false,
+  "n": 11,
+  "f1_gt": 0.957,
+  "f1_mm": 0.1,
+  "f1_pv": 0.19,
+  "f1_pp": 0.769,
+  "pred_gt": [
+   "wood",
+   "metal"
+  ],
+  "pred_mm": [
+   "carpet",
+   "tile"
+  ],
+  "pred_pv": [
+   "plastic",
+   "tile"
+  ],
+  "pred_pp": [
+   "wood",
+   "plastic"
+  ],
+  "gt_range": 21.4,
+  "r_mm": 0.82,
+  "r_pv": 0.83,
+  "r_pp": 0.85
+ },
+ {
+  "clip": "gh_2015-02-22-14-37-47_0150",
+  "mat": "plastic",
+  "single": true,
+  "n": 11,
+  "f1_gt": 0.957,
+  "f1_mm": 0.952,
+  "f1_pv": 0.818,
+  "f1_pp": 0.87,
+  "pred_gt": [
+   "plastic",
+   "plastic"
+  ],
+  "pred_mm": [
+   "metal",
+   "metal"
+  ],
+  "pred_pv": [
+   "plastic",
+   "tile"
+  ],
+  "pred_pp": [
+   "paper",
+   "plastic"
+  ],
+  "gt_range": 14.8,
+  "r_mm": 0.71,
+  "r_pv": 0.71,
+  "r_pp": 0.65
+ },
+ {
+  "clip": "gh_2015-02-22-14-48-11_0275",
+  "mat": "plastic",
+  "single": false,
+  "n": 10,
+  "f1_gt": 1.0,
+  "f1_mm": 0.0,
+  "f1_pv": 0.1,
+  "f1_pp": 0.952,
+  "pred_gt": [
+   "glass",
+   "wood"
+  ],
+  "pred_mm": [
+   "wood",
+   "plastic"
+  ],
+  "pred_pv": [
+   "wood",
+   "plastic"
+  ],
+  "pred_pp": [
+   "wood",
+   "plastic"
+  ],
+  "gt_range": 19.4,
+  "r_mm": 0.88,
+  "r_pv": 0.95,
+  "r_pp": 0.67
+ },
+ {
+  "clip": "gh_2015-02-23-20-23-02_0045",
+  "mat": "metal",
+  "single": true,
+  "n": 9,
+  "f1_gt": 1.0,
+  "f1_mm": 0.667,
+  "f1_pv": 0.706,
+  "f1_pp": 0.889,
+  "pred_gt": [
+   "metal",
+   "metal"
+  ],
+  "pred_mm": [
+   "wood",
+   "metal"
+  ],
+  "pred_pv": [
+   "wood",
+   "metal"
+  ],
+  "pred_pp": [
+   "wood",
+   "metal"
+  ],
+  "gt_range": 17.7,
+  "r_mm": 0.81,
+  "r_pv": 0.73,
+  "r_pp": 0.79
+ },
+ {
+  "clip": "gh_2015-02-23-20-52-58_0070",
+  "mat": "metal",
+  "single": true,
+  "n": 9,
+  "f1_gt": 0.842,
+  "f1_mm": 0.75,
+  "f1_pv": 0.75,
+  "f1_pp": 0.824,
+  "pred_gt": [
+   "rock",
+   "metal"
+  ],
+  "pred_mm": [
+   "carpet",
+   "metal"
+  ],
+  "pred_pv": [
+   "carpet",
+   "metal"
+  ],
+  "pred_pp": [
+   "wood",
+   "metal"
+  ],
+  "gt_range": 27.4,
+  "r_mm": 0.49,
+  "r_pv": 0.43,
+  "r_pp": 0.93
+ },
+ {
+  "clip": "gh_2015-02-23-20-54-31_0105",
+  "mat": "wood",
+  "single": true,
+  "n": 11,
+  "f1_gt": 0.72,
+  "f1_mm": 0.111,
+  "f1_pv": 0.1,
+  "f1_pp": 0.105,
+  "pred_gt": [
+   "wood",
+   "plastic"
+  ],
+  "pred_mm": [
+   "paper",
+   "paper"
+  ],
+  "pred_pv": [
+   "cloth",
+   "tile"
+  ],
+  "pred_pp": [
+   "paper",
+   "metal"
+  ],
+  "gt_range": 13.3,
+  "r_mm": 0.5,
+  "r_pv": 0.36,
+  "r_pp": -0.09
+ },
+ {
+  "clip": "gh_2015-02-23-20-57-32_0090",
+  "mat": "rock",
+  "single": true,
+  "n": 9,
+  "f1_gt": 0.727,
+  "f1_mm": 0.4,
+  "f1_pv": 0.533,
+  "f1_pp": 0.556,
+  "pred_gt": [
+   "rock",
+   "rock"
+  ],
+  "pred_mm": [
+   "wood",
+   "metal"
+  ],
+  "pred_pv": [
+   "wood",
+   "plastic"
+  ],
+  "pred_pp": [
+   "wood",
+   "tile"
+  ],
+  "gt_range": 17.5,
+  "r_mm": -0.13,
+  "r_pv": -0.08,
+  "r_pp": 0.11
+ },
+ {
+  "clip": "gh_2015-02-23-21-01-03_0145",
+  "mat": "wood",
+  "single": true,
+  "n": 12,
+  "f1_gt": 0.88,
+  "f1_mm": 0.286,
+  "f1_pv": 0.182,
+  "f1_pp": 0.385,
+  "pred_gt": [
+   "wood",
+   "drywall"
+  ],
+  "pred_mm": [
+   "carpet",
+   "paper"
+  ],
+  "pred_pv": [
+   "carpet",
+   "carpet"
+  ],
+  "pred_pp": [
+   "wood",
+   "metal"
+  ],
+  "gt_range": 17.6,
+  "r_mm": 0.12,
+  "r_pv": 0.1,
+  "r_pp": 0.19
+ },
+ {
+  "clip": "gh_2015-03-12-18-54-21_0090",
+  "mat": "leaf",
+  "single": false,
+  "n": 10,
+  "f1_gt": 0.25,
+  "f1_mm": 0.0,
+  "f1_pv": 0.087,
+  "f1_pp": 0.167,
+  "pred_gt": [
+   "dirt",
+   "metal"
+  ],
+  "pred_mm": [
+   "paper",
+   "tile"
+  ],
+  "pred_pv": [
+   "paper",
+   "tile"
+  ],
+  "pred_pp": [
+   "wood",
+   "plastic"
+  ],
+  "gt_range": 15.7,
+  "r_mm": -0.0,
+  "r_pv": 0.08,
+  "r_pp": -0.15
+ },
+ {
+  "clip": "gh_2015-03-12-18-56-02_0310",
+  "mat": "metal",
+  "single": true,
+  "n": 9,
+  "f1_gt": 0.667,
+  "f1_mm": 0.211,
+  "f1_pv": 0.235,
+  "f1_pp": 0.526,
+  "pred_gt": [
+   "wood",
+   "plastic"
+  ],
+  "pred_mm": [
+   "metal",
+   "metal"
+  ],
+  "pred_pv": [
+   "wood",
+   "metal"
+  ],
+  "pred_pp": [
+   "metal",
+   "metal"
+  ],
+  "gt_range": 20.8,
+  "r_mm": 0.35,
+  "r_pv": 0.42,
+  "r_pp": 0.55
+ },
+ {
+  "clip": "gh_2015-03-12-19-19-13_0050",
+  "mat": "metal",
+  "single": true,
+  "n": 14,
+  "f1_gt": 0.706,
+  "f1_mm": 0.279,
+  "f1_pv": 0.211,
+  "f1_pp": 0.296,
+  "pred_gt": [
+   "metal",
+   "plastic"
+  ],
+  "pred_mm": [
+   "wood",
+   "plastic"
+  ],
+  "pred_pv": [
+   "metal",
+   "tile"
+  ],
+  "pred_pp": [
+   "metal",
+   "metal"
+  ],
+  "gt_range": 24.9,
+  "r_mm": -0.15,
+  "r_pv": -0.19,
+  "r_pp": 0.54
+ },
+ {
+  "clip": "gh_2015-03-12-19-24-53_0105",
+  "mat": "wood",
+  "single": true,
+  "n": 15,
+  "f1_gt": 0.549,
+  "f1_mm": 0.261,
+  "f1_pv": 0.16,
+  "f1_pp": 0.08,
+  "pred_gt": [
+   "plastic-bag",
+   "plastic"
+  ],
+  "pred_mm": [
+   "paper",
+   "metal"
+  ],
+  "pred_pv": [
+   "plastic",
+   "metal"
+  ],
+  "pred_pp": [
+   "wood",
+   "metal"
+  ],
+  "gt_range": 30.7,
+  "r_mm": 0.14,
+  "r_pv": -0.05,
+  "r_pp": 0.31
+ },
+ {
+  "clip": "gh_2015-03-12-19-26-26_0090",
+  "mat": "plastic",
+  "single": false,
+  "n": 15,
+  "f1_gt": 0.686,
+  "f1_mm": 0.0,
+  "f1_pv": 0.0,
+  "f1_pp": 0.667,
+  "pred_gt": [
+   "wood",
+   "plastic"
+  ],
+  "pred_mm": [
+   "plastic",
+   "plastic"
+  ],
+  "pred_pv": [
+   "plastic",
+   "plastic"
+  ],
+  "pred_pp": [
+   "plastic-bag",
+   "plastic"
+  ],
+  "gt_range": 34.9,
+  "r_mm": 0.88,
+  "r_pv": 0.87,
+  "r_pp": 0.9
+ },
+ {
+  "clip": "gh_2015-03-12-19-28-23_0225",
+  "mat": "cloth",
+  "single": true,
+  "n": 10,
+  "f1_gt": 0.87,
+  "f1_mm": 0.095,
+  "f1_pv": 0.19,
+  "f1_pp": 0.182,
+  "pred_gt": [
+   "cloth",
+   "cloth"
+  ],
+  "pred_mm": [
+   "plastic",
+   "tile"
+  ],
+  "pred_pv": [
+   "plastic",
+   "wood"
+  ],
+  "pred_pp": [
+   "cloth",
+   "cloth"
+  ],
+  "gt_range": 6.5,
+  "r_mm": 0.52,
+  "r_pv": 0.46,
+  "r_pp": 0.19
+ },
+ {
+  "clip": "gh_2015-03-12-19-36-10_0040",
+  "mat": "rock",
+  "single": false,
+  "n": 13,
+  "f1_gt": 0.522,
+  "f1_mm": 0.0,
+  "f1_pv": 0.069,
+  "f1_pp": 0.538,
+  "pred_gt": [
+   "rock",
+   "metal"
+  ],
+  "pred_mm": [
+   "carpet",
+   "carpet"
+  ],
+  "pred_pv": [
+   "paper",
+   "carpet"
+  ],
+  "pred_pp": [
+   "dirt",
+   "metal"
+  ],
+  "gt_range": 15.5,
+  "r_mm": -0.05,
+  "r_pv": 0.07,
+  "r_pp": 0.23
+ },
+ {
+  "clip": "gh_2015-03-12-20-11-15_0015",
+  "mat": "metal",
+  "single": true,
+  "n": 9,
+  "f1_gt": 0.9,
+  "f1_mm": 0.0,
+  "f1_pv": 0.0,
+  "f1_pp": 0.706,
+  "pred_gt": [
+   "metal",
+   "metal"
+  ],
+  "pred_mm": [
+   "wood",
+   "metal"
+  ],
+  "pred_pv": [
+   "paper",
+   "carpet"
+  ],
+  "pred_pp": [
+   "metal",
+   "metal"
+  ],
+  "gt_range": 22.3,
+  "r_mm": 0.82,
+  "r_pv": 0.53,
+  "r_pp": 0.92
+ },
+ {
+  "clip": "gh_2015-03-12-20-21-45_0220",
+  "mat": "plastic",
+  "single": true,
+  "n": 16,
+  "f1_gt": 0.64,
+  "f1_mm": 0.211,
+  "f1_pv": 0.1,
+  "f1_pp": 0.56,
+  "pred_gt": [
+   "plastic-bag",
+   "rock"
+  ],
+  "pred_mm": [
+   "plastic",
+   "plastic"
+  ],
+  "pred_pv": [
+   "plastic",
+   "metal"
+  ],
+  "pred_pp": [
+   "plastic",
+   "metal"
+  ],
+  "gt_range": 26.2,
+  "r_mm": 0.78,
+  "r_pv": 0.83,
+  "r_pp": 0.57
+ },
+ {
+  "clip": "gh_2015-03-15-18-54-13_0175",
+  "mat": "wood",
+  "single": true,
+  "n": 11,
+  "f1_gt": 1.0,
+  "f1_mm": 0.2,
+  "f1_pv": 0.211,
+  "f1_pp": 0.609,
+  "pred_gt": [
+   "metal",
+   "drywall"
+  ],
+  "pred_mm": [
+   "metal",
+   "metal"
+  ],
+  "pred_pv": [
+   "wood",
+   "metal"
+  ],
+  "pred_pp": [
+   "wood",
+   "metal"
+  ],
+  "gt_range": 25.0,
+  "r_mm": -0.39,
+  "r_pv": -0.4,
+  "r_pp": 0.09
+ },
+ {
+  "clip": "gh_2015-03-15-19-02-44_0110",
+  "mat": "metal",
+  "single": true,
+  "n": 13,
+  "f1_gt": 0.583,
+  "f1_mm": 0.174,
+  "f1_pv": 0.087,
+  "f1_pp": 0.48,
+  "pred_gt": [
+   "metal",
+   "metal"
+  ],
+  "pred_mm": [
+   "ceramic",
+   "tile"
+  ],
+  "pred_pv": [
+   "wood",
+   "metal"
+  ],
+  "pred_pp": [
+   "wood",
+   "metal"
+  ],
+  "gt_range": 18.2,
+  "r_mm": 0.36,
+  "r_pv": 0.09,
+  "r_pp": 0.35
+ },
+ {
+  "clip": "gh_2015-03-15-19-11-35_0190",
+  "mat": "rock",
+  "single": true,
+  "n": 10,
+  "f1_gt": 0.952,
+  "f1_mm": 0.19,
+  "f1_pv": 0.211,
+  "f1_pp": 0.0,
+  "pred_gt": [
+   "metal",
+   "metal"
+  ],
+  "pred_mm": [
+   "ceramic",
+   "metal"
+  ],
+  "pred_pv": [
+   "ceramic",
+   "metal"
+  ],
+  "pred_pp": [
+   "tile",
+   "tile"
+  ],
+  "gt_range": 9.8,
+  "r_mm": 0.32,
+  "r_pv": 0.42,
+  "r_pp": -0.16
+ },
+ {
+  "clip": "gh_2015-03-15-19-41-24_0095",
+  "mat": "metal",
+  "single": false,
+  "n": 10,
+  "f1_gt": 1.0,
+  "f1_mm": 0.385,
+  "f1_pv": 0.462,
+  "f1_pp": 0.952,
+  "pred_gt": [
+   "metal",
+   "glass"
+  ],
+  "pred_mm": [
+   "paper",
+   "tile"
+  ],
+  "pred_pv": [
+   "paper",
+   "metal"
+  ],
+  "pred_pp": [
+   "metal",
+   "metal"
+  ],
+  "gt_range": 15.0,
+  "r_mm": 0.82,
+  "r_pv": 0.68,
+  "r_pp": 0.64
+ },
+ {
+  "clip": "gh_2015-03-20-01-18-52_0270",
+  "mat": "plastic",
+  "single": false,
+  "n": 17,
+  "f1_gt": 0.889,
+  "f1_mm": 0.095,
+  "f1_pv": 0.091,
+  "f1_pp": 0.485,
+  "pred_gt": [
+   "paper",
+   "drywall"
+  ],
+  "pred_mm": [
+   "paper",
+   "paper"
+  ],
+  "pred_pv": [
+   "paper",
+   "tile"
+  ],
+  "pred_pp": [
+   "plastic",
+   "plastic"
+  ],
+  "gt_range": 9.1,
+  "r_mm": -0.28,
+  "r_pv": -0.25,
+  "r_pp": 0.17
+ },
+ {
+  "clip": "gh_2015-03-20-01-23-48_0105",
+  "mat": "plastic",
+  "single": false,
+  "n": 10,
+  "f1_gt": 0.783,
+  "f1_mm": 0.125,
+  "f1_pv": 0.556,
+  "f1_pp": 0.667,
+  "pred_gt": [
+   "paper",
+   "plastic"
+  ],
+  "pred_mm": [
+   "carpet",
+   "metal"
+  ],
+  "pred_pv": [
+   "metal",
+   "metal"
+  ],
+  "pred_pp": [
+   "plastic",
+   "plastic"
+  ],
+  "gt_range": 23.8,
+  "r_mm": 0.92,
+  "r_pv": 0.95,
+  "r_pp": 0.78
+ },
+ {
+  "clip": "gh_2015-03-20-01-31-10_0145",
+  "mat": "metal",
+  "single": true,
+  "n": 11,
+  "f1_gt": 0.957,
+  "f1_mm": 0.091,
+  "f1_pv": 0.095,
+  "f1_pp": 0.87,
+  "pred_gt": [
+   "ceramic",
+   "metal"
+  ],
+  "pred_mm": [
+   "carpet",
+   "metal"
+  ],
+  "pred_pv": [
+   "glass",
+   "metal"
+  ],
+  "pred_pp": [
+   "ceramic",
+   "metal"
+  ],
+  "gt_range": 19.4,
+  "r_mm": 0.69,
+  "r_pv": 0.73,
+  "r_pp": 0.61
+ },
+ {
+  "clip": "gh_2015-03-20-01-33-24_0065",
+  "mat": "cloth",
+  "single": false,
+  "n": 10,
+  "f1_gt": 1.0,
+  "f1_mm": 0.545,
+  "f1_pv": 0.632,
+  "f1_pp": 0.48,
+  "pred_gt": [
+   "paper",
+   "plastic"
+  ],
+  "pred_mm": [
+   "grass",
+   "tile"
+  ],
+  "pred_pv": [
+   "grass",
+   "tile"
+  ],
+  "pred_pp": [
+   "cloth",
+   "cloth"
+  ],
+  "gt_range": 29.5,
+  "r_mm": 0.59,
+  "r_pv": 0.17,
+  "r_pp": 0.42
+ },
+ {
+  "clip": "gh_2015-03-20-01-51-30_0020",
+  "mat": "wood",
+  "single": true,
+  "n": 9,
+  "f1_gt": 0.842,
+  "f1_mm": 0.0,
+  "f1_pv": 0.0,
+  "f1_pp": 0.842,
+  "pred_gt": [
+   "metal",
+   "metal"
+  ],
+  "pred_mm": [
+   "carpet",
+   "carpet"
+  ],
+  "pred_pv": [
+   "paper",
+   "carpet"
+  ],
+  "pred_pp": [
+   "wood",
+   "metal"
+  ],
+  "gt_range": 25.3,
+  "r_mm": 0.52,
+  "r_pv": 0.78,
+  "r_pp": 0.64
+ },
+ {
+  "clip": "gh_2015-03-20-02-10-34_0035",
+  "mat": "tile",
+  "single": false,
+  "n": 14,
+  "f1_gt": 0.848,
+  "f1_mm": 0.08,
+  "f1_pv": 0.148,
+  "f1_pp": 0.231,
+  "pred_gt": [
+   "ceramic",
+   "glass"
+  ],
+  "pred_mm": [
+   "metal",
+   "metal"
+  ],
+  "pred_pv": [
+   "metal",
+   "metal"
+  ],
+  "pred_pp": [
+   "tile",
+   "tile"
+  ],
+  "gt_range": 20.5,
+  "r_mm": 0.65,
+  "r_pv": 0.59,
+  "r_pp": 0.76
+ },
+ {
+  "clip": "gh_2015-03-20-02-12-27_0065",
+  "mat": "ceramic",
+  "single": false,
+  "n": 16,
+  "f1_gt": 1.0,
+  "f1_mm": 0.0,
+  "f1_pv": 0.061,
+  "f1_pp": 1.0,
+  "pred_gt": [
+   "metal",
+   "metal"
+  ],
+  "pred_mm": [
+   "metal",
+   "metal"
+  ],
+  "pred_pv": [
+   "metal",
+   "metal"
+  ],
+  "pred_pp": [
+   "wood",
+   "metal"
+  ],
+  "gt_range": 8.6,
+  "r_mm": 0.02,
+  "r_pv": 0.27,
+  "r_pp": -0.16
+ },
+ {
+  "clip": "gh_2015-03-20-02-27-12_0275",
+  "mat": "ceramic",
+  "single": true,
+  "n": 10,
+  "f1_gt": 0.952,
+  "f1_mm": 0.114,
+  "f1_pv": 0.074,
+  "f1_pp": 0.174,
+  "pred_gt": [
+   "ceramic",
+   "ceramic"
+  ],
+  "pred_mm": [
+   "carpet",
+   "metal"
+  ],
+  "pred_pv": [
+   "metal",
+   "metal"
+  ],
+  "pred_pp": [
+   "plastic",
+   "metal"
+  ],
+  "gt_range": 12.9,
+  "r_mm": -0.02,
+  "r_pv": -0.41,
+  "r_pp": 0.14
+ },
+ {
+  "clip": "gh_2015-03-20-02-45-03_0010",
+  "mat": "cloth",
+  "single": true,
+  "n": 8,
+  "f1_gt": 0.842,
+  "f1_mm": 0.222,
+  "f1_pv": 0.6,
+  "f1_pp": 0.941,
+  "pred_gt": [
+   "cloth",
+   "cloth"
+  ],
+  "pred_mm": [
+   "cloth",
+   "metal"
+  ],
+  "pred_pv": [
+   "paper",
+   "paper"
+  ],
+  "pred_pp": [
+   "cloth",
+   "cloth"
+  ],
+  "gt_range": 8.4,
+  "r_mm": 0.43,
+  "r_pv": 0.39,
+  "r_pp": 0.69
+ },
+ {
+  "clip": "gh_2015-03-24-23-56-19_0115",
+  "mat": "plastic",
+  "single": true,
+  "n": 12,
+  "f1_gt": 0.87,
+  "f1_mm": 0.476,
+  "f1_pv": 0.476,
+  "f1_pp": 0.621,
+  "pred_gt": [
+   "plastic",
+   "plastic"
+  ],
+  "pred_mm": [
+   "metal",
+   "metal"
+  ],
+  "pred_pv": [
+   "metal",
+   "metal"
+  ],
+  "pred_pp": [
+   "plastic",
+   "plastic"
+  ],
+  "gt_range": 17.0,
+  "r_mm": 0.32,
+  "r_pv": 0.21,
+  "r_pp": 0.64
+ },
+ {
+  "clip": "gh_2015-03-25-00-18-46_0195",
+  "mat": "plastic",
+  "single": true,
+  "n": 9,
+  "f1_gt": 1.0,
+  "f1_mm": 0.625,
+  "f1_pv": 0.235,
+  "f1_pp": 0.526,
+  "pred_gt": [
+   "paper",
+   "plastic"
+  ],
+  "pred_mm": [
+   "carpet",
+   "tile"
+  ],
+  "pred_pv": [
+   "carpet",
+   "tile"
+  ],
+  "pred_pp": [
+   "paper",
+   "plastic"
+  ],
+  "gt_range": 18.4,
+  "r_mm": 0.29,
+  "r_pv": 0.55,
+  "r_pp": 0.57
+ },
+ {
+  "clip": "gh_2015-03-25-00-37-48_0010",
+  "mat": "cloth",
+  "single": true,
+  "n": 9,
+  "f1_gt": 1.0,
+  "f1_mm": 0.19,
+  "f1_pv": 0.4,
+  "f1_pp": 0.889,
+  "pred_gt": [
+   "paper",
+   "cloth"
+  ],
+  "pred_mm": [
+   "plastic-bag",
+   "metal"
+  ],
+  "pred_pv": [
+   "metal",
+   "metal"
+  ],
+  "pred_pp": [
+   "paper",
+   "paper"
+  ],
+  "gt_range": 25.4,
+  "r_mm": 0.91,
+  "r_pv": 0.92,
+  "r_pp": 0.94
+ },
+ {
+  "clip": "gh_2015-03-25-00-42-28_0240",
+  "mat": "ceramic",
+  "single": true,
+  "n": 9,
+  "f1_gt": 0.947,
+  "f1_mm": 0.4,
+  "f1_pv": 0.333,
+  "f1_pp": 0.9,
+  "pred_gt": [
+   "ceramic",
+   "ceramic"
+  ],
+  "pred_mm": [
+   "cloth",
+   "paper"
+  ],
+  "pred_pv": [
+   "wood",
+   "paper"
+  ],
+  "pred_pp": [
+   "ceramic",
+   "plastic"
+  ],
+  "gt_range": 7.8,
+  "r_mm": 0.49,
+  "r_pv": 0.43,
+  "r_pp": 0.42
+ },
+ {
+  "clip": "gh_2015-03-25-00-49-18_0225",
+  "mat": "plastic",
+  "single": true,
+  "n": 13,
+  "f1_gt": 1.0,
+  "f1_mm": 0.083,
+  "f1_pv": 0.16,
+  "f1_pp": 0.667,
+  "pred_gt": [
+   "wood",
+   "wood"
+  ],
+  "pred_mm": [
+   "cloth",
+   "metal"
+  ],
+  "pred_pv": [
+   "cloth",
+   "metal"
+  ],
+  "pred_pp": [
+   "paper",
+   "paper"
+  ],
+  "gt_range": 16.2,
+  "r_mm": -0.05,
+  "r_pv": -0.09,
+  "r_pp": 0.02
+ },
+ {
+  "clip": "gh_2015-03-25-00-55-52_0010",
+  "mat": "wood",
+  "single": false,
+  "n": 11,
+  "f1_gt": 0.88,
+  "f1_mm": 0.0,
+  "f1_pv": 0.0,
+  "f1_pp": 0.522,
+  "pred_gt": [
+   "paper",
+   "plastic"
+  ],
+  "pred_mm": [
+   "wood",
+   "carpet"
+  ],
+  "pred_pv": [
+   "dirt",
+   "carpet"
+  ],
+  "pred_pp": [
+   "wood",
+   "metal"
+  ],
+  "gt_range": 11.1,
+  "r_mm": -0.41,
+  "r_pv": -0.51,
+  "r_pp": -0.55
+ },
+ {
+  "clip": "gh_2015-03-25-00-58-22_0195",
+  "mat": "wood",
+  "single": true,
+  "n": 12,
+  "f1_gt": 1.0,
+  "f1_mm": 0.167,
+  "f1_pv": 0.296,
+  "f1_pp": 0.48,
+  "pred_gt": [
+   "wood",
+   "wood"
+  ],
+  "pred_mm": [
+   "wood",
+   "carpet"
+  ],
+  "pred_pv": [
+   "carpet",
+   "carpet"
+  ],
+  "pred_pp": [
+   "wood",
+   "metal"
+  ],
+  "gt_range": 24.2,
+  "r_mm": 0.41,
+  "r_pv": 0.18,
+  "r_pp": 0.76
+ },
+ {
+  "clip": "gh_2015-03-25-01-04-29_0230",
+  "mat": "plastic",
+  "single": true,
+  "n": 9,
+  "f1_gt": 0.778,
+  "f1_mm": 0.714,
+  "f1_pv": 0.714,
+  "f1_pp": 0.556,
+  "pred_gt": [
+   "metal",
+   "plastic"
+  ],
+  "pred_mm": [
+   "wood",
+   "tile"
+  ],
+  "pred_pv": [
+   "metal",
+   "tile"
+  ],
+  "pred_pp": [
+   "wood",
+   "metal"
+  ],
+  "gt_range": 24.2,
+  "r_mm": 0.98,
+  "r_pv": 0.97,
+  "r_pp": 0.91
+ },
+ {
+  "clip": "gh_2015-03-28-17-37-58_0135",
+  "mat": "plastic",
+  "single": false,
+  "n": 14,
+  "f1_gt": 1.0,
+  "f1_mm": 0.759,
+  "f1_pv": 0.714,
+  "f1_pp": 0.714,
+  "pred_gt": [
+   "wood",
+   "metal"
+  ],
+  "pred_mm": [
+   "metal",
+   "tile"
+  ],
+  "pred_pv": [
+   "metal",
+   "metal"
+  ],
+  "pred_pp": [
+   "plastic",
+   "plastic"
+  ],
+  "gt_range": 7.0,
+  "r_mm": 0.31,
+  "r_pv": 0.56,
+  "r_pp": 0.08
+ },
+ {
+  "clip": "gh_2015-03-28-17-45-41_0010",
+  "mat": "plastic",
+  "single": true,
+  "n": 11,
+  "f1_gt": 1.0,
+  "f1_mm": 0.957,
+  "f1_pv": 1.0,
+  "f1_pp": 0.957,
+  "pred_gt": [
+   "plastic",
+   "metal"
+  ],
+  "pred_mm": [
+   "carpet",
+   "tile"
+  ],
+  "pred_pv": [
+   "paper",
+   "carpet"
+  ],
+  "pred_pp": [
+   "paper",
+   "metal"
+  ],
+  "gt_range": 4.2,
+  "r_mm": -0.11,
+  "r_pv": 0.04,
+  "r_pp": -0.41
+ },
+ {
+  "clip": "gh_2015-03-28-17-47-47_0040",
+  "mat": "wood",
+  "single": true,
+  "n": 13,
+  "f1_gt": 0.963,
+  "f1_mm": 0.08,
+  "f1_pv": 0.08,
+  "f1_pp": 0.72,
+  "pred_gt": [
+   "wood",
+   "drywall"
+  ],
+  "pred_mm": [
+   "paper",
+   "plastic"
+  ],
+  "pred_pv": [
+   "paper",
+   "paper"
+  ],
+  "pred_pp": [
+   "wood",
+   "plastic"
+  ],
+  "gt_range": 8.9,
+  "r_mm": 0.4,
+  "r_pv": 0.53,
+  "r_pp": 0.57
+ },
+ {
+  "clip": "gh_2015-03-28-17-51-30_0305",
+  "mat": "drywall",
+  "single": true,
+  "n": 14,
+  "f1_gt": 1.0,
+  "f1_mm": 0.3,
+  "f1_pv": 0.3,
+  "f1_pp": 0.714,
+  "pred_gt": [
+   "drywall",
+   "drywall"
+  ],
+  "pred_mm": [
+   "wood",
+   "paper"
+  ],
+  "pred_pv": [
+   "wood",
+   "paper"
+  ],
+  "pred_pp": [
+   "wood",
+   "plastic"
+  ],
+  "gt_range": 11.8,
+  "r_mm": 0.31,
+  "r_pv": 0.31,
+  "r_pp": 0.65
+ },
+ {
+  "clip": "gh_2015-03-28-17-55-53_0145",
+  "mat": "plastic",
+  "single": false,
+  "n": 15,
+  "f1_gt": 1.0,
+  "f1_mm": 0.345,
+  "f1_pv": 0.0,
+  "f1_pp": 0.897,
+  "pred_gt": [
+   "plastic",
+   "metal"
+  ],
+  "pred_mm": [
+   "carpet",
+   "tile"
+  ],
+  "pred_pv": [
+   "wood",
+   "tile"
+  ],
+  "pred_pp": [
+   "wood",
+   "metal"
+  ],
+  "gt_range": 14.0,
+  "r_mm": 0.57,
+  "r_pv": 0.56,
+  "r_pp": 0.55
+ },
+ {
+  "clip": "gh_2015-03-28-18-06-57_0150",
+  "mat": "ceramic",
+  "single": true,
+  "n": 14,
+  "f1_gt": 0.963,
+  "f1_mm": 0.485,
+  "f1_pv": 0.516,
+  "f1_pp": 0.813,
+  "pred_gt": [
+   "ceramic",
+   "ceramic"
+  ],
+  "pred_mm": [
+   "paper",
+   "carpet"
+  ],
+  "pred_pv": [
+   "metal",
+   "carpet"
+  ],
+  "pred_pp": [
+   "metal",
+   "metal"
+  ],
+  "gt_range": 17.2,
+  "r_mm": -0.01,
+  "r_pv": -0.06,
+  "r_pp": 0.43
+ },
+ {
+  "clip": "gh_2015-03-28-18-09-31_0090",
+  "mat": "paper",
+  "single": false,
+  "n": 12,
+  "f1_gt": 1.0,
+  "f1_mm": 0.87,
+  "f1_pv": 0.667,
+  "f1_pp": 0.889,
+  "pred_gt": [
+   "paper",
+   "ceramic"
+  ],
+  "pred_mm": [
+   "carpet",
+   "tile"
+  ],
+  "pred_pv": [
+   "plastic",
+   "metal"
+  ],
+  "pred_pp": [
+   "cloth",
+   "plastic"
+  ],
+  "gt_range": 13.9,
+  "r_mm": -0.19,
+  "r_pv": -0.05,
+  "r_pp": -0.19
+ },
+ {
+  "clip": "gh_2015-03-28-18-21-03_0185",
+  "mat": "paper",
+  "single": true,
+  "n": 15,
+  "f1_gt": 1.0,
+  "f1_mm": 0.0,
+  "f1_pv": 0.0,
+  "f1_pp": 0.065,
+  "pred_gt": [
+   "paper",
+   "plastic"
+  ],
+  "pred_mm": [
+   "wood",
+   "wood"
+  ],
+  "pred_pv": [
+   "wood",
+   "metal"
+  ],
+  "pred_pp": [
+   "carpet",
+   "paper"
+  ],
+  "gt_range": 12.4,
+  "r_mm": 0.01,
+  "r_pv": 0.12,
+  "r_pp": 0.14
+ },
+ {
+  "clip": "gh_2015-03-28-18-24-12_0030",
+  "mat": "plastic",
+  "single": true,
+  "n": 13,
+  "f1_gt": 1.0,
+  "f1_mm": 0.207,
+  "f1_pv": 0.067,
+  "f1_pp": 0.714,
+  "pred_gt": [
+   "plastic",
+   "plastic"
+  ],
+  "pred_mm": [
+   "wood",
+   "tile"
+  ],
+  "pred_pv": [
+   "wood",
+   "metal"
+  ],
+  "pred_pp": [
+   "plastic",
+   "metal"
+  ],
+  "gt_range": 12.6,
+  "r_mm": 0.69,
+  "r_pv": 0.64,
+  "r_pp": 0.45
+ },
+ {
+  "clip": "gh_2015-03-28-18-49-59_0005",
+  "mat": "wood",
+  "single": true,
+  "n": 10,
+  "f1_gt": 1.0,
+  "f1_mm": 0.0,
+  "f1_pv": 0.0,
+  "f1_pp": 0.8,
+  "pred_gt": [
+   "wood",
+   "wood"
+  ],
+  "pred_mm": [
+   "paper",
+   "carpet"
+  ],
+  "pred_pv": [
+   "paper",
+   "carpet"
+  ],
+  "pred_pp": [
+   "wood",
+   "metal"
+  ],
+  "gt_range": 13.1,
+  "r_mm": 0.47,
+  "r_pv": 0.57,
+  "r_pp": 0.1
+ },
+ {
+  "clip": "gh_2015-03-28-19-35-11_0240",
+  "mat": "plastic",
+  "single": false,
+  "n": 12,
+  "f1_gt": 0.909,
+  "f1_mm": 0.0,
+  "f1_pv": 0.0,
+  "f1_pp": 0.455,
+  "pred_gt": [
+   "paper",
+   "plastic"
+  ],
+  "pred_mm": [
+   "paper",
+   "metal"
+  ],
+  "pred_pv": [
+   "metal",
+   "plastic"
+  ],
+  "pred_pp": [
+   "paper",
+   "metal"
+  ],
+  "gt_range": 39.2,
+  "r_mm": 0.73,
+  "r_pv": 0.49,
+  "r_pp": 0.7
+ },
+ {
+  "clip": "gh_2015-03-28-19-43-23_0020",
+  "mat": "cloth",
+  "single": true,
+  "n": 9,
+  "f1_gt": 1.0,
+  "f1_mm": 0.111,
+  "f1_pv": 0.111,
+  "f1_pp": 0.111,
+  "pred_gt": [
+   "cloth",
+   "cloth"
+  ],
+  "pred_mm": [
+   "paper",
+   "paper"
+  ],
+  "pred_pv": [
+   "paper",
+   "paper"
+  ],
+  "pred_pp": [
+   "cloth",
+   "cloth"
+  ],
+  "gt_range": 37.6,
+  "r_mm": 0.87,
+  "r_pv": 0.21,
+  "r_pp": 0.97
+ },
+ {
+  "clip": "gh_2015-03-28-19-45-24_0080",
+  "mat": "cloth",
+  "single": true,
+  "n": 13,
+  "f1_gt": 1.0,
+  "f1_mm": 0.846,
+  "f1_pv": 0.923,
+  "f1_pp": 0.963,
+  "pred_gt": [
+   "cloth",
+   "cloth"
+  ],
+  "pred_mm": [
+   "metal",
+   "metal"
+  ],
+  "pred_pv": [
+   "metal",
+   "metal"
+  ],
+  "pred_pp": [
+   "cloth",
+   "cloth"
+  ],
+  "gt_range": 11.4,
+  "r_mm": -0.24,
+  "r_pv": -0.41,
+  "r_pp": 0.31
+ },
+ {
+  "clip": "gh_2015-03-28-19-57-57_0095",
+  "mat": "paper",
+  "single": false,
+  "n": 12,
+  "f1_gt": 1.0,
+  "f1_mm": 0.129,
+  "f1_pv": 0.071,
+  "f1_pp": 0.96,
+  "pred_gt": [
+   "metal",
+   "plastic"
+  ],
+  "pred_mm": [
+   "metal",
+   "metal"
+  ],
+  "pred_pv": [
+   "metal",
+   "metal"
+  ],
+  "pred_pp": [
+   "paper",
+   "plastic"
+  ],
+  "gt_range": 28.1,
+  "r_mm": 0.03,
+  "r_pv": 0.26,
+  "r_pp": 0.15
+ },
+ {
+  "clip": "gh_2015-03-28-20-05-10_0070",
+  "mat": "cloth",
+  "single": true,
+  "n": 9,
+  "f1_gt": 0.947,
+  "f1_mm": 0.0,
+  "f1_pv": 0.0,
+  "f1_pp": 0.842,
+  "pred_gt": [
+   "cloth",
+   "cloth"
+  ],
+  "pred_mm": [
+   "metal",
+   "tile"
+  ],
+  "pred_pv": [
+   "metal",
+   "tile"
+  ],
+  "pred_pp": [
+   "cloth",
+   "cloth"
+  ],
+  "gt_range": 7.4,
+  "r_mm": -0.51,
+  "r_pv": -0.39,
+  "r_pp": 0.35
+ },
+ {
+  "clip": "gh_2015-03-28-20-13-18_0005",
+  "mat": "objects",
+  "single": true,
+  "n": 10,
+  "f1_gt": 0.952,
+  "f1_mm": 0.333,
+  "f1_pv": 0.286,
+  "f1_pp": 0.273,
+  "pred_gt": [
+   "paper",
+   "plastic"
+  ],
+  "pred_mm": [
+   "wood",
+   "paper"
+  ],
+  "pred_pv": [
+   "wood",
+   "paper"
+  ],
+  "pred_pp": [
+   "paper",
+   "plastic"
+  ],
+  "gt_range": 6.3,
+  "r_mm": 0.33,
+  "r_pv": -0.25,
+  "r_pp": 0.19
+ },
+ {
+  "clip": "gh_2015-03-28-20-20-05_0000",
+  "mat": "cloth",
+  "single": true,
+  "n": 11,
+  "f1_gt": 0.917,
+  "f1_mm": 0.0,
+  "f1_pv": 0.0,
+  "f1_pp": 0.833,
+  "pred_gt": [
+   "cloth",
+   "cloth"
+  ],
+  "pred_mm": [
+   "carpet",
+   "tile"
+  ],
+  "pred_pv": [
+   "carpet",
+   "carpet"
+  ],
+  "pred_pp": [
+   "cloth",
+   "cloth"
+  ],
+  "gt_range": 18.0,
+  "r_mm": 0.19,
+  "r_pv": -0.03,
+  "r_pp": 0.63
+ },
+ {
+  "clip": "gh_2015-03-29-01-10-43_0145",
+  "mat": "plastic",
+  "single": true,
+  "n": 15,
+  "f1_gt": 0.968,
+  "f1_mm": 0.848,
+  "f1_pv": 0.258,
+  "f1_pp": 0.968,
+  "pred_gt": [
+   "cloth",
+   "plastic"
+  ],
+  "pred_mm": [
+   "paper",
+   "tile"
+  ],
+  "pred_pv": [
+   "carpet",
+   "carpet"
+  ],
+  "pred_pp": [
+   "paper",
+   "carpet"
+  ],
+  "gt_range": 6.9,
+  "r_mm": 0.03,
+  "r_pv": 0.08,
+  "r_pp": 0.45
+ },
+ {
+  "clip": "gh_2015-03-29-01-26-17_0325",
+  "mat": "paper",
+  "single": false,
+  "n": 13,
+  "f1_gt": 1.0,
+  "f1_mm": 0.0,
+  "f1_pv": 0.0,
+  "f1_pp": 0.889,
+  "pred_gt": [
+   "paper",
+   "plastic"
+  ],
+  "pred_mm": [
+   "wood",
+   "tile"
+  ],
+  "pred_pv": [
+   "wood",
+   "tile"
+  ],
+  "pred_pp": [
+   "plastic",
+   "plastic"
+  ],
+  "gt_range": 20.1,
+  "r_mm": -0.62,
+  "r_pv": -0.54,
+  "r_pp": -0.09
+ },
+ {
+  "clip": "gh_2015-03-29-01-33-07_0010",
+  "mat": "cloth",
+  "single": true,
+  "n": 9,
+  "f1_gt": 0.818,
+  "f1_mm": 0.0,
+  "f1_pv": 0.0,
+  "f1_pp": 0.56,
+  "pred_gt": [
+   "cloth",
+   "cloth"
+  ],
+  "pred_mm": [
+   "wood",
+   "tile"
+  ],
+  "pred_pv": [
+   "tile",
+   "metal"
+  ],
+  "pred_pp": [
+   "cloth",
+   "cloth"
+  ],
+  "gt_range": 18.4,
+  "r_mm": -0.0,
+  "r_pv": 0.69,
+  "r_pp": 0.42
+ },
+ {
+  "clip": "gh_2015-03-29-01-49-43_0115",
+  "mat": "plastic",
+  "single": false,
+  "n": 15,
+  "f1_gt": 1.0,
+  "f1_mm": 0.27,
+  "f1_pv": 0.308,
+  "f1_pp": 0.811,
+  "pred_gt": [
+   "metal",
+   "ceramic"
+  ],
+  "pred_mm": [
+   "wood",
+   "tile"
+  ],
+  "pred_pv": [
+   "wood",
+   "metal"
+  ],
+  "pred_pp": [
+   "metal",
+   "plastic"
+  ],
+  "gt_range": 9.6,
+  "r_mm": 0.5,
+  "r_pv": 0.39,
+  "r_pp": 0.09
+ },
+ {
+  "clip": "gh_2015-03-29-02-06-05_0040",
+  "mat": "metal",
+  "single": true,
+  "n": 13,
+  "f1_gt": 0.88,
+  "f1_mm": 0.0,
+  "f1_pv": 0.0,
+  "f1_pp": 0.72,
+  "pred_gt": [
+   "wood",
+   "metal"
+  ],
+  "pred_mm": [
+   "metal",
+   "metal"
+  ],
+  "pred_pv": [
+   "metal",
+   "tile"
+  ],
+  "pred_pp": [
+   "metal",
+   "metal"
+  ],
+  "gt_range": 20.3,
+  "r_mm": 0.68,
+  "r_pv": 0.79,
+  "r_pp": 0.91
+ },
+ {
+  "clip": "gh_2015-03-29-16-50-17_0110",
+  "mat": "plastic-bag",
+  "single": false,
+  "n": 15,
+  "f1_gt": 0.611,
+  "f1_mm": 0.143,
+  "f1_pv": 0.162,
+  "f1_pp": 0.581,
+  "pred_gt": [
+   "plastic",
+   "plastic"
+  ],
+  "pred_mm": [
+   "plastic",
+   "metal"
+  ],
+  "pred_pv": [
+   "metal",
+   "metal"
+  ],
+  "pred_pp": [
+   "plastic",
+   "plastic"
+  ],
+  "gt_range": 23.1,
+  "r_mm": 0.69,
+  "r_pv": 0.75,
+  "r_pp": 0.65
+ },
+ {
+  "clip": "gh_2015-03-29-16-51-42_0010",
+  "mat": "plastic",
+  "single": true,
+  "n": 11,
+  "f1_gt": 0.88,
+  "f1_mm": 0.091,
+  "f1_pv": 0.0,
+  "f1_pp": 0.87,
+  "pred_gt": [
+   "ceramic",
+   "plastic"
+  ],
+  "pred_mm": [
+   "wood",
+   "metal"
+  ],
+  "pred_pv": [
+   "metal",
+   "metal"
+  ],
+  "pred_pp": [
+   "plastic",
+   "plastic"
+  ],
+  "gt_range": 4.6,
+  "r_mm": -0.22,
+  "r_pv": -0.19,
+  "r_pp": 0.66
+ },
+ {
+  "clip": "gh_2015-03-29-16-56-48_0315",
+  "mat": "paper",
+  "single": true,
+  "n": 14,
+  "f1_gt": 0.966,
+  "f1_mm": 0.0,
+  "f1_pv": 0.0,
+  "f1_pp": 0.333,
+  "pred_gt": [
+   "paper",
+   "cloth"
+  ],
+  "pred_mm": [
+   "plastic",
+   "metal"
+  ],
+  "pred_pv": [
+   "wood",
+   "metal"
+  ],
+  "pred_pp": [
+   "paper",
+   "plastic"
+  ],
+  "gt_range": 17.8,
+  "r_mm": 0.29,
+  "r_pv": 0.31,
+  "r_pp": 0.37
+ },
+ {
+  "clip": "gh_2015-03-29-17-02-58_0185",
+  "mat": "paper",
+  "single": false,
+  "n": 15,
+  "f1_gt": 1.0,
+  "f1_mm": 0.062,
+  "f1_pv": 0.056,
+  "f1_pp": 1.0,
+  "pred_gt": [
+   "paper",
+   "drywall"
+  ],
+  "pred_mm": [
+   "plastic",
+   "metal"
+  ],
+  "pred_pv": [
+   "plastic",
+   "metal"
+  ],
+  "pred_pp": [
+   "paper",
+   "carpet"
+  ],
+  "gt_range": 11.2,
+  "r_mm": 0.64,
+  "r_pv": 0.86,
+  "r_pp": 0.56
+ },
+ {
+  "clip": "gh_2015-03-29-17-19-40_0135",
+  "mat": "metal",
+  "single": true,
+  "n": 11,
+  "f1_gt": 1.0,
+  "f1_mm": 0.636,
+  "f1_pv": 0.636,
+  "f1_pp": 0.833,
+  "pred_gt": [
+   "metal",
+   "metal"
+  ],
+  "pred_mm": [
+   "paper",
+   "carpet"
+  ],
+  "pred_pv": [
+   "paper",
+   "metal"
+  ],
+  "pred_pp": [
+   "metal",
+   "metal"
+  ],
+  "gt_range": 14.5,
+  "r_mm": 0.1,
+  "r_pv": 0.05,
+  "r_pp": -0.06
+ },
+ {
+  "clip": "gh_2015-03-29-17-44-45_0135",
+  "mat": "plastic",
+  "single": true,
+  "n": 14,
+  "f1_gt": 0.897,
+  "f1_mm": 0.125,
+  "f1_pv": 0.154,
+  "f1_pp": 0.514,
+  "pred_gt": [
+   "plastic",
+   "plastic"
+  ],
+  "pred_mm": [
+   "cloth",
+   "rock"
+  ],
+  "pred_pv": [
+   "cloth",
+   "rock"
+  ],
+  "pred_pp": [
+   "plastic",
+   "plastic"
+  ],
+  "gt_range": 16.6,
+  "r_mm": 0.14,
+  "r_pv": 0.33,
+  "r_pp": 0.78
+ },
+ {
+  "clip": "gh_2015-03-29-17-49-17_0220",
+  "mat": "plastic",
+  "single": true,
+  "n": 15,
+  "f1_gt": 1.0,
+  "f1_mm": 0.255,
+  "f1_pv": 0.348,
+  "f1_pp": 0.8,
+  "pred_gt": [
+   "metal",
+   "metal"
+  ],
+  "pred_mm": [
+   "plastic",
+   "plastic"
+  ],
+  "pred_pv": [
+   "plastic-bag",
+   "plastic"
+  ],
+  "pred_pp": [
+   "paper",
+   "metal"
+  ],
+  "gt_range": 15.9,
+  "r_mm": 0.2,
+  "r_pv": 0.37,
+  "r_pp": 0.04
+ },
+ {
+  "clip": "gh_2015-03-29-17-56-25_0125",
+  "mat": "rock",
+  "single": true,
+  "n": 15,
+  "f1_gt": 0.968,
+  "f1_mm": 0.485,
+  "f1_pv": 0.364,
+  "f1_pp": 0.581,
+  "pred_gt": [
+   "metal",
+   "metal"
+  ],
+  "pred_mm": [
+   "carpet",
+   "carpet"
+  ],
+  "pred_pv": [
+   "carpet",
+   "carpet"
+  ],
+  "pred_pp": [
+   "rock",
+   "tile"
+  ],
+  "gt_range": 6.5,
+  "r_mm": 0.74,
+  "r_pv": 0.39,
+  "r_pp": 0.28
+ },
+ {
+  "clip": "gh_2015-03-30-00-22-24_0195",
+  "mat": "paper",
+  "single": true,
+  "n": 13,
+  "f1_gt": 0.897,
+  "f1_mm": 0.378,
+  "f1_pv": 0.4,
+  "f1_pp": 0.48,
+  "pred_gt": [
+   "cloth",
+   "paper"
+  ],
+  "pred_mm": [
+   "carpet",
+   "metal"
+  ],
+  "pred_pv": [
+   "paper",
+   "metal"
+  ],
+  "pred_pp": [
+   "cloth",
+   "plastic"
+  ],
+  "gt_range": 27.6,
+  "r_mm": -0.06,
+  "r_pv": 0.05,
+  "r_pp": -0.14
+ },
+ {
+  "clip": "gh_2015-03-30-00-25-13_0045",
+  "mat": "metal",
+  "single": true,
+  "n": 14,
+  "f1_gt": 1.0,
+  "f1_mm": 0.417,
+  "f1_pv": 0.414,
+  "f1_pp": 0.462,
+  "pred_gt": [
+   "metal",
+   "metal"
+  ],
+  "pred_mm": [
+   "metal",
+   "tile"
+  ],
+  "pred_pv": [
+   "carpet",
+   "carpet"
+  ],
+  "pred_pp": [
+   "wood",
+   "metal"
+  ],
+  "gt_range": 15.4,
+  "r_mm": 0.15,
+  "r_pv": 0.16,
+  "r_pp": 0.09
+ },
+ {
+  "clip": "gh_2015-03-30-00-46-30_0125",
+  "mat": "wood",
+  "single": true,
+  "n": 13,
+  "f1_gt": 0.788,
+  "f1_mm": 0.37,
+  "f1_pv": 0.414,
+  "f1_pp": 0.4,
+  "pred_gt": [
+   "wood",
+   "plastic"
+  ],
+  "pred_mm": [
+   "metal",
+   "metal"
+  ],
+  "pred_pv": [
+   "paper",
+   "plastic"
+  ],
+  "pred_pp": [
+   "wood",
+   "plastic"
+  ],
+  "gt_range": 16.6,
+  "r_mm": 0.24,
+  "r_pv": -0.08,
+  "r_pp": 0.57
+ },
+ {
+  "clip": "gh_2015-03-30-00-51-35_0080",
+  "mat": "cloth",
+  "single": true,
+  "n": 12,
+  "f1_gt": 0.889,
+  "f1_mm": 0.0,
+  "f1_pv": 0.0,
+  "f1_pp": 0.615,
+  "pred_gt": [
+   "cloth",
+   "cloth"
+  ],
+  "pred_mm": [
+   "wood",
+   "wood"
+  ],
+  "pred_pv": [
+   "wood",
+   "wood"
+  ],
+  "pred_pp": [
+   "cloth",
+   "cloth"
+  ],
+  "gt_range": 19.7,
+  "r_mm": -0.41,
+  "r_pv": -0.41,
+  "r_pp": 0.3
+ },
+ {
+  "clip": "gh_2015-03-30-00-52-43_0055",
+  "mat": "plastic",
+  "single": true,
+  "n": 13,
+  "f1_gt": 1.0,
+  "f1_mm": 0.514,
+  "f1_pv": 0.571,
+  "f1_pp": 0.667,
+  "pred_gt": [
+   "metal",
+   "metal"
+  ],
+  "pred_mm": [
+   "carpet",
+   "tile"
+  ],
+  "pred_pv": [
+   "carpet",
+   "tile"
+  ],
+  "pred_pp": [
+   "wood",
+   "plastic"
+  ],
+  "gt_range": 8.8,
+  "r_mm": 0.38,
+  "r_pv": 0.42,
+  "r_pp": 0.63
+ },
+ {
+  "clip": "gh_2015-03-30-01-41-26_0110",
+  "mat": "plastic",
+  "single": true,
+  "n": 15,
+  "f1_gt": 1.0,
+  "f1_mm": 0.37,
+  "f1_pv": 0.32,
+  "f1_pp": 0.621,
+  "pred_gt": [
+   "wood",
+   "drywall"
+  ],
+  "pred_mm": [
+   "metal",
+   "tile"
+  ],
+  "pred_pv": [
+   "metal",
+   "tile"
+  ],
+  "pred_pp": [
+   "plastic",
+   "plastic"
+  ],
+  "gt_range": 9.8,
+  "r_mm": 0.29,
+  "r_pv": 0.15,
+  "r_pp": 0.69
+ },
+ {
+  "clip": "gh_2015-03-30-01-42-16_0155",
+  "mat": "wood",
+  "single": false,
+  "n": 13,
+  "f1_gt": 0.929,
+  "f1_mm": 0.357,
+  "f1_pv": 0.571,
+  "f1_pp": 0.692,
+  "pred_gt": [
+   "wood",
+   "metal"
+  ],
+  "pred_mm": [
+   "paper",
+   "wood"
+  ],
+  "pred_pv": [
+   "paper",
+   "paper"
+  ],
+  "pred_pp": [
+   "wood",
+   "plastic"
+  ],
+  "gt_range": 19.0,
+  "r_mm": 0.19,
+  "r_pv": 0.14,
+  "r_pp": 0.63
+ },
+ {
+  "clip": "gh_2015-03-30-01-43-10_0000",
+  "mat": "cloth",
+  "single": true,
+  "n": 9,
+  "f1_gt": 0.857,
+  "f1_mm": 0.0,
+  "f1_pv": 0.0,
+  "f1_pp": 0.0,
+  "pred_gt": [
+   "cloth",
+   "drywall"
+  ],
+  "pred_mm": [
+   "paper",
+   "tile"
+  ],
+  "pred_pv": [
+   "paper",
+   "carpet"
+  ],
+  "pred_pp": [
+   "cloth",
+   "cloth"
+  ],
+  "gt_range": 25.1,
+  "r_mm": -0.19,
+  "r_pv": 0.57,
+  "r_pp": 0.26
+ },
+ {
+  "clip": "gh_2015-03-30-01-48-12_0135",
+  "mat": "paper",
+  "single": true,
+  "n": 15,
+  "f1_gt": 0.8,
+  "f1_mm": 0.0,
+  "f1_pv": 0.0,
+  "f1_pp": 0.828,
+  "pred_gt": [
+   "paper",
+   "plastic"
+  ],
+  "pred_mm": [
+   "paper",
+   "tile"
+  ],
+  "pred_pv": [
+   "plastic",
+   "paper"
+  ],
+  "pred_pp": [
+   "cloth",
+   "paper"
+  ],
+  "gt_range": 15.1,
+  "r_mm": 0.37,
+  "r_pv": 0.33,
+  "r_pp": -0.25
+ },
+ {
+  "clip": "gh_2015-03-30-01-49-27_0055",
+  "mat": "wood",
+  "single": true,
+  "n": 15,
+  "f1_gt": 1.0,
+  "f1_mm": 0.062,
+  "f1_pv": 0.121,
+  "f1_pp": 0.966,
+  "pred_gt": [
+   "plastic",
+   "plastic"
+  ],
+  "pred_mm": [
+   "paper",
+   "metal"
+  ],
+  "pred_pv": [
+   "paper",
+   "carpet"
+  ],
+  "pred_pp": [
+   "wood",
+   "metal"
+  ],
+  "gt_range": 15.7,
+  "r_mm": 0.6,
+  "r_pv": 0.47,
+  "r_pp": 0.32
+ },
+ {
+  "clip": "gh_2015-03-30-01-51-25_0105",
+  "mat": "cloth",
+  "single": true,
+  "n": 9,
+  "f1_gt": 0.783,
+  "f1_mm": 0.0,
+  "f1_pv": 0.0,
+  "f1_pp": 0.783,
+  "pred_gt": [
+   "cloth",
+   "cloth"
+  ],
+  "pred_mm": [
+   "carpet",
+   "carpet"
+  ],
+  "pred_pv": [
+   "carpet",
+   "carpet"
+  ],
+  "pred_pp": [
+   "cloth",
+   "cloth"
+  ],
+  "gt_range": 8.3,
+  "r_mm": -0.11,
+  "r_pv": -0.12,
+  "r_pp": -0.49
+ },
+ {
+  "clip": "gh_2015-03-30-01-52-44_0250",
+  "mat": "paper",
+  "single": false,
+  "n": 13,
+  "f1_gt": 0.963,
+  "f1_mm": 0.0,
+  "f1_pv": 0.0,
+  "f1_pp": 0.8,
+  "pred_gt": [
+   "paper",
+   "wood"
+  ],
+  "pred_mm": [
+   "paper",
+   "metal"
+  ],
+  "pred_pv": [
+   "paper",
+   "carpet"
+  ],
+  "pred_pp": [
+   "carpet",
+   "carpet"
+  ],
+  "gt_range": 23.7,
+  "r_mm": 0.45,
+  "r_pv": 0.54,
+  "r_pp": 0.13
+ },
+ {
+  "clip": "gh_2015-03-30-02-07-52_0005",
+  "mat": "wood",
+  "single": true,
+  "n": 12,
+  "f1_gt": 1.0,
+  "f1_mm": 0.0,
+  "f1_pv": 0.0,
+  "f1_pp": 0.846,
+  "pred_gt": [
+   "plastic",
+   "plastic"
+  ],
+  "pred_mm": [
+   "carpet",
+   "carpet"
+  ],
+  "pred_pv": [
+   "carpet",
+   "carpet"
+  ],
+  "pred_pp": [
+   "wood",
+   "metal"
+  ],
+  "gt_range": 9.6,
+  "r_mm": 0.64,
+  "r_pv": 0.72,
+  "r_pp": 0.73
+ },
+ {
+  "clip": "gh_2015-03-30-02-15-29_0120",
+  "mat": "plastic",
+  "single": false,
+  "n": 14,
+  "f1_gt": 0.903,
+  "f1_mm": 0.385,
+  "f1_pv": 0.348,
+  "f1_pp": 0.621,
+  "pred_gt": [
+   "plastic",
+   "metal"
+  ],
+  "pred_mm": [
+   "wood",
+   "metal"
+  ],
+  "pred_pv": [
+   "metal",
+   "metal"
+  ],
+  "pred_pp": [
+   "plastic",
+   "metal"
+  ],
+  "gt_range": 12.6,
+  "r_mm": -0.22,
+  "r_pv": -0.26,
+  "r_pp": 0.32
+ },
+ {
+  "clip": "gh_2015-03-30-02-19-26_0165",
+  "mat": "plastic",
+  "single": false,
+  "n": 12,
+  "f1_gt": 0.923,
+  "f1_mm": 0.857,
+  "f1_pv": 0.857,
+  "f1_pp": 0.923,
+  "pred_gt": [
+   "cloth",
+   "paper"
+  ],
+  "pred_mm": [
+   "metal",
+   "metal"
+  ],
+  "pred_pv": [
+   "metal",
+   "metal"
+  ],
+  "pred_pp": [
+   "plastic",
+   "plastic"
+  ],
+  "gt_range": 43.2,
+  "r_mm": 0.46,
+  "r_pv": 0.55,
+  "r_pp": 0.62
+ },
+ {
+  "clip": "gh_2015-03-31-00-14-48_0185",
+  "mat": "rock",
+  "single": true,
+  "n": 14,
+  "f1_gt": 0.889,
+  "f1_mm": 0.296,
+  "f1_pv": 0.19,
+  "f1_pp": 0.444,
+  "pred_gt": [
+   "rock",
+   "rock"
+  ],
+  "pred_mm": [
+   "dirt",
+   "tile"
+  ],
+  "pred_pv": [
+   "paper",
+   "tile"
+  ],
+  "pred_pp": [
+   "wood",
+   "tile"
+  ],
+  "gt_range": 17.1,
+  "r_mm": 0.66,
+  "r_pv": 0.86,
+  "r_pp": 0.79
+ },
+ {
+  "clip": "gh_2015-03-31-00-16-56_0165",
+  "mat": "tile",
+  "single": false,
+  "n": 14,
+  "f1_gt": 0.933,
+  "f1_mm": 0.462,
+  "f1_pv": 0.455,
+  "f1_pp": 0.741,
+  "pred_gt": [
+   "metal",
+   "metal"
+  ],
+  "pred_mm": [
+   "metal",
+   "metal"
+  ],
+  "pred_pv": [
+   "metal",
+   "metal"
+  ],
+  "pred_pp": [
+   "tile",
+   "tile"
+  ],
+  "gt_range": 11.1,
+  "r_mm": 0.45,
+  "r_pv": 0.34,
+  "r_pp": 0.58
+ },
+ {
+  "clip": "gh_2015-03-31-00-18-22_0205",
+  "mat": "wood",
+  "single": false,
+  "n": 14,
+  "f1_gt": 0.875,
+  "f1_mm": 0.0,
+  "f1_pv": 0.111,
+  "f1_pp": 0.357,
+  "pred_gt": [
+   "metal",
+   "metal"
+  ],
+  "pred_mm": [
+   "wood",
+   "metal"
+  ],
+  "pred_pv": [
+   "carpet",
+   "plastic"
+  ],
+  "pred_pp": [
+   "wood",
+   "metal"
+  ],
+  "gt_range": 16.3,
+  "r_mm": -0.48,
+  "r_pv": -0.28,
+  "r_pp": 0.02
+ },
+ {
+  "clip": "gh_2015-03-31-00-31-16_0150",
+  "mat": "rock",
+  "single": true,
+  "n": 15,
+  "f1_gt": 0.667,
+  "f1_mm": 0.32,
+  "f1_pv": 0.5,
+  "f1_pp": 0.533,
+  "pred_gt": [
+   "rock",
+   "rock"
+  ],
+  "pred_mm": [
+   "wood",
+   "metal"
+  ],
+  "pred_pv": [
+   "wood",
+   "metal"
+  ],
+  "pred_pp": [
+   "wood",
+   "rock"
+  ],
+  "gt_range": 24.7,
+  "r_mm": 0.53,
+  "r_pv": 0.66,
+  "r_pp": 0.8
+ },
+ {
+  "clip": "gh_2015-03-31-00-47-11_0050",
+  "mat": "glass",
+  "single": true,
+  "n": 12,
+  "f1_gt": 0.727,
+  "f1_mm": 0.48,
+  "f1_pv": 0.5,
+  "f1_pp": 0.333,
+  "pred_gt": [
+   "metal",
+   "glass"
+  ],
+  "pred_mm": [
+   "wood",
+   "metal"
+  ],
+  "pred_pv": [
+   "wood",
+   "metal"
+  ],
+  "pred_pp": [
+   "wood",
+   "tile"
+  ],
+  "gt_range": 12.0,
+  "r_mm": 0.44,
+  "r_pv": 0.51,
+  "r_pp": 0.01
+ },
+ {
+  "clip": "gh_2015-03-31-00-49-07_0035",
+  "mat": "tile",
+  "single": true,
+  "n": 12,
+  "f1_gt": 0.96,
+  "f1_mm": 0.0,
+  "f1_pv": 0.0,
+  "f1_pp": 0.69,
+  "pred_gt": [
+   "tile",
+   "tile"
+  ],
+  "pred_mm": [
+   "ceramic",
+   "plastic"
+  ],
+  "pred_pv": [
+   "metal",
+   "metal"
+  ],
+  "pred_pp": [
+   "tile",
+   "tile"
+  ],
+  "gt_range": 20.3,
+  "r_mm": 0.72,
+  "r_pv": 0.67,
+  "r_pp": 0.2
+ },
+ {
+  "clip": "gh_2015-03-31-00-55-32_0010",
+  "mat": "wood",
+  "single": false,
+  "n": 15,
+  "f1_gt": 0.938,
+  "f1_mm": 0.069,
+  "f1_pv": 0.074,
+  "f1_pp": 0.774,
+  "pred_gt": [
+   "metal",
+   "rock"
+  ],
+  "pred_mm": [
+   "carpet",
+   "carpet"
+  ],
+  "pred_pv": [
+   "carpet",
+   "carpet"
+  ],
+  "pred_pp": [
+   "wood",
+   "metal"
+  ],
+  "gt_range": 9.8,
+  "r_mm": 0.46,
+  "r_pv": 0.46,
+  "r_pp": 0.11
+ },
+ {
+  "clip": "gh_2015-03-31-01-25-11_0080",
+  "mat": "glass",
+  "single": true,
+  "n": 13,
+  "f1_gt": 1.0,
+  "f1_mm": 0.0,
+  "f1_pv": 0.0,
+  "f1_pp": 0.214,
+  "pred_gt": [
+   "glass",
+   "metal"
+  ],
+  "pred_mm": [
+   "ceramic",
+   "metal"
+  ],
+  "pred_pv": [
+   "carpet",
+   "carpet"
+  ],
+  "pred_pp": [
+   "wood",
+   "tile"
+  ],
+  "gt_range": 13.6,
+  "r_mm": -0.12,
+  "r_pv": -0.42,
+  "r_pp": 0.81
+ },
+ {
+  "clip": "gh_2015-03-31-01-55-05_0155",
+  "mat": "plastic-bag",
+  "single": false,
+  "n": 13,
+  "f1_gt": 0.846,
+  "f1_mm": 0.786,
+  "f1_pv": 0.71,
+  "f1_pp": 0.846,
+  "pred_gt": [
+   "plastic",
+   "paper"
+  ],
+  "pred_mm": [
+   "wood",
+   "tile"
+  ],
+  "pred_pv": [
+   "plastic",
+   "tile"
+  ],
+  "pred_pp": [
+   "paper",
+   "paper"
+  ],
+  "gt_range": 36.0,
+  "r_mm": 0.38,
+  "r_pv": 0.28,
+  "r_pp": 0.78
+ },
+ {
+  "clip": "gh_2015-03-31-02-11-31_0115",
+  "mat": "metal",
+  "single": true,
+  "n": 12,
+  "f1_gt": 1.0,
+  "f1_mm": 0.417,
+  "f1_pv": 0.1,
+  "f1_pp": 0.72,
+  "pred_gt": [
+   "metal",
+   "metal"
+  ],
+  "pred_mm": [
+   "metal",
+   "tile"
+  ],
+  "pred_pv": [
+   "carpet",
+   "metal"
+  ],
+  "pred_pp": [
+   "metal",
+   "metal"
+  ],
+  "gt_range": 11.9,
+  "r_mm": 0.65,
+  "r_pv": 0.63,
+  "r_pp": 0.64
+ },
+ {
+  "clip": "gh_2015-09-12-04-15-35-104_0245",
+  "mat": "cloth",
+  "single": true,
+  "n": 11,
+  "f1_gt": 1.0,
+  "f1_mm": 0.0,
+  "f1_pv": 0.0,
+  "f1_pp": 0.0,
+  "pred_gt": [
+   "cloth",
+   "cloth"
+  ],
+  "pred_mm": [
+   "paper",
+   "plastic"
+  ],
+  "pred_pv": [
+   "metal",
+   "plastic"
+  ],
+  "pred_pp": [
+   "cloth",
+   "plastic"
+  ],
+  "gt_range": 15.2,
+  "r_mm": 0.25,
+  "r_pv": 0.36,
+  "r_pp": 0.52
+ },
+ {
+  "clip": "gh_2015-09-12-04-15-35-1140_0005",
+  "mat": "metal",
+  "single": true,
+  "n": 11,
+  "f1_gt": 0.917,
+  "f1_mm": 0.0,
+  "f1_pv": 0.0,
+  "f1_pp": 0.167,
+  "pred_gt": [
+   "plastic",
+   "metal"
+  ],
+  "pred_mm": [
+   "metal",
+   "tile"
+  ],
+  "pred_pv": [
+   "metal",
+   "tile"
+  ],
+  "pred_pp": [
+   "wood",
+   "metal"
+  ],
+  "gt_range": 8.9,
+  "r_mm": 0.73,
+  "r_pv": 0.74,
+  "r_pp": 0.91
+ },
+ {
+  "clip": "gh_2015-09-12-04-15-35-174_0425",
+  "mat": "drywall",
+  "single": true,
+  "n": 11,
+  "f1_gt": 0.957,
+  "f1_mm": 0.5,
+  "f1_pv": 0.5,
+  "f1_pp": 0.727,
+  "pred_gt": [
+   "drywall",
+   "drywall"
+  ],
+  "pred_mm": [
+   "metal",
+   "plastic"
+  ],
+  "pred_pv": [
+   "wood",
+   "tile"
+  ],
+  "pred_pp": [
+   "wood",
+   "plastic"
+  ],
+  "gt_range": 9.8,
+  "r_mm": 0.64,
+  "r_pv": 0.58,
+  "r_pp": 0.71
+ },
+ {
+  "clip": "gh_2015-09-12-04-15-35-1_0070",
+  "mat": "cloth",
+  "single": true,
+  "n": 10,
+  "f1_gt": 1.0,
+  "f1_mm": 0.0,
+  "f1_pv": 0.0,
+  "f1_pp": 0.0,
+  "pred_gt": [
+   "cloth",
+   "plastic"
+  ],
+  "pred_mm": [
+   "plastic-bag",
+   "tile"
+  ],
+  "pred_pv": [
+   "plastic-bag",
+   "tile"
+  ],
+  "pred_pp": [
+   "cloth",
+   "plastic"
+  ],
+  "gt_range": 6.5,
+  "r_mm": 0.09,
+  "r_pv": 0.69,
+  "r_pp": 0.6
+ },
+ {
+  "clip": "gh_2015-09-12-04-15-35-265_0155",
+  "mat": "plastic",
+  "single": false,
+  "n": 12,
+  "f1_gt": 0.96,
+  "f1_mm": 0.154,
+  "f1_pv": 0.148,
+  "f1_pp": 0.64,
+  "pred_gt": [
+   "plastic",
+   "plastic"
+  ],
+  "pred_mm": [
+   "paper",
+   "paper"
+  ],
+  "pred_pv": [
+   "plastic-bag",
+   "plastic"
+  ],
+  "pred_pp": [
+   "plastic",
+   "plastic"
+  ],
+  "gt_range": 19.1,
+  "r_mm": -0.6,
+  "r_pv": -0.4,
+  "r_pp": -0.66
+ },
+ {
+  "clip": "gh_2015-09-12-04-15-35-433_0015",
+  "mat": "metal",
+  "single": false,
+  "n": 11,
+  "f1_gt": 1.0,
+  "f1_mm": 0.19,
+  "f1_pv": 0.1,
+  "f1_pp": 0.348,
+  "pred_gt": [
+   "paper",
+   "plastic"
+  ],
+  "pred_mm": [
+   "metal",
+   "metal"
+  ],
+  "pred_pv": [
+   "metal",
+   "metal"
+  ],
+  "pred_pp": [
+   "metal",
+   "metal"
+  ],
+  "gt_range": 15.8,
+  "r_mm": 0.48,
+  "r_pv": 0.59,
+  "r_pp": 0.7
+ },
+ {
+  "clip": "gh_2015-09-12-04-15-35-584_0075",
+  "mat": "plastic",
+  "single": true,
+  "n": 11,
+  "f1_gt": 0.957,
+  "f1_mm": 0.167,
+  "f1_pv": 0.174,
+  "f1_pp": 0.08,
+  "pred_gt": [
+   "plastic",
+   "plastic"
+  ],
+  "pred_mm": [
+   "wood",
+   "metal"
+  ],
+  "pred_pv": [
+   "paper",
+   "metal"
+  ],
+  "pred_pp": [
+   "plastic",
+   "plastic"
+  ],
+  "gt_range": 11.8,
+  "r_mm": -0.44,
+  "r_pv": -0.49,
+  "r_pp": -0.37
+ },
+ {
+  "clip": "gh_2015-09-12-04-15-35-813_0020",
+  "mat": "glass",
+  "single": true,
+  "n": 12,
+  "f1_gt": 0.96,
+  "f1_mm": 0.077,
+  "f1_pv": 0.061,
+  "f1_pp": 0.522,
+  "pred_gt": [
+   "glass",
+   "wood"
+  ],
+  "pred_mm": [
+   "wood",
+   "metal"
+  ],
+  "pred_pv": [
+   "wood",
+   "plastic"
+  ],
+  "pred_pp": [
+   "wood",
+   "metal"
+  ],
+  "gt_range": 15.9,
+  "r_mm": 0.37,
+  "r_pv": 0.57,
+  "r_pp": 0.36
+ },
+ {
+  "clip": "gh_2015-09-12-04-15-35-940_0065",
+  "mat": "plastic",
+  "single": false,
+  "n": 12,
+  "f1_gt": 0.889,
+  "f1_mm": 0.833,
+  "f1_pv": 0.462,
+  "f1_pp": 0.833,
+  "pred_gt": [
+   "plastic",
+   "plastic"
+  ],
+  "pred_mm": [
+   "plastic",
+   "tile"
+  ],
+  "pred_pv": [
+   "metal",
+   "metal"
+  ],
+  "pred_pp": [
+   "plastic",
+   "carpet"
+  ],
+  "gt_range": 13.9,
+  "r_mm": 0.93,
+  "r_pv": 0.93,
+  "r_pp": 0.91
+ },
+ {
+  "clip": "gh_2015-09-12-04-15-35-995_0035",
+  "mat": "wood",
+  "single": true,
+  "n": 14,
+  "f1_gt": 1.0,
+  "f1_mm": 0.211,
+  "f1_pv": 0.211,
+  "f1_pp": 0.414,
+  "pred_gt": [
+   "plastic",
+   "wood"
+  ],
+  "pred_mm": [
+   "wood",
+   "paper"
+  ],
+  "pred_pv": [
+   "wood",
+   "metal"
+  ],
+  "pred_pp": [
+   "wood",
+   "metal"
+  ],
+  "gt_range": 9.2,
+  "r_mm": 0.1,
+  "r_pv": 0.17,
+  "r_pp": 0.33
+ },
+ {
+  "clip": "gh_2015-09-12-04-38-02-726_0115",
+  "mat": "tile",
+  "single": false,
+  "n": 14,
+  "f1_gt": 1.0,
+  "f1_mm": 0.061,
+  "f1_pv": 0.0,
+  "f1_pp": 0.643,
+  "pred_gt": [
+   "tile",
+   "tile"
+  ],
+  "pred_mm": [
+   "metal",
+   "plastic"
+  ],
+  "pred_pv": [
+   "plastic-bag",
+   "plastic"
+  ],
+  "pred_pp": [
+   "wood",
+   "tile"
+  ],
+  "gt_range": 6.4,
+  "r_mm": 0.15,
+  "r_pv": -0.02,
+  "r_pp": 0.4
+ },
+ {
+  "clip": "gh_2015-09-12-04-38-02-78_0015",
+  "mat": "metal",
+  "single": true,
+  "n": 11,
+  "f1_gt": 1.0,
+  "f1_mm": 0.061,
+  "f1_pv": 0.0,
+  "f1_pp": 0.727,
+  "pred_gt": [
+   "tile",
+   "tile"
+  ],
+  "pred_mm": [
+   "wood",
+   "metal"
+  ],
+  "pred_pv": [
+   "metal",
+   "gravel"
+  ],
+  "pred_pp": [
+   "metal",
+   "metal"
+  ],
+  "gt_range": 6.4,
+  "r_mm": -0.25,
+  "r_pv": 0.08,
+  "r_pp": 0.03
+ },
+ {
+  "clip": "gh_2015-09-18-04-02-32-300_0130",
+  "mat": "metal",
+  "single": true,
+  "n": 12,
+  "f1_gt": 1.0,
+  "f1_mm": 0.087,
+  "f1_pv": 0.0,
+  "f1_pp": 0.48,
+  "pred_gt": [
+   "drywall",
+   "drywall"
+  ],
+  "pred_mm": [
+   "metal",
+   "metal"
+  ],
+  "pred_pv": [
+   "wood",
+   "metal"
+  ],
+  "pred_pp": [
+   "wood",
+   "metal"
+  ],
+  "gt_range": 16.4,
+  "r_mm": 0.47,
+  "r_pv": 0.29,
+  "r_pp": 0.13
+ },
+ {
+  "clip": "gh_2015-09-18-04-02-32-917_0275",
+  "mat": "metal",
+  "single": true,
+  "n": 13,
+  "f1_gt": 0.923,
+  "f1_mm": 0.333,
+  "f1_pv": 0.222,
+  "f1_pp": 0.417,
+  "pred_gt": [
+   "metal",
+   "metal"
+  ],
+  "pred_mm": [
+   "ceramic",
+   "metal"
+  ],
+  "pred_pv": [
+   "carpet",
+   "metal"
+  ],
+  "pred_pp": [
+   "tile",
+   "metal"
+  ],
+  "gt_range": 12.2,
+  "r_mm": 0.1,
+  "r_pv": 0.22,
+  "r_pp": -0.3
+ },
+ {
+  "clip": "gh_2015-09-18-04-24-32-123_0055",
+  "mat": "plastic",
+  "single": true,
+  "n": 19,
+  "f1_gt": 0.75,
+  "f1_mm": 0.111,
+  "f1_pv": 0.051,
+  "f1_pp": 0.387,
+  "pred_gt": [
+   "plastic",
+   "metal"
+  ],
+  "pred_mm": [
+   "metal",
+   "tile"
+  ],
+  "pred_pv": [
+   "metal",
+   "tile"
+  ],
+  "pred_pp": [
+   "metal",
+   "plastic"
+  ],
+  "gt_range": 21.9,
+  "r_mm": 0.7,
+  "r_pv": 0.77,
+  "r_pp": 0.75
+ },
+ {
+  "clip": "gh_2015-09-18-04-24-32-3_0590",
+  "mat": "metal",
+  "single": false,
+  "n": 15,
+  "f1_gt": 1.0,
+  "f1_mm": 0.062,
+  "f1_pv": 0.129,
+  "f1_pp": 0.133,
+  "pred_gt": [
+   "glass",
+   "metal"
+  ],
+  "pred_mm": [
+   "carpet",
+   "carpet"
+  ],
+  "pred_pv": [
+   "carpet",
+   "carpet"
+  ],
+  "pred_pp": [
+   "metal",
+   "metal"
+  ],
+  "gt_range": 16.3,
+  "r_mm": 0.64,
+  "r_pv": 0.7,
+  "r_pp": 0.73
+ },
+ {
+  "clip": "gh_2015-09-18-04-36-35-1139_0150",
+  "mat": "metal",
+  "single": true,
+  "n": 14,
+  "f1_gt": 0.966,
+  "f1_mm": 0.133,
+  "f1_pv": 0.19,
+  "f1_pp": 0.714,
+  "pred_gt": [
+   "metal",
+   "metal"
+  ],
+  "pred_mm": [
+   "metal",
+   "tile"
+  ],
+  "pred_pv": [
+   "carpet",
+   "metal"
+  ],
+  "pred_pp": [
+   "plastic",
+   "metal"
+  ],
+  "gt_range": 11.3,
+  "r_mm": -0.29,
+  "r_pv": 0.31,
+  "r_pp": 0.77
+ },
+ {
+  "clip": "gh_2015-09-18-04-36-35-362_0005",
+  "mat": "cloth",
+  "single": true,
+  "n": 14,
+  "f1_gt": 0.903,
+  "f1_mm": 0.828,
+  "f1_pv": 0.214,
+  "f1_pp": 0.357,
+  "pred_gt": [
+   "cloth",
+   "plastic"
+  ],
+  "pred_mm": [
+   "carpet",
+   "tile"
+  ],
+  "pred_pv": [
+   "carpet",
+   "tile"
+  ],
+  "pred_pp": [
+   "cloth",
+   "cloth"
+  ],
+  "gt_range": 13.2,
+  "r_mm": -0.11,
+  "r_pv": 0.16,
+  "r_pp": 0.56
+ },
+ {
+  "clip": "gh_2015-09-18-04-36-35-994_0295",
+  "mat": "metal",
+  "single": true,
+  "n": 17,
+  "f1_gt": 1.0,
+  "f1_mm": 0.108,
+  "f1_pv": 0.121,
+  "f1_pp": 0.108,
+  "pred_gt": [
+   "metal",
+   "metal"
+  ],
+  "pred_mm": [
+   "metal",
+   "metal"
+  ],
+  "pred_pv": [
+   "metal",
+   "metal"
+  ],
+  "pred_pp": [
+   "metal",
+   "metal"
+  ],
+  "gt_range": 10.7,
+  "r_mm": 0.33,
+  "r_pv": 0.35,
+  "r_pp": 0.4
+ },
+ {
+  "clip": "gh_2015-09-23-15-20-31-1_0005",
+  "mat": "dirt",
+  "single": true,
+  "n": 15,
+  "f1_gt": 0.882,
+  "f1_mm": 0.056,
+  "f1_pv": 0.054,
+  "f1_pp": 0.686,
+  "pred_gt": [
+   "leaf",
+   "leaf"
+  ],
+  "pred_mm": [
+   "wood",
+   "tile"
+  ],
+  "pred_pv": [
+   "wood",
+   "tile"
+  ],
+  "pred_pp": [
+   "wood",
+   "dirt"
+  ],
+  "gt_range": 9.2,
+  "r_mm": 0.4,
+  "r_pv": 0.23,
+  "r_pp": 0.44
+ },
+ {
+  "clip": "gh_2015-09-23-15-20-31-666_0015",
+  "mat": "gravel",
+  "single": false,
+  "n": 19,
+  "f1_gt": 0.711,
+  "f1_mm": 0.0,
+  "f1_pv": 0.053,
+  "f1_pp": 0.48,
+  "pred_gt": [
+   "gravel",
+   "dirt"
+  ],
+  "pred_mm": [
+   "drywall",
+   "wood"
+  ],
+  "pred_pv": [
+   "drywall",
+   "metal"
+  ],
+  "pred_pp": [
+   "dirt",
+   "rock"
+  ],
+  "gt_range": 33.0,
+  "r_mm": 0.71,
+  "r_pv": 0.68,
+  "r_pp": 0.26
+ },
+ {
+  "clip": "gh_2015-09-23-15-20-31-803_0005",
+  "mat": "rock",
+  "single": false,
+  "n": 18,
+  "f1_gt": 0.762,
+  "f1_mm": 0.0,
+  "f1_pv": 0.05,
+  "f1_pp": 0.895,
+  "pred_gt": [
+   "rock",
+   "rock"
+  ],
+  "pred_mm": [
+   "metal",
+   "tile"
+  ],
+  "pred_pv": [
+   "wood",
+   "tile"
+  ],
+  "pred_pp": [
+   "wood",
+   "rock"
+  ],
+  "gt_range": 13.5,
+  "r_mm": 0.48,
+  "r_pv": 0.6,
+  "r_pp": 0.37
+ },
+ {
+  "clip": "gh_2015-09-23-15-41-10-1052_0165",
+  "mat": "rock",
+  "single": false,
+  "n": 22,
+  "f1_gt": 0.875,
+  "f1_mm": 0.0,
+  "f1_pv": 0.044,
+  "f1_pp": 0.818,
+  "pred_gt": [
+   "wood",
+   "leaf"
+  ],
+  "pred_mm": [
+   "drywall",
+   "carpet"
+  ],
+  "pred_pv": [
+   "wood",
+   "metal"
+  ],
+  "pred_pp": [
+   "rock",
+   "rock"
+  ],
+  "gt_range": 22.5,
+  "r_mm": 0.45,
+  "r_pv": 0.26,
+  "r_pp": 0.47
+ },
+ {
+  "clip": "gh_2015-09-23-15-41-10-1133_0010",
+  "mat": "rock",
+  "single": false,
+  "n": 19,
+  "f1_gt": 0.731,
+  "f1_mm": 0.051,
+  "f1_pv": 0.05,
+  "f1_pp": 1.0,
+  "pred_gt": [
+   "leaf",
+   "leaf"
+  ],
+  "pred_mm": [
+   "wood",
+   "wood"
+  ],
+  "pred_pv": [
+   "wood",
+   "tile"
+  ],
+  "pred_pp": [
+   "wood",
+   "rock"
+  ],
+  "gt_range": 13.4,
+  "r_mm": -0.04,
+  "r_pv": -0.16,
+  "r_pp": 0.19
+ },
+ {
+  "clip": "gh_2015-09-23-15-41-10-1209_0010",
+  "mat": "wood",
+  "single": false,
+  "n": 20,
+  "f1_gt": 0.69,
+  "f1_mm": 0.0,
+  "f1_pv": 0.0,
+  "f1_pp": 0.776,
+  "pred_gt": [
+   "leaf",
+   "plastic"
+  ],
+  "pred_mm": [
+   "plastic",
+   "tile"
+  ],
+  "pred_pv": [
+   "plastic",
+   "tile"
+  ],
+  "pred_pp": [
+   "wood",
+   "paper"
+  ],
+  "gt_range": 29.1,
+  "r_mm": -0.02,
+  "r_pv": 0.04,
+  "r_pp": -0.29
+ },
+ {
+  "clip": "gh_2015-09-23-15-41-10-1462_0155",
+  "mat": "wood",
+  "single": true,
+  "n": 22,
+  "f1_gt": 0.978,
+  "f1_mm": 0.355,
+  "f1_pv": 0.548,
+  "f1_pp": 1.0,
+  "pred_gt": [
+   "wood",
+   "plastic"
+  ],
+  "pred_mm": [
+   "wood",
+   "rock"
+  ],
+  "pred_pv": [
+   "dirt",
+   "carpet"
+  ],
+  "pred_pp": [
+   "wood",
+   "rock"
+  ],
+  "gt_range": 7.0,
+  "r_mm": 0.18,
+  "r_pv": 0.34,
+  "r_pp": 0.02
+ },
+ {
+  "clip": "gh_2015-09-23-15-41-10-1594_0105",
+  "mat": "rock",
+  "single": false,
+  "n": 21,
+  "f1_gt": 0.784,
+  "f1_mm": 0.056,
+  "f1_pv": 0.05,
+  "f1_pp": 0.39,
+  "pred_gt": [
+   "dirt",
+   "dirt"
+  ],
+  "pred_mm": [
+   "wood",
+   "leaf"
+  ],
+  "pred_pv": [
+   "cloth",
+   "metal"
+  ],
+  "pred_pp": [
+   "grass",
+   "paper"
+  ],
+  "gt_range": 40.8,
+  "r_mm": 0.27,
+  "r_pv": 0.17,
+  "r_pp": 0.14
+ },
+ {
+  "clip": "gh_2015-09-23-15-41-10-1651_0125",
+  "mat": "grass",
+  "single": false,
+  "n": 23,
+  "f1_gt": 0.979,
+  "f1_mm": 0.577,
+  "f1_pv": 0.538,
+  "f1_pp": 0.667,
+  "pred_gt": [
+   "dirt",
+   "dirt"
+  ],
+  "pred_mm": [
+   "wood",
+   "wood"
+  ],
+  "pred_pv": [
+   "dirt",
+   "wood"
+  ],
+  "pred_pp": [
+   "cloth",
+   "paper"
+  ],
+  "gt_range": 23.1,
+  "r_mm": -0.17,
+  "r_pv": -0.14,
+  "r_pp": -0.35
+ },
+ {
+  "clip": "gh_2015-09-23-15-41-10-1_0005",
+  "mat": "gravel",
+  "single": false,
+  "n": 17,
+  "f1_gt": 0.667,
+  "f1_mm": 0.114,
+  "f1_pv": 0.244,
+  "f1_pp": 0.558,
+  "pred_gt": [
+   "wood",
+   "dirt"
+  ],
+  "pred_mm": [
+   "leaf",
+   "metal"
+  ],
+  "pred_pv": [
+   "plastic-bag",
+   "metal"
+  ],
+  "pred_pp": [
+   "dirt",
+   "rock"
+  ],
+  "gt_range": 7.8,
+  "r_mm": 0.26,
+  "r_pv": 0.15,
+  "r_pp": 0.28
+ },
+ {
+  "clip": "gh_2015-09-23-15-41-10-397_0090",
+  "mat": "gravel",
+  "single": false,
+  "n": 19,
+  "f1_gt": 0.809,
+  "f1_mm": 0.095,
+  "f1_pv": 0.409,
+  "f1_pp": 0.708,
+  "pred_gt": [
+   "dirt",
+   "rock"
+  ],
+  "pred_mm": [
+   "metal",
+   "rock"
+  ],
+  "pred_pv": [
+   "metal",
+   "rock"
+  ],
+  "pred_pp": [
+   "wood",
+   "rock"
+  ],
+  "gt_range": 12.2,
+  "r_mm": 0.48,
+  "r_pv": 0.53,
+  "r_pp": -0.27
+ },
+ {
+  "clip": "gh_2015-09-23-15-41-10-638_0005",
+  "mat": "leaf",
+  "single": true,
+  "n": 13,
+  "f1_gt": 0.743,
+  "f1_mm": 0.0,
+  "f1_pv": 0.0,
+  "f1_pp": 0.897,
+  "pred_gt": [
+   "plastic-bag",
+   "grass"
+  ],
+  "pred_mm": [
+   "wood",
+   "tile"
+  ],
+  "pred_pv": [
+   "cloth",
+   "metal"
+  ],
+  "pred_pp": [
+   "carpet",
+   "plastic"
+  ],
+  "gt_range": 12.4,
+  "r_mm": 0.33,
+  "r_pv": 0.22,
+  "r_pp": 0.07
+ },
+ {
+  "clip": "gh_2015-09-23-15-41-10-69_0130",
+  "mat": "leaf",
+  "single": false,
+  "n": 19,
+  "f1_gt": 0.561,
+  "f1_mm": 0.129,
+  "f1_pv": 0.125,
+  "f1_pp": 0.757,
+  "pred_gt": [
+   "leaf",
+   "leaf"
+  ],
+  "pred_mm": [
+   "drywall",
+   "metal"
+  ],
+  "pred_pv": [
+   "wood",
+   "metal"
+  ],
+  "pred_pp": [
+   "wood",
+   "plastic"
+  ],
+  "gt_range": 17.1,
+  "r_mm": 0.31,
+  "r_pv": 0.23,
+  "r_pp": -0.08
+ },
+ {
+  "clip": "gh_2015-09-23-15-41-10-946_0140",
+  "mat": "dirt",
+  "single": false,
+  "n": 20,
+  "f1_gt": 0.809,
+  "f1_mm": 0.047,
+  "f1_pv": 0.047,
+  "f1_pp": 0.864,
+  "pred_gt": [
+   "dirt",
+   "dirt"
+  ],
+  "pred_mm": [
+   "drywall",
+   "metal"
+  ],
+  "pred_pv": [
+   "wood",
+   "carpet"
+  ],
+  "pred_pp": [
+   "dirt",
+   "dirt"
+  ],
+  "gt_range": 14.4,
+  "r_mm": 0.1,
+  "r_pv": 0.19,
+  "r_pp": 0.02
+ },
+ {
+  "clip": "gh_2015-09-23-16-13-51-173_0055",
+  "mat": "leaf",
+  "single": false,
+  "n": 25,
+  "f1_gt": 0.943,
+  "f1_mm": 0.136,
+  "f1_pv": 0.323,
+  "f1_pp": 0.741,
+  "pred_gt": [
+   "rock",
+   "leaf"
+  ],
+  "pred_mm": [
+   "grass",
+   "carpet"
+  ],
+  "pred_pv": [
+   "drywall",
+   "plastic"
+  ],
+  "pred_pp": [
+   "wood",
+   "wood"
+  ],
+  "gt_range": 15.9,
+  "r_mm": -0.35,
+  "r_pv": -0.45,
+  "r_pp": -0.12
+ },
+ {
+  "clip": "gh_2015-09-23-16-13-51-1_0260",
+  "mat": "leaf",
+  "single": false,
+  "n": 24,
+  "f1_gt": 0.857,
+  "f1_mm": 0.035,
+  "f1_pv": 0.031,
+  "f1_pp": 0.118,
+  "pred_gt": [
+   "leaf",
+   "leaf"
+  ],
+  "pred_mm": [
+   "leaf",
+   "tile"
+  ],
+  "pred_pv": [
+   "leaf",
+   "tile"
+  ],
+  "pred_pp": [
+   "wood",
+   "plastic"
+  ],
+  "gt_range": 16.3,
+  "r_mm": 0.08,
+  "r_pv": -0.1,
+  "r_pp": 0.02
+ },
+ {
+  "clip": "gh_2015-09-23-16-33-45-272_0050",
+  "mat": "rock",
+  "single": false,
+  "n": 23,
+  "f1_gt": 0.979,
+  "f1_mm": 0.0,
+  "f1_pv": 0.0,
+  "f1_pp": 0.955,
+  "pred_gt": [
+   "rock",
+   "rock"
+  ],
+  "pred_mm": [
+   "carpet",
+   "carpet"
+  ],
+  "pred_pv": [
+   "carpet",
+   "carpet"
+  ],
+  "pred_pp": [
+   "rock",
+   "rock"
+  ],
+  "gt_range": 27.6,
+  "r_mm": -0.02,
+  "r_pv": 0.02,
+  "r_pp": 0.04
+ },
+ {
+  "clip": "gh_2015-09-23-16-33-45-338_0230",
+  "mat": "rock",
+  "single": false,
+  "n": 23,
+  "f1_gt": 0.92,
+  "f1_mm": 0.167,
+  "f1_pv": 0.163,
+  "f1_pp": 0.681,
+  "pred_gt": [
+   "grass",
+   "dirt"
+  ],
+  "pred_mm": [
+   "carpet",
+   "tile"
+  ],
+  "pred_pv": [
+   "carpet",
+   "metal"
+  ],
+  "pred_pp": [
+   "rock",
+   "rock"
+  ],
+  "gt_range": 23.5,
+  "r_mm": -0.22,
+  "r_pv": -0.27,
+  "r_pp": -0.16
+ },
+ {
+  "clip": "gh_2015-09-23-16-33-45-408_0115",
+  "mat": "dirt",
+  "single": false,
+  "n": 23,
+  "f1_gt": 1.0,
+  "f1_mm": 0.298,
+  "f1_pv": 0.417,
+  "f1_pp": 0.868,
+  "pred_gt": [
+   "grass",
+   "wood"
+  ],
+  "pred_mm": [
+   "wood",
+   "rock"
+  ],
+  "pred_pv": [
+   "metal",
+   "metal"
+  ],
+  "pred_pp": [
+   "dirt",
+   "rock"
+  ],
+  "gt_range": 15.2,
+  "r_mm": -0.01,
+  "r_pv": -0.45,
+  "r_pp": -0.43
+ },
+ {
+  "clip": "gh_2015-09-24-14-41-06-174_0265",
+  "mat": "dirt",
+  "single": false,
+  "n": 19,
+  "f1_gt": 0.792,
+  "f1_mm": 0.0,
+  "f1_pv": 0.0,
+  "f1_pp": 0.923,
+  "pred_gt": [
+   "leaf",
+   "leaf"
+  ],
+  "pred_mm": [
+   "drywall",
+   "tile"
+  ],
+  "pred_pv": [
+   "carpet",
+   "metal"
+  ],
+  "pred_pp": [
+   "dirt",
+   "dirt"
+  ],
+  "gt_range": 17.8,
+  "r_mm": 0.12,
+  "r_pv": 0.04,
+  "r_pp": 0.03
+ },
+ {
+  "clip": "gh_2015-09-24-14-41-06-753_0095",
+  "mat": "rock",
+  "single": false,
+  "n": 20,
+  "f1_gt": 0.909,
+  "f1_mm": 0.136,
+  "f1_pv": 0.093,
+  "f1_pp": 0.976,
+  "pred_gt": [
+   "wood",
+   "dirt"
+  ],
+  "pred_mm": [
+   "wood",
+   "wood"
+  ],
+  "pred_pv": [
+   "carpet",
+   "carpet"
+  ],
+  "pred_pp": [
+   "wood",
+   "rock"
+  ],
+  "gt_range": 19.6,
+  "r_mm": -0.38,
+  "r_pv": -0.35,
+  "r_pp": 0.11
+ },
+ {
+  "clip": "gh_2015-09-24-14-41-06-79_0110",
+  "mat": "rock",
+  "single": true,
+  "n": 19,
+  "f1_gt": 0.95,
+  "f1_mm": 0.923,
+  "f1_pv": 0.769,
+  "f1_pp": 1.0,
+  "pred_gt": [
+   "rock",
+   "rock"
+  ],
+  "pred_mm": [
+   "drywall",
+   "metal"
+  ],
+  "pred_pv": [
+   "carpet",
+   "metal"
+  ],
+  "pred_pp": [
+   "rock",
+   "rock"
+  ],
+  "gt_range": 11.4,
+  "r_mm": -0.03,
+  "r_pv": 0.03,
+  "r_pp": -0.2
+ },
+ {
+  "clip": "gh_2015-09-24-14-56-05-123_0045",
+  "mat": "leaf",
+  "single": false,
+  "n": 18,
+  "f1_gt": 0.78,
+  "f1_mm": 0.0,
+  "f1_pv": 0.0,
+  "f1_pp": 0.368,
+  "pred_gt": [
+   "grass",
+   "dirt"
+  ],
+  "pred_mm": [
+   "drywall",
+   "rock"
+  ],
+  "pred_pv": [
+   "dirt",
+   "wood"
+  ],
+  "pred_pp": [
+   "wood",
+   "wood"
+  ],
+  "gt_range": 29.7,
+  "r_mm": -0.7,
+  "r_pv": -0.7,
+  "r_pp": -0.78
+ },
+ {
+  "clip": "gh_2015-09-24-14-56-05-1_0120",
+  "mat": "dirt",
+  "single": false,
+  "n": 21,
+  "f1_gt": 0.933,
+  "f1_mm": 0.045,
+  "f1_pv": 0.047,
+  "f1_pp": 0.955,
+  "pred_gt": [
+   "dirt",
+   "wood"
+  ],
+  "pred_mm": [
+   "metal",
+   "metal"
+  ],
+  "pred_pv": [
+   "wood",
+   "metal"
+  ],
+  "pred_pp": [
+   "dirt",
+   "rock"
+  ],
+  "gt_range": 21.5,
+  "r_mm": -0.3,
+  "r_pv": 0.05,
+  "r_pp": 0.34
+ },
+ {
+  "clip": "gh_2015-09-24-15-15-10-695_0065",
+  "mat": "rock",
+  "single": false,
+  "n": 19,
+  "f1_gt": 0.791,
+  "f1_mm": 0.0,
+  "f1_pv": 0.0,
+  "f1_pp": 0.889,
+  "pred_gt": [
+   "rock",
+   "leaf"
+  ],
+  "pred_mm": [
+   "wood",
+   "metal"
+  ],
+  "pred_pv": [
+   "drywall",
+   "metal"
+  ],
+  "pred_pp": [
+   "wood",
+   "rock"
+  ],
+  "gt_range": 23.1,
+  "r_mm": 0.82,
+  "r_pv": 0.87,
+  "r_pp": 0.17
+ },
+ {
+  "clip": "gh_2015-09-24-15-15-10-85_0235",
+  "mat": "wood",
+  "single": false,
+  "n": 17,
+  "f1_gt": 0.78,
+  "f1_mm": 0.4,
+  "f1_pv": 0.364,
+  "f1_pp": 0.615,
+  "pred_gt": [
+   "dirt",
+   "dirt"
+  ],
+  "pred_mm": [
+   "wood",
+   "plastic"
+  ],
+  "pred_pv": [
+   "plastic",
+   "plastic"
+  ],
+  "pred_pp": [
+   "wood",
+   "paper"
+  ],
+  "gt_range": 20.6,
+  "r_mm": -0.38,
+  "r_pv": -0.44,
+  "r_pp": 0.1
+ },
+ {
+  "clip": "gh_2015-09-24-15-32-09-415_0110",
+  "mat": "dirt",
+  "single": false,
+  "n": 19,
+  "f1_gt": 0.783,
+  "f1_mm": 0.053,
+  "f1_pv": 0.105,
+  "f1_pp": 0.273,
+  "pred_gt": [
+   "gravel",
+   "gravel"
+  ],
+  "pred_mm": [
+   "wood",
+   "metal"
+  ],
+  "pred_pv": [
+   "wood",
+   "metal"
+  ],
+  "pred_pp": [
+   "dirt",
+   "rock"
+  ],
+  "gt_range": 29.0,
+  "r_mm": 0.11,
+  "r_pv": 0.2,
+  "r_pp": 0.53
+ },
+ {
+  "clip": "gh_2015-09-24-15-32-09-485_0090",
+  "mat": "dirt",
+  "single": true,
+  "n": 20,
+  "f1_gt": 0.816,
+  "f1_mm": 0.0,
+  "f1_pv": 0.0,
+  "f1_pp": 0.174,
+  "pred_gt": [
+   "dirt",
+   "dirt"
+  ],
+  "pred_mm": [
+   "dirt",
+   "wood"
+  ],
+  "pred_pv": [
+   "dirt",
+   "carpet"
+  ],
+  "pred_pp": [
+   "dirt",
+   "paper"
+  ],
+  "gt_range": 20.1,
+  "r_mm": 0.68,
+  "r_pv": 0.7,
+  "r_pp": 0.71
+ },
+ {
+  "clip": "gh_2015-09-24-15-43-24-742_0125",
+  "mat": "wood",
+  "single": false,
+  "n": 20,
+  "f1_gt": 0.889,
+  "f1_mm": 0.9,
+  "f1_pv": 0.9,
+  "f1_pp": 0.976,
+  "pred_gt": [
+   "dirt",
+   "dirt"
+  ],
+  "pred_mm": [
+   "metal",
+   "rock"
+  ],
+  "pred_pv": [
+   "metal",
+   "metal"
+  ],
+  "pred_pp": [
+   "wood",
+   "wood"
+  ],
+  "gt_range": 13.9,
+  "r_mm": -0.21,
+  "r_pv": -0.1,
+  "r_pp": -0.36
+ },
+ {
+  "clip": "gh_2015-09-24-16-38-42-1259_0140",
+  "mat": "dirt",
+  "single": false,
+  "n": 18,
+  "f1_gt": 0.9,
+  "f1_mm": 1.0,
+  "f1_pv": 1.0,
+  "f1_pp": 0.923,
+  "pred_gt": [
+   "grass",
+   "grass"
+  ],
+  "pred_mm": [
+   "wood",
+   "metal"
+  ],
+  "pred_pv": [
+   "metal",
+   "metal"
+  ],
+  "pred_pp": [
+   "wood",
+   "paper"
+  ],
+  "gt_range": 22.1,
+  "r_mm": -0.56,
+  "r_pv": -0.61,
+  "r_pp": -0.53
+ },
+ {
+  "clip": "gh_2015-09-24-16-38-42-1583_0045",
+  "mat": "rock",
+  "single": true,
+  "n": 18,
+  "f1_gt": 1.0,
+  "f1_mm": 0.444,
+  "f1_pv": 0.0,
+  "f1_pp": 0.865,
+  "pred_gt": [
+   "rock",
+   "rock"
+  ],
+  "pred_mm": [
+   "wood",
+   "metal"
+  ],
+  "pred_pv": [
+   "metal",
+   "metal"
+  ],
+  "pred_pp": [
+   "rock",
+   "rock"
+  ],
+  "gt_range": 6.1,
+  "r_mm": 0.35,
+  "r_pv": 0.27,
+  "r_pp": 0.28
+ },
+ {
+  "clip": "gh_2015-09-24-16-38-42-1_0085",
+  "mat": "leaf",
+  "single": true,
+  "n": 17,
+  "f1_gt": 0.653,
+  "f1_mm": 0.114,
+  "f1_pv": 0.167,
+  "f1_pp": 0.684,
+  "pred_gt": [
+   "grass",
+   "leaf"
+  ],
+  "pred_mm": [
+   "wood",
+   "wood"
+  ],
+  "pred_pv": [
+   "metal",
+   "wood"
+  ],
+  "pred_pp": [
+   "grass",
+   "plastic"
+  ],
+  "gt_range": 17.6,
+  "r_mm": 0.09,
+  "r_pv": 0.15,
+  "r_pp": 0.29
+ },
+ {
+  "clip": "gh_2015-09-24-16-38-42-322_0105",
+  "mat": "water",
+  "single": false,
+  "n": 16,
+  "f1_gt": 0.732,
+  "f1_mm": 0.069,
+  "f1_pv": 0.118,
+  "f1_pp": 0.424,
+  "pred_gt": [
+   "rock",
+   "plastic"
+  ],
+  "pred_mm": [
+   "water",
+   "wood"
+  ],
+  "pred_pv": [
+   "water",
+   "wood"
+  ],
+  "pred_pp": [
+   "water",
+   "dirt"
+  ],
+  "gt_range": 31.6,
+  "r_mm": 0.36,
+  "r_pv": 0.15,
+  "r_pp": 0.52
+ },
+ {
+  "clip": "gh_2015-09-24-16-38-42-820_0005",
+  "mat": "rock",
+  "single": false,
+  "n": 15,
+  "f1_gt": 0.732,
+  "f1_mm": 0.6,
+  "f1_pv": 0.216,
+  "f1_pp": 0.625,
+  "pred_gt": [
+   "rock",
+   "dirt"
+  ],
+  "pred_mm": [
+   "wood",
+   "tile"
+  ],
+  "pred_pv": [
+   "metal",
+   "rock"
+  ],
+  "pred_pp": [
+   "dirt",
+   "rock"
+  ],
+  "gt_range": 11.2,
+  "r_mm": 0.45,
+  "r_pv": 0.34,
+  "r_pp": 0.22
+ },
+ {
+  "clip": "gh_2015-09-24-16-38-42-976_0095",
+  "mat": "wood",
+  "single": false,
+  "n": 18,
+  "f1_gt": 0.872,
+  "f1_mm": 0.914,
+  "f1_pv": 0.914,
+  "f1_pp": 0.895,
+  "pred_gt": [
+   "wood",
+   "grass"
+  ],
+  "pred_mm": [
+   "dirt",
+   "wood"
+  ],
+  "pred_pv": [
+   "carpet",
+   "carpet"
+  ],
+  "pred_pp": [
+   "wood",
+   "rock"
+  ],
+  "gt_range": 17.5,
+  "r_mm": 0.31,
+  "r_pv": 0.45,
+  "r_pp": -0.34
+ },
+ {
+  "clip": "gh_2015-09-27-22-17-15-271_0070",
+  "mat": "plastic",
+  "single": true,
+  "n": 13,
+  "f1_gt": 0.96,
+  "f1_mm": 0.16,
+  "f1_pv": 0.154,
+  "f1_pp": 0.48,
+  "pred_gt": [
+   "plastic",
+   "drywall"
+  ],
+  "pred_mm": [
+   "plastic",
+   "tile"
+  ],
+  "pred_pv": [
+   "plastic",
+   "tile"
+  ],
+  "pred_pp": [
+   "plastic",
+   "metal"
+  ],
+  "gt_range": 6.8,
+  "r_mm": 0.78,
+  "r_pv": 0.05,
+  "r_pp": 0.8
+ },
+ {
+  "clip": "gh_2015-09-27-22-17-15-98_0245",
+  "mat": "wood",
+  "single": false,
+  "n": 19,
+  "f1_gt": 1.0,
+  "f1_mm": 0.0,
+  "f1_pv": 0.0,
+  "f1_pp": 0.0,
+  "pred_gt": [
+   "paper",
+   "drywall"
+  ],
+  "pred_mm": [
+   "wood",
+   "carpet"
+  ],
+  "pred_pv": [
+   "carpet",
+   "metal"
+  ],
+  "pred_pp": [
+   "wood",
+   "carpet"
+  ],
+  "gt_range": 24.4,
+  "r_mm": -0.32,
+  "r_pv": -0.33,
+  "r_pp": -0.14
+ },
+ {
+  "clip": "gh_2015-09-27-22-34-03-202_0010",
+  "mat": "metal",
+  "single": true,
+  "n": 15,
+  "f1_gt": 0.966,
+  "f1_mm": 0.069,
+  "f1_pv": 0.065,
+  "f1_pp": 0.467,
+  "pred_gt": [
+   "wood",
+   "plastic"
+  ],
+  "pred_mm": [
+   "carpet",
+   "metal"
+  ],
+  "pred_pv": [
+   "carpet",
+   "metal"
+  ],
+  "pred_pp": [
+   "metal",
+   "metal"
+  ],
+  "gt_range": 5.3,
+  "r_mm": 0.39,
+  "r_pv": -0.04,
+  "r_pp": 0.27
+ },
+ {
+  "clip": "gh_2015-09-27-22-43-25-1_0020",
+  "mat": "paper",
+  "single": true,
+  "n": 14,
+  "f1_gt": 1.0,
+  "f1_mm": 0.08,
+  "f1_pv": 0.077,
+  "f1_pp": 0.138,
+  "pred_gt": [
+   "paper",
+   "plastic"
+  ],
+  "pred_mm": [
+   "wood",
+   "tile"
+  ],
+  "pred_pv": [
+   "wood",
+   "tile"
+  ],
+  "pred_pp": [
+   "paper",
+   "paper"
+  ],
+  "gt_range": 11.7,
+  "r_mm": 0.16,
+  "r_pv": 0.06,
+  "r_pp": 0.12
+ },
+ {
+  "clip": "gh_2015-09-27-22-43-25-227_0285",
+  "mat": "wood",
+  "single": true,
+  "n": 14,
+  "f1_gt": 0.966,
+  "f1_mm": 0.0,
+  "f1_pv": 0.0,
+  "f1_pp": 0.6,
+  "pred_gt": [
+   "wood",
+   "drywall"
+  ],
+  "pred_mm": [
+   "carpet",
+   "carpet"
+  ],
+  "pred_pv": [
+   "carpet",
+   "carpet"
+  ],
+  "pred_pp": [
+   "wood",
+   "metal"
+  ],
+  "gt_range": 10.3,
+  "r_mm": 0.38,
+  "r_pv": 0.49,
+  "r_pp": 0.34
+ },
+ {
+  "clip": "gh_2015-09-27-22-43-25-67_0255",
+  "mat": "wood",
+  "single": true,
+  "n": 15,
+  "f1_gt": 1.0,
+  "f1_mm": 0.143,
+  "f1_pv": 0.125,
+  "f1_pp": 0.667,
+  "pred_gt": [
+   "wood",
+   "wood"
+  ],
+  "pred_mm": [
+   "wood",
+   "carpet"
+  ],
+  "pred_pv": [
+   "paper",
+   "metal"
+  ],
+  "pred_pp": [
+   "wood",
+   "metal"
+  ],
+  "gt_range": 6.0,
+  "r_mm": 0.32,
+  "r_pv": 0.3,
+  "r_pp": 0.32
+ },
+ {
+  "clip": "gh_2015-09-27-23-20-53-317_0050",
+  "mat": "rock",
+  "single": true,
+  "n": 15,
+  "f1_gt": 0.968,
+  "f1_mm": 0.552,
+  "f1_pv": 0.303,
+  "f1_pp": 0.645,
+  "pred_gt": [
+   "rock",
+   "rock"
+  ],
+  "pred_mm": [
+   "carpet",
+   "carpet"
+  ],
+  "pred_pv": [
+   "metal",
+   "carpet"
+  ],
+  "pred_pp": [
+   "wood",
+   "carpet"
+  ],
+  "gt_range": 12.5,
+  "r_mm": 0.63,
+  "r_pv": 0.68,
+  "r_pp": 0.04
+ },
+ {
+  "clip": "gh_2015-09-27-23-20-53-55_0010",
+  "mat": "wood",
+  "single": false,
+  "n": 11,
+  "f1_gt": 0.957,
+  "f1_mm": 0.0,
+  "f1_pv": 0.182,
+  "f1_pp": 0.24,
+  "pred_gt": [
+   "carpet",
+   "tile"
+  ],
+  "pred_mm": [
+   "cloth",
+   "carpet"
+  ],
+  "pred_pv": [
+   "cloth",
+   "carpet"
+  ],
+  "pred_pp": [
+   "wood",
+   "metal"
+  ],
+  "gt_range": 9.0,
+  "r_mm": 0.18,
+  "r_pv": -0.02,
+  "r_pp": -0.09
+ },
+ {
+  "clip": "gh_2015-09-27-23-28-12-125_0010",
+  "mat": "wood",
+  "single": false,
+  "n": 13,
+  "f1_gt": 0.929,
+  "f1_mm": 0.069,
+  "f1_pv": 0.077,
+  "f1_pp": 0.148,
+  "pred_gt": [
+   "metal",
+   "tile"
+  ],
+  "pred_mm": [
+   "paper",
+   "carpet"
+  ],
+  "pred_pv": [
+   "metal",
+   "carpet"
+  ],
+  "pred_pp": [
+   "wood",
+   "metal"
+  ],
+  "gt_range": 10.8,
+  "r_mm": -0.49,
+  "r_pv": -0.44,
+  "r_pp": -0.66
+ },
+ {
+  "clip": "gh_2015-09-28-00-00-55-81_0085",
+  "mat": "plastic",
+  "single": true,
+  "n": 13,
+  "f1_gt": 0.963,
+  "f1_mm": 0.0,
+  "f1_pv": 0.0,
+  "f1_pp": 0.148,
+  "pred_gt": [
+   "plastic",
+   "metal"
+  ],
+  "pred_mm": [
+   "paper",
+   "metal"
+  ],
+  "pred_pv": [
+   "cloth",
+   "plastic"
+  ],
+  "pred_pp": [
+   "plastic",
+   "metal"
+  ],
+  "gt_range": 8.4,
+  "r_mm": 0.19,
+  "r_pv": 0.22,
+  "r_pp": 0.21
+ },
+ {
+  "clip": "gh_2015-09-28-00-23-35-168_0025",
+  "mat": "wood",
+  "single": true,
+  "n": 12,
+  "f1_gt": 1.0,
+  "f1_mm": 0.111,
+  "f1_pv": 0.118,
+  "f1_pp": 0.32,
+  "pred_gt": [
+   "wood",
+   "wood"
+  ],
+  "pred_mm": [
+   "paper",
+   "paper"
+  ],
+  "pred_pv": [
+   "paper",
+   "carpet"
+  ],
+  "pred_pp": [
+   "wood",
+   "carpet"
+  ],
+  "gt_range": 5.7,
+  "r_mm": -0.43,
+  "r_pv": -0.45,
+  "r_pp": -0.4
+ },
+ {
+  "clip": "gh_2015-09-28-00-28-26-315_0180",
+  "mat": "wood",
+  "single": true,
+  "n": 15,
+  "f1_gt": 1.0,
+  "f1_mm": 0.065,
+  "f1_pv": 0.129,
+  "f1_pp": 0.8,
+  "pred_gt": [
+   "wood",
+   "wood"
+  ],
+  "pred_mm": [
+   "carpet",
+   "carpet"
+  ],
+  "pred_pv": [
+   "paper",
+   "carpet"
+  ],
+  "pred_pp": [
+   "wood",
+   "plastic"
+  ],
+  "gt_range": 5.4,
+  "r_mm": 0.52,
+  "r_pv": 0.19,
+  "r_pp": 0.41
+ },
+ {
+  "clip": "gh_2015-09-28-13-57-15-1_0240",
+  "mat": "leaf",
+  "single": false,
+  "n": 14,
+  "f1_gt": 0.8,
+  "f1_mm": 0.182,
+  "f1_pv": 0.059,
+  "f1_pp": 0.121,
+  "pred_gt": [
+   "dirt",
+   "leaf"
+  ],
+  "pred_mm": [
+   "cloth",
+   "carpet"
+  ],
+  "pred_pv": [
+   "carpet",
+   "tile"
+  ],
+  "pred_pp": [
+   "grass",
+   "paper"
+  ],
+  "gt_range": 30.4,
+  "r_mm": 0.05,
+  "r_pv": 0.39,
+  "r_pp": 0.43
+ },
+ {
+  "clip": "gh_2015-09-28-13-57-15-650_0065",
+  "mat": "dirt",
+  "single": false,
+  "n": 15,
+  "f1_gt": 0.857,
+  "f1_mm": 0.571,
+  "f1_pv": 0.5,
+  "f1_pp": 0.909,
+  "pred_gt": [
+   "leaf",
+   "leaf"
+  ],
+  "pred_mm": [
+   "wood",
+   "wood"
+  ],
+  "pred_pv": [
+   "metal",
+   "metal"
+  ],
+  "pred_pp": [
+   "paper",
+   "wood"
+  ],
+  "gt_range": 12.7,
+  "r_mm": 0.75,
+  "r_pv": 0.7,
+  "r_pp": 0.07
+ },
+ {
+  "clip": "gh_2015-09-28-13-57-15-807_0165",
+  "mat": "metal",
+  "single": false,
+  "n": 17,
+  "f1_gt": 1.0,
+  "f1_mm": 0.857,
+  "f1_pv": 0.882,
+  "f1_pp": 1.0,
+  "pred_gt": [
+   "rock",
+   "leaf"
+  ],
+  "pred_mm": [
+   "metal",
+   "tile"
+  ],
+  "pred_pv": [
+   "metal",
+   "tile"
+  ],
+  "pred_pp": [
+   "wood",
+   "metal"
+  ],
+  "gt_range": 18.9,
+  "r_mm": -0.55,
+  "r_pv": -0.81,
+  "r_pp": 0.86
+ },
+ {
+  "clip": "gh_2015-09-28-14-21-29-352_0025",
+  "mat": "metal",
+  "single": false,
+  "n": 17,
+  "f1_gt": 1.0,
+  "f1_mm": 0.457,
+  "f1_pv": 0.556,
+  "f1_pp": 0.889,
+  "pred_gt": [
+   "rock",
+   "rock"
+  ],
+  "pred_mm": [
+   "metal",
+   "tile"
+  ],
+  "pred_pv": [
+   "carpet",
+   "carpet"
+  ],
+  "pred_pp": [
+   "wood",
+   "rock"
+  ],
+  "gt_range": 9.0,
+  "r_mm": 0.29,
+  "r_pv": 0.32,
+  "r_pp": 0.64
+ },
+ {
+  "clip": "gh_2015-09-28-14-21-29-422_0070",
+  "mat": "leaf",
+  "single": true,
+  "n": 16,
+  "f1_gt": 0.7,
+  "f1_mm": 0.41,
+  "f1_pv": 0.138,
+  "f1_pp": 0.348,
+  "pred_gt": [
+   "leaf",
+   "leaf"
+  ],
+  "pred_mm": [
+   "cloth",
+   "wood"
+  ],
+  "pred_pv": [
+   "carpet",
+   "wood"
+  ],
+  "pred_pp": [
+   "grass",
+   "tile"
+  ],
+  "gt_range": 28.1,
+  "r_mm": -0.08,
+  "r_pv": 0.06,
+  "r_pp": 0.17
+ },
+ {
+  "clip": "gh_2015-09-28-14-21-29-664_0020",
+  "mat": "rock",
+  "single": false,
+  "n": 18,
+  "f1_gt": 0.821,
+  "f1_mm": 0.842,
+  "f1_pv": 0.8,
+  "f1_pp": 0.889,
+  "pred_gt": [
+   "rock",
+   "rock"
+  ],
+  "pred_mm": [
+   "plastic",
+   "wood"
+  ],
+  "pred_pv": [
+   "carpet",
+   "tile"
+  ],
+  "pred_pp": [
+   "wood",
+   "rock"
+  ],
+  "gt_range": 23.0,
+  "r_mm": 0.28,
+  "r_pv": 0.61,
+  "r_pp": -0.2
+ },
+ {
+  "clip": "gh_2015-09-28-14-40-11-198_0230",
+  "mat": "wood",
+  "single": false,
+  "n": 18,
+  "f1_gt": 0.878,
+  "f1_mm": 0.0,
+  "f1_pv": 0.057,
+  "f1_pp": 0.111,
+  "pred_gt": [
+   "rock",
+   "wood"
+  ],
+  "pred_mm": [
+   "wood",
+   "rock"
+  ],
+  "pred_pv": [
+   "dirt",
+   "rock"
+  ],
+  "pred_pp": [
+   "wood",
+   "rock"
+  ],
+  "gt_range": 19.3,
+  "r_mm": -0.01,
+  "r_pv": 0.04,
+  "r_pp": 0.09
+ },
+ {
+  "clip": "gh_2015-09-29-13-27-53-50_0045",
+  "mat": "wood",
+  "single": false,
+  "n": 15,
+  "f1_gt": 0.732,
+  "f1_mm": 0.5,
+  "f1_pv": 0.5,
+  "f1_pp": 0.414,
+  "pred_gt": [
+   "dirt",
+   "dirt"
+  ],
+  "pred_mm": [
+   "wood",
+   "wood"
+  ],
+  "pred_pv": [
+   "wood",
+   "wood"
+  ],
+  "pred_pp": [
+   "wood",
+   "rock"
+  ],
+  "gt_range": 28.6,
+  "r_mm": -0.68,
+  "r_pv": -0.59,
+  "r_pp": 0.59
+ },
+ {
+  "clip": "gh_2015-09-29-13-32-18-129_0095",
+  "mat": "rock",
+  "single": false,
+  "n": 17,
+  "f1_gt": 1.0,
+  "f1_mm": 0.0,
+  "f1_pv": 0.0,
+  "f1_pp": 0.833,
+  "pred_gt": [
+   "grass",
+   "dirt"
+  ],
+  "pred_mm": [
+   "dirt",
+   "wood"
+  ],
+  "pred_pv": [
+   "dirt",
+   "wood"
+  ],
+  "pred_pp": [
+   "metal",
+   "rock"
+  ],
+  "gt_range": 19.5,
+  "r_mm": -0.08,
+  "r_pv": -0.01,
+  "r_pp": 0.11
+ },
+ {
+  "clip": "gh_2015-09-29-13-39-13-92_0090",
+  "mat": "dirt",
+  "single": true,
+  "n": 19,
+  "f1_gt": 1.0,
+  "f1_mm": 0.0,
+  "f1_pv": 0.0,
+  "f1_pp": 1.0,
+  "pred_gt": [
+   "wood",
+   "grass"
+  ],
+  "pred_mm": [
+   "dirt",
+   "rock"
+  ],
+  "pred_pv": [
+   "dirt",
+   "tile"
+  ],
+  "pred_pp": [
+   "wood",
+   "rock"
+  ],
+  "gt_range": 19.9,
+  "r_mm": 0.01,
+  "r_pv": 0.2,
+  "r_pp": -0.44
+ },
+ {
+  "clip": "gh_2015-09-29-13-43-25-542_0015",
+  "mat": "leaf",
+  "single": false,
+  "n": 15,
+  "f1_gt": 0.611,
+  "f1_mm": 0.312,
+  "f1_pv": 0.324,
+  "f1_pp": 0.514,
+  "pred_gt": [
+   "leaf",
+   "leaf"
+  ],
+  "pred_mm": [
+   "leaf",
+   "metal"
+  ],
+  "pred_pv": [
+   "plastic-bag",
+   "tile"
+  ],
+  "pred_pp": [
+   "wood",
+   "plastic"
+  ],
+  "gt_range": 12.9,
+  "r_mm": 0.21,
+  "r_pv": 0.26,
+  "r_pp": 0.03
+ },
+ {
+  "clip": "gh_2015-09-29-14-01-09-566_0050",
+  "mat": "rock",
+  "single": false,
+  "n": 16,
+  "f1_gt": 0.732,
+  "f1_mm": 0.0,
+  "f1_pv": 0.0,
+  "f1_pp": 0.688,
+  "pred_gt": [
+   "metal",
+   "rock"
+  ],
+  "pred_mm": [
+   "wood",
+   "wood"
+  ],
+  "pred_pv": [
+   "dirt",
+   "wood"
+  ],
+  "pred_pp": [
+   "wood",
+   "rock"
+  ],
+  "gt_range": 8.4,
+  "r_mm": 0.46,
+  "r_pv": 0.43,
+  "r_pp": 0.26
+ },
+ {
+  "clip": "gh_2015-09-29-14-01-09-678_0035",
+  "mat": "leaf",
+  "single": false,
+  "n": 15,
+  "f1_gt": 0.875,
+  "f1_mm": 0.519,
+  "f1_pv": 0.452,
+  "f1_pp": 0.828,
+  "pred_gt": [
+   "leaf",
+   "leaf"
+  ],
+  "pred_mm": [
+   "leaf",
+   "tile"
+  ],
+  "pred_pv": [
+   "wood",
+   "tile"
+  ],
+  "pred_pp": [
+   "plastic-bag",
+   "plastic"
+  ],
+  "gt_range": 18.9,
+  "r_mm": 0.35,
+  "r_pv": 0.3,
+  "r_pp": 0.85
+ },
+ {
+  "clip": "gh_2015-09-29-14-19-27-273_0140",
+  "mat": "dirt",
+  "single": false,
+  "n": 16,
+  "f1_gt": 0.865,
+  "f1_mm": 0.242,
+  "f1_pv": 0.375,
+  "f1_pp": 0.744,
+  "pred_gt": [
+   "dirt",
+   "dirt"
+  ],
+  "pred_mm": [
+   "dirt",
+   "wood"
+  ],
+  "pred_pv": [
+   "wood",
+   "carpet"
+  ],
+  "pred_pp": [
+   "wood",
+   "paper"
+  ],
+  "gt_range": 18.4,
+  "r_mm": -0.19,
+  "r_pv": -0.21,
+  "r_pp": 0.21
+ },
+ {
+  "clip": "gh_2015-09-29-14-19-27-97_0020",
+  "mat": "leaf",
+  "single": true,
+  "n": 14,
+  "f1_gt": 0.933,
+  "f1_mm": 0.0,
+  "f1_pv": 0.0,
+  "f1_pp": 0.625,
+  "pred_gt": [
+   "leaf",
+   "plastic-bag"
+  ],
+  "pred_mm": [
+   "wood",
+   "tile"
+  ],
+  "pred_pv": [
+   "wood",
+   "tile"
+  ],
+  "pred_pp": [
+   "plastic-bag",
+   "plastic"
+  ],
+  "gt_range": 15.4,
+  "r_mm": 0.21,
+  "r_pv": -0.19,
+  "r_pp": -0.42
+ },
+ {
+  "clip": "gh_2015-09-29-14-34-21-81_0190",
+  "mat": "dirt",
+  "single": false,
+  "n": 19,
+  "f1_gt": 0.95,
+  "f1_mm": 0.0,
+  "f1_pv": 0.0,
+  "f1_pp": 0.9,
+  "pred_gt": [
+   "wood",
+   "wood"
+  ],
+  "pred_mm": [
+   "wood",
+   "wood"
+  ],
+  "pred_pv": [
+   "metal",
+   "metal"
+  ],
+  "pred_pp": [
+   "wood",
+   "rock"
+  ],
+  "gt_range": 18.1,
+  "r_mm": 0.25,
+  "r_pv": 0.34,
+  "r_pp": 0.2
+ },
+ {
+  "clip": "gh_2015-09-29-14-45-11-865_0030",
+  "mat": "leaf",
+  "single": true,
+  "n": 14,
+  "f1_gt": 0.622,
+  "f1_mm": 0.231,
+  "f1_pv": 0.471,
+  "f1_pp": 0.857,
+  "pred_gt": [
+   "grass",
+   "grass"
+  ],
+  "pred_mm": [
+   "leaf",
+   "leaf"
+  ],
+  "pred_pv": [
+   "metal",
+   "leaf"
+  ],
+  "pred_pp": [
+   "plastic-bag",
+   "plastic"
+  ],
+  "gt_range": 24.7,
+  "r_mm": -0.47,
+  "r_pv": -0.43,
+  "r_pp": 0.53
+ },
+ {
+  "clip": "gh_2015-09-29-14-45-11-897_0005",
+  "mat": "rock",
+  "single": true,
+  "n": 13,
+  "f1_gt": 0.929,
+  "f1_mm": 0.0,
+  "f1_pv": 0.0,
+  "f1_pp": 0.929,
+  "pred_gt": [
+   "rock",
+   "rock"
+  ],
+  "pred_mm": [
+   "cloth",
+   "tile"
+  ],
+  "pred_pv": [
+   "metal",
+   "tile"
+  ],
+  "pred_pp": [
+   "dirt",
+   "rock"
+  ],
+  "gt_range": 7.8,
+  "r_mm": 0.04,
+  "r_pv": 0.05,
+  "r_pp": 0.33
+ },
+ {
+  "clip": "gh_2015-09-29-15-07-49-56_0020",
+  "mat": "dirt",
+  "single": true,
+  "n": 14,
+  "f1_gt": 0.778,
+  "f1_mm": 0.143,
+  "f1_pv": 0.4,
+  "f1_pp": 0.645,
+  "pred_gt": [
+   "dirt",
+   "dirt"
+  ],
+  "pred_mm": [
+   "wood",
+   "wood"
+  ],
+  "pred_pv": [
+   "wood",
+   "wood"
+  ],
+  "pred_pp": [
+   "wood",
+   "rock"
+  ],
+  "gt_range": 13.3,
+  "r_mm": 0.55,
+  "r_pv": 0.6,
+  "r_pp": 0.45
+ },
+ {
+  "clip": "gh_2015-09-29-15-17-35-124_0055",
+  "mat": "wood",
+  "single": false,
+  "n": 17,
+  "f1_gt": 1.0,
+  "f1_mm": 0.457,
+  "f1_pv": 0.595,
+  "f1_pp": 0.722,
+  "pred_gt": [
+   "dirt",
+   "wood"
+  ],
+  "pred_mm": [
+   "cloth",
+   "carpet"
+  ],
+  "pred_pv": [
+   "cloth",
+   "carpet"
+  ],
+  "pred_pp": [
+   "wood",
+   "rock"
+  ],
+  "gt_range": 21.4,
+  "r_mm": 0.04,
+  "r_pv": 0.12,
+  "r_pp": 0.01
+ },
+ {
+  "clip": "gh_2015-09-29-15-17-35-790_0055",
+  "mat": "gravel",
+  "single": false,
+  "n": 16,
+  "f1_gt": 0.757,
+  "f1_mm": 0.174,
+  "f1_pv": 0.113,
+  "f1_pp": 0.176,
+  "pred_gt": [
+   "gravel",
+   "gravel"
+  ],
+  "pred_mm": [
+   "water",
+   "tile"
+  ],
+  "pred_pv": [
+   "carpet",
+   "tile"
+  ],
+  "pred_pp": [
+   "gravel",
+   "rock"
+  ],
+  "gt_range": 20.0,
+  "r_mm": -0.01,
+  "r_pv": -0.17,
+  "r_pp": 0.82
+ },
+ {
+  "clip": "gh_2015-09-29-15-17-35-854_0050",
+  "mat": "leaf",
+  "single": false,
+  "n": 16,
+  "f1_gt": 0.718,
+  "f1_mm": 0.217,
+  "f1_pv": 0.3,
+  "f1_pp": 0.75,
+  "pred_gt": [
+   "leaf",
+   "leaf"
+  ],
+  "pred_mm": [
+   "wood",
+   "tile"
+  ],
+  "pred_pv": [
+   "carpet",
+   "wood"
+  ],
+  "pred_pp": [
+   "tile",
+   "plastic"
+  ],
+  "gt_range": 23.6,
+  "r_mm": 0.44,
+  "r_pv": 0.75,
+  "r_pp": 0.78
+ },
+ {
+  "clip": "gh_2015-09-29-15-17-35-910_0045",
+  "mat": "grass",
+  "single": false,
+  "n": 14,
+  "f1_gt": 0.903,
+  "f1_mm": 0.103,
+  "f1_pv": 0.098,
+  "f1_pp": 0.714,
+  "pred_gt": [
+   "grass",
+   "grass"
+  ],
+  "pred_mm": [
+   "cloth",
+   "tile"
+  ],
+  "pred_pv": [
+   "cloth",
+   "tile"
+  ],
+  "pred_pp": [
+   "grass",
+   "plastic"
+  ],
+  "gt_range": 19.3,
+  "r_mm": 0.51,
+  "r_pv": 0.58,
+  "r_pp": 0.29
+ },
+ {
+  "clip": "gh_2015-09-29-15-17-35-979_0125",
+  "mat": "dirt",
+  "single": false,
+  "n": 14,
+  "f1_gt": 0.828,
+  "f1_mm": 0.593,
+  "f1_pv": 0.48,
+  "f1_pp": 0.774,
+  "pred_gt": [
+   "dirt",
+   "dirt"
+  ],
+  "pred_mm": [
+   "plastic",
+   "plastic"
+  ],
+  "pred_pv": [
+   "cloth",
+   "tile"
+  ],
+  "pred_pp": [
+   "wood",
+   "tile"
+  ],
+  "gt_range": 37.4,
+  "r_mm": 0.24,
+  "r_pv": 0.19,
+  "r_pp": 0.57
+ },
+ {
+  "clip": "gh_2015-09-29-15-44-54-1223_0070",
+  "mat": "dirt",
+  "single": false,
+  "n": 15,
+  "f1_gt": 0.667,
+  "f1_mm": 0.0,
+  "f1_pv": 0.0,
+  "f1_pp": 0.625,
+  "pred_gt": [
+   "dirt",
+   "rock"
+  ],
+  "pred_mm": [
+   "metal",
+   "metal"
+  ],
+  "pred_pv": [
+   "wood",
+   "metal"
+  ],
+  "pred_pp": [
+   "wood",
+   "paper"
+  ],
+  "gt_range": 19.0,
+  "r_mm": -0.19,
+  "r_pv": 0.04,
+  "r_pp": 0.28
+ },
+ {
+  "clip": "gh_2015-09-29-15-44-54-400_0005",
+  "mat": "dirt",
+  "single": false,
+  "n": 16,
+  "f1_gt": 0.811,
+  "f1_mm": 0.387,
+  "f1_pv": 0.452,
+  "f1_pp": 0.75,
+  "pred_gt": [
+   "dirt",
+   "dirt"
+  ],
+  "pred_mm": [
+   "wood",
+   "wood"
+  ],
+  "pred_pv": [
+   "wood",
+   "carpet"
+  ],
+  "pred_pp": [
+   "wood",
+   "paper"
+  ],
+  "gt_range": 46.2,
+  "r_mm": 0.71,
+  "r_pv": 0.8,
+  "r_pp": 0.65
+ },
+ {
+  "clip": "gh_2015-09-29-15-44-54-518_0050",
+  "mat": "grass",
+  "single": false,
+  "n": 18,
+  "f1_gt": 0.971,
+  "f1_mm": 0.069,
+  "f1_pv": 0.0,
+  "f1_pp": 0.176,
+  "pred_gt": [
+   "grass",
+   "dirt"
+  ],
+  "pred_mm": [
+   "wood",
+   "paper"
+  ],
+  "pred_pv": [
+   "wood",
+   "tile"
+  ],
+  "pred_pp": [
+   "grass",
+   "paper"
+  ],
+  "gt_range": 37.8,
+  "r_mm": 0.61,
+  "r_pv": 0.48,
+  "r_pp": 0.54
+ },
+ {
+  "clip": "gh_2015-09-29-15-44-54-782_0160",
+  "mat": "leaf",
+  "single": false,
+  "n": 15,
+  "f1_gt": 0.811,
+  "f1_mm": 0.64,
+  "f1_pv": 0.533,
+  "f1_pp": 0.933,
+  "pred_gt": [
+   "leaf",
+   "leaf"
+  ],
+  "pred_mm": [
+   "wood",
+   "plastic"
+  ],
+  "pred_pv": [
+   "leaf",
+   "plastic"
+  ],
+  "pred_pp": [
+   "leaf",
+   "plastic"
+  ],
+  "gt_range": 24.6,
+  "r_mm": 0.56,
+  "r_pv": 0.6,
+  "r_pp": 0.81
+ },
+ {
+  "clip": "gh_2015-09-29-15-44-54-978_0220",
+  "mat": "dirt",
+  "single": false,
+  "n": 16,
+  "f1_gt": 0.842,
+  "f1_mm": 0.0,
+  "f1_pv": 0.0,
+  "f1_pp": 0.727,
+  "pred_gt": [
+   "dirt",
+   "wood"
+  ],
+  "pred_mm": [
+   "wood",
+   "tile"
+  ],
+  "pred_pv": [
+   "wood",
+   "plastic"
+  ],
+  "pred_pp": [
+   "wood",
+   "rock"
+  ],
+  "gt_range": 20.7,
+  "r_mm": 0.84,
+  "r_pv": 0.55,
+  "r_pp": 0.55
+ },
+ {
+  "clip": "gh_2015-09-29-16-10-13-1_0110",
+  "mat": "leaf",
+  "single": false,
+  "n": 15,
+  "f1_gt": 0.7,
+  "f1_mm": 0.647,
+  "f1_pv": 0.2,
+  "f1_pp": 0.812,
+  "pred_gt": [
+   "leaf",
+   "leaf"
+  ],
+  "pred_mm": [
+   "wood",
+   "tile"
+  ],
+  "pred_pv": [
+   "cloth",
+   "carpet"
+  ],
+  "pred_pp": [
+   "grass",
+   "plastic"
+  ],
+  "gt_range": 17.7,
+  "r_mm": -0.11,
+  "r_pv": 0.2,
+  "r_pp": 0.31
+ },
+ {
+  "clip": "gh_2015-09-29-16-17-33-97_0010",
+  "mat": "leaf",
+  "single": false,
+  "n": 15,
+  "f1_gt": 0.7,
+  "f1_mm": 0.308,
+  "f1_pv": 0.27,
+  "f1_pp": 0.485,
+  "pred_gt": [
+   "dirt",
+   "leaf"
+  ],
+  "pred_mm": [
+   "grass",
+   "tile"
+  ],
+  "pred_pv": [
+   "grass",
+   "carpet"
+  ],
+  "pred_pp": [
+   "plastic",
+   "plastic"
+  ],
+  "gt_range": 23.1,
+  "r_mm": 0.22,
+  "r_pv": 0.2,
+  "r_pp": 0.28
+ },
+ {
+  "clip": "gh_2015-09-29-16-35-56-168_0010",
+  "mat": "dirt",
+  "single": false,
+  "n": 15,
+  "f1_gt": 0.652,
+  "f1_mm": 0.062,
+  "f1_pv": 0.056,
+  "f1_pp": 0.857,
+  "pred_gt": [
+   "dirt",
+   "dirt"
+  ],
+  "pred_mm": [
+   "wood",
+   "tile"
+  ],
+  "pred_pv": [
+   "wood",
+   "tile"
+  ],
+  "pred_pp": [
+   "wood",
+   "paper"
+  ],
+  "gt_range": 12.1,
+  "r_mm": 0.76,
+  "r_pv": 0.79,
+  "r_pp": 0.47
+ },
+ {
+  "clip": "gh_2015-09-29-16-42-22-112_0010",
+  "mat": "rock",
+  "single": true,
+  "n": 14,
+  "f1_gt": 0.875,
+  "f1_mm": 0.69,
+  "f1_pv": 0.759,
+  "f1_pp": 0.929,
+  "pred_gt": [
+   "rock",
+   "rock"
+  ],
+  "pred_mm": [
+   "rock",
+   "tile"
+  ],
+  "pred_pv": [
+   "leaf",
+   "rock"
+  ],
+  "pred_pp": [
+   "glass",
+   "rock"
+  ],
+  "gt_range": 8.2,
+  "r_mm": 0.73,
+  "r_pv": 0.59,
+  "r_pp": -0.61
+ },
+ {
+  "clip": "gh_2015-09-29-16-42-22-232_0010",
+  "mat": "dirt",
+  "single": false,
+  "n": 15,
+  "f1_gt": 0.75,
+  "f1_mm": 0.0,
+  "f1_pv": 0.0,
+  "f1_pp": 0.686,
+  "pred_gt": [
+   "dirt",
+   "dirt"
+  ],
+  "pred_mm": [
+   "wood",
+   "wood"
+  ],
+  "pred_pv": [
+   "wood",
+   "wood"
+  ],
+  "pred_pp": [
+   "wood",
+   "paper"
+  ],
+  "gt_range": 14.6,
+  "r_mm": 0.32,
+  "r_pv": 0.34,
+  "r_pp": 0.2
+ },
+ {
+  "clip": "gh_2015-09-29-16-42-22-334_0005",
+  "mat": "dirt",
+  "single": true,
+  "n": 15,
+  "f1_gt": 0.789,
+  "f1_mm": 0.308,
+  "f1_pv": 0.276,
+  "f1_pp": 0.778,
+  "pred_gt": [
+   "dirt",
+   "wood"
+  ],
+  "pred_mm": [
+   "wood",
+   "wood"
+  ],
+  "pred_pv": [
+   "wood",
+   "wood"
+  ],
+  "pred_pp": [
+   "dirt",
+   "rock"
+  ],
+  "gt_range": 26.5,
+  "r_mm": 0.69,
+  "r_pv": 0.67,
+  "r_pp": 0.73
+ },
+ {
+  "clip": "gh_2015-09-30-20-27-11-36_0025",
+  "mat": "water",
+  "single": true,
+  "n": 16,
+  "f1_gt": 0.326,
+  "f1_mm": 0.0,
+  "f1_pv": 0.0,
+  "f1_pp": 0.273,
+  "pred_gt": [
+   "water",
+   "water"
+  ],
+  "pred_mm": [
+   "water",
+   "tile"
+  ],
+  "pred_pv": [
+   "leaf",
+   "tile"
+  ],
+  "pred_pp": [
+   "dirt",
+   "dirt"
+  ],
+  "gt_range": 15.1,
+  "r_mm": -0.07,
+  "r_pv": 0.38,
+  "r_pp": 0.37
+ },
+ {
+  "clip": "gh_2015-09-30-20-27-11-81_0060",
+  "mat": "water",
+  "single": true,
+  "n": 17,
+  "f1_gt": 0.421,
+  "f1_mm": 0.205,
+  "f1_pv": 0.233,
+  "f1_pp": 0.351,
+  "pred_gt": [
+   "water",
+   "water"
+  ],
+  "pred_mm": [
+   "water",
+   "water"
+  ],
+  "pred_pv": [
+   "water",
+   "water"
+  ],
+  "pred_pp": [
+   "water",
+   "dirt"
+  ],
+  "gt_range": 19.6,
+  "r_mm": 0.75,
+  "r_pv": 0.8,
+  "r_pp": 0.62
+ },
+ {
+  "clip": "gh_2015-09-30-20-56-02-31_0005",
+  "mat": "water",
+  "single": true,
+  "n": 19,
+  "f1_gt": 0.462,
+  "f1_mm": 0.0,
+  "f1_pv": 0.277,
+  "f1_pp": 0.364,
+  "pred_gt": [
+   "water",
+   "water"
+  ],
+  "pred_mm": [
+   "water",
+   "water"
+  ],
+  "pred_pv": [
+   "water",
+   "water"
+  ],
+  "pred_pp": [
+   "water",
+   "wood"
+  ],
+  "gt_range": 33.7,
+  "r_mm": -0.31,
+  "r_pv": -0.28,
+  "r_pp": 0.32
+ },
+ {
+  "clip": "gh_2015-10-02-11-26-31-1_0005",
+  "mat": "cloth",
+  "single": true,
+  "n": 14,
+  "f1_gt": 0.966,
+  "f1_mm": 0.0,
+  "f1_pv": 0.077,
+  "f1_pp": 0.214,
+  "pred_gt": [
+   "cloth",
+   "cloth"
+  ],
+  "pred_mm": [
+   "carpet",
+   "paper"
+  ],
+  "pred_pv": [
+   "metal",
+   "paper"
+  ],
+  "pred_pp": [
+   "wood",
+   "cloth"
+  ],
+  "gt_range": 23.3,
+  "r_mm": 0.82,
+  "r_pv": 0.92,
+  "r_pp": 0.71
+ },
+ {
+  "clip": "gh_2015-10-02-11-36-15-471_0090",
+  "mat": "metal",
+  "single": false,
+  "n": 19,
+  "f1_gt": 0.9,
+  "f1_mm": 0.162,
+  "f1_pv": 0.323,
+  "f1_pp": 0.488,
+  "pred_gt": [
+   "plastic",
+   "wood"
+  ],
+  "pred_mm": [
+   "carpet",
+   "metal"
+  ],
+  "pred_pv": [
+   "carpet",
+   "metal"
+  ],
+  "pred_pp": [
+   "metal",
+   "metal"
+  ],
+  "gt_range": 9.8,
+  "r_mm": 0.51,
+  "r_pv": 0.51,
+  "r_pp": 0.63
+ },
+ {
+  "clip": "gh_2015-10-02-11-46-40-1206_0055",
+  "mat": "metal",
+  "single": true,
+  "n": 18,
+  "f1_gt": 1.0,
+  "f1_mm": 0.435,
+  "f1_pv": 0.364,
+  "f1_pp": 0.486,
+  "pred_gt": [
+   "wood",
+   "wood"
+  ],
+  "pred_mm": [
+   "carpet",
+   "metal"
+  ],
+  "pred_pv": [
+   "carpet",
+   "metal"
+  ],
+  "pred_pp": [
+   "wood",
+   "metal"
+  ],
+  "gt_range": 8.0,
+  "r_mm": 0.34,
+  "r_pv": 0.13,
+  "r_pp": 0.36
+ },
+ {
+  "clip": "gh_2015-10-02-11-46-40-1314_0085",
+  "mat": "wood",
+  "single": true,
+  "n": 18,
+  "f1_gt": 0.973,
+  "f1_mm": 0.457,
+  "f1_pv": 0.421,
+  "f1_pp": 0.973,
+  "pred_gt": [
+   "wood",
+   "cloth"
+  ],
+  "pred_mm": [
+   "metal",
+   "paper"
+  ],
+  "pred_pv": [
+   "metal",
+   "metal"
+  ],
+  "pred_pp": [
+   "drywall",
+   "carpet"
+  ],
+  "gt_range": 7.9,
+  "r_mm": 0.35,
+  "r_pv": 0.39,
+  "r_pp": 0.15
+ },
+ {
+  "clip": "gh_2015-10-02-11-46-40-1490_0080",
+  "mat": "glass",
+  "single": true,
+  "n": 13,
+  "f1_gt": 0.963,
+  "f1_mm": 0.222,
+  "f1_pv": 0.0,
+  "f1_pp": 0.231,
+  "pred_gt": [
+   "glass",
+   "glass"
+  ],
+  "pred_mm": [
+   "paper",
+   "metal"
+  ],
+  "pred_pv": [
+   "paper",
+   "tile"
+  ],
+  "pred_pp": [
+   "plastic",
+   "plastic"
+  ],
+  "gt_range": 13.8,
+  "r_mm": 0.21,
+  "r_pv": 0.09,
+  "r_pp": 0.62
+ },
+ {
+  "clip": "gh_2015-10-02-11-46-40-222_0090",
+  "mat": "paper",
+  "single": true,
+  "n": 19,
+  "f1_gt": 1.0,
+  "f1_mm": 0.087,
+  "f1_pv": 0.25,
+  "f1_pp": 0.649,
+  "pred_gt": [
+   "paper",
+   "plastic"
+  ],
+  "pred_mm": [
+   "carpet",
+   "carpet"
+  ],
+  "pred_pv": [
+   "carpet",
+   "carpet"
+  ],
+  "pred_pp": [
+   "paper",
+   "carpet"
+  ],
+  "gt_range": 9.0,
+  "r_mm": 0.17,
+  "r_pv": 0.11,
+  "r_pp": 0.5
+ },
+ {
+  "clip": "gh_2015-10-02-11-46-40-449_0055",
+  "mat": "cloth",
+  "single": true,
+  "n": 19,
+  "f1_gt": 1.0,
+  "f1_mm": 0.75,
+  "f1_pv": 0.769,
+  "f1_pp": 0.923,
+  "pred_gt": [
+   "wood",
+   "plastic"
+  ],
+  "pred_mm": [
+   "carpet",
+   "tile"
+  ],
+  "pred_pv": [
+   "carpet",
+   "carpet"
+  ],
+  "pred_pp": [
+   "wood",
+   "metal"
+  ],
+  "gt_range": 11.8,
+  "r_mm": -0.65,
+  "r_pv": 0.28,
+  "r_pp": 0.36
+ },
+ {
+  "clip": "gh_2015-10-02-11-46-40-51_0190",
+  "mat": "metal",
+  "single": false,
+  "n": 17,
+  "f1_gt": 0.941,
+  "f1_mm": 0.118,
+  "f1_pv": 0.121,
+  "f1_pp": 0.111,
+  "pred_gt": [
+   "metal",
+   "metal"
+  ],
+  "pred_mm": [
+   "wood",
+   "metal"
+  ],
+  "pred_pv": [
+   "wood",
+   "metal"
+  ],
+  "pred_pp": [
+   "metal",
+   "metal"
+  ],
+  "gt_range": 18.1,
+  "r_mm": 0.48,
+  "r_pv": 0.72,
+  "r_pp": 0.86
+ },
+ {
+  "clip": "gh_2015-10-02-11-46-40-608_0010",
+  "mat": "cloth",
+  "single": true,
+  "n": 19,
+  "f1_gt": 1.0,
+  "f1_mm": 0.444,
+  "f1_pv": 0.474,
+  "f1_pp": 0.421,
+  "pred_gt": [
+   "cloth",
+   "cloth"
+  ],
+  "pred_mm": [
+   "wood",
+   "carpet"
+  ],
+  "pred_pv": [
+   "carpet",
+   "carpet"
+  ],
+  "pred_pp": [
+   "cloth",
+   "cloth"
+  ],
+  "gt_range": 17.8,
+  "r_mm": 0.09,
+  "r_pv": -0.0,
+  "r_pp": 0.52
+ },
+ {
+  "clip": "gh_2015-10-03-13-39-43-1_0315",
+  "mat": "cloth",
+  "single": true,
+  "n": 16,
+  "f1_gt": 0.97,
+  "f1_mm": 0.059,
+  "f1_pv": 0.118,
+  "f1_pp": 0.312,
+  "pred_gt": [
+   "cloth",
+   "cloth"
+  ],
+  "pred_mm": [
+   "carpet",
+   "carpet"
+  ],
+  "pred_pv": [
+   "carpet",
+   "carpet"
+  ],
+  "pred_pp": [
+   "cloth",
+   "cloth"
+  ],
+  "gt_range": 24.4,
+  "r_mm": 0.59,
+  "r_pv": 0.66,
+  "r_pp": 0.83
+ },
+ {
+  "clip": "gh_2015-10-03-13-39-43-226_0130",
+  "mat": "tile",
+  "single": true,
+  "n": 14,
+  "f1_gt": 1.0,
+  "f1_mm": 0.714,
+  "f1_pv": 0.929,
+  "f1_pp": 0.966,
+  "pred_gt": [
+   "paper",
+   "wood"
+  ],
+  "pred_mm": [
+   "carpet",
+   "metal"
+  ],
+  "pred_pv": [
+   "carpet",
+   "carpet"
+  ],
+  "pred_pp": [
+   "tile",
+   "tile"
+  ],
+  "gt_range": 11.4,
+  "r_mm": -0.32,
+  "r_pv": -0.11,
+  "r_pp": 0.44
+ },
+ {
+  "clip": "gh_2015-10-03-13-39-43-504_0010",
+  "mat": "plastic",
+  "single": true,
+  "n": 13,
+  "f1_gt": 1.0,
+  "f1_mm": 0.0,
+  "f1_pv": 0.0,
+  "f1_pp": 0.48,
+  "pred_gt": [
+   "wood",
+   "glass"
+  ],
+  "pred_mm": [
+   "carpet",
+   "tile"
+  ],
+  "pred_pv": [
+   "carpet",
+   "tile"
+  ],
+  "pred_pp": [
+   "wood",
+   "carpet"
+  ],
+  "gt_range": 9.2,
+  "r_mm": -0.31,
+  "r_pv": -0.24,
+  "r_pp": -0.36
+ },
+ {
+  "clip": "gh_2015-10-03-13-39-43-823_0055",
+  "mat": "wood",
+  "single": true,
+  "n": 14,
+  "f1_gt": 0.963,
+  "f1_mm": 0.214,
+  "f1_pv": 0.0,
+  "f1_pp": 0.759,
+  "pred_gt": [
+   "wood",
+   "metal"
+  ],
+  "pred_mm": [
+   "carpet",
+   "carpet"
+  ],
+  "pred_pv": [
+   "carpet",
+   "carpet"
+  ],
+  "pred_pp": [
+   "wood",
+   "metal"
+  ],
+  "gt_range": 7.7,
+  "r_mm": -0.09,
+  "r_pv": -0.61,
+  "r_pp": 0.72
+ },
+ {
+  "clip": "gh_2015-10-03-13-39-43-870_0135",
+  "mat": "metal",
+  "single": true,
+  "n": 15,
+  "f1_gt": 1.0,
+  "f1_mm": 0.074,
+  "f1_pv": 0.077,
+  "f1_pp": 0.933,
+  "pred_gt": [
+   "wood",
+   "metal"
+  ],
+  "pred_mm": [
+   "metal",
+   "metal"
+  ],
+  "pred_pv": [
+   "carpet",
+   "metal"
+  ],
+  "pred_pp": [
+   "wood",
+   "metal"
+  ],
+  "gt_range": 5.7,
+  "r_mm": -0.01,
+  "r_pv": -0.05,
+  "r_pp": -0.57
+ },
+ {
+  "clip": "gh_2015-10-03-14-00-26-185_0010",
+  "mat": "paper",
+  "single": true,
+  "n": 14,
+  "f1_gt": 0.875,
+  "f1_mm": 0.083,
+  "f1_pv": 0.154,
+  "f1_pp": 0.182,
+  "pred_gt": [
+   "paper",
+   "paper"
+  ],
+  "pred_mm": [
+   "plastic",
+   "tile"
+  ],
+  "pred_pv": [
+   "plastic",
+   "tile"
+  ],
+  "pred_pp": [
+   "cloth",
+   "paper"
+  ],
+  "gt_range": 10.2,
+  "r_mm": 0.02,
+  "r_pv": -0.02,
+  "r_pp": 0.35
+ },
+ {
+  "clip": "gh_2015-10-03-14-00-26-452_0225",
+  "mat": "rock",
+  "single": true,
+  "n": 11,
+  "f1_gt": 1.0,
+  "f1_mm": 0.615,
+  "f1_pv": 0.08,
+  "f1_pp": 0.083,
+  "pred_gt": [
+   "glass",
+   "glass"
+  ],
+  "pred_mm": [
+   "carpet",
+   "carpet"
+  ],
+  "pred_pv": [
+   "carpet",
+   "carpet"
+  ],
+  "pred_pp": [
+   "wood",
+   "tile"
+  ],
+  "gt_range": 5.3,
+  "r_mm": 0.08,
+  "r_pv": 0.17,
+  "r_pp": 0.26
+ },
+ {
+  "clip": "gh_2015-10-03-14-00-26-534_0030",
+  "mat": "ceramic",
+  "single": true,
+  "n": 14,
+  "f1_gt": 1.0,
+  "f1_mm": 0.0,
+  "f1_pv": 0.0,
+  "f1_pp": 0.759,
+  "pred_gt": [
+   "rock",
+   "rock"
+  ],
+  "pred_mm": [
+   "metal",
+   "paper"
+  ],
+  "pred_pv": [
+   "plastic",
+   "metal"
+  ],
+  "pred_pp": [
+   "wood",
+   "metal"
+  ],
+  "gt_range": 6.0,
+  "r_mm": -0.36,
+  "r_pv": -0.19,
+  "r_pp": -0.48
+ },
+ {
+  "clip": "gh_2015-10-03-14-17-02-554_0145",
+  "mat": "cloth",
+  "single": false,
+  "n": 18,
+  "f1_gt": 0.973,
+  "f1_mm": 0.056,
+  "f1_pv": 0.105,
+  "f1_pp": 0.865,
+  "pred_gt": [
+   "cloth",
+   "tile"
+  ],
+  "pred_mm": [
+   "wood",
+   "wood"
+  ],
+  "pred_pv": [
+   "wood",
+   "wood"
+  ],
+  "pred_pp": [
+   "cloth",
+   "cloth"
+  ],
+  "gt_range": 19.5,
+  "r_mm": 0.59,
+  "r_pv": 0.67,
+  "r_pp": 0.06
+ },
+ {
+  "clip": "gh_2015-10-03-14-17-02-64_0080",
+  "mat": "rock",
+  "single": true,
+  "n": 13,
+  "f1_gt": 1.0,
+  "f1_mm": 0.0,
+  "f1_pv": 0.1,
+  "f1_pp": 0.519,
+  "pred_gt": [
+   "rock",
+   "drywall"
+  ],
+  "pred_mm": [
+   "carpet",
+   "paper"
+  ],
+  "pred_pv": [
+   "wood",
+   "metal"
+  ],
+  "pred_pp": [
+   "tile",
+   "tile"
+  ],
+  "gt_range": 12.8,
+  "r_mm": 0.2,
+  "r_pv": 0.24,
+  "r_pp": 0.11
+ },
+ {
+  "clip": "gh_2015-10-03-14-31-56-1_0080",
+  "mat": "plastic",
+  "single": false,
+  "n": 14,
+  "f1_gt": 0.929,
+  "f1_mm": 0.538,
+  "f1_pv": 0.56,
+  "f1_pp": 0.5,
+  "pred_gt": [
+   "wood",
+   "metal"
+  ],
+  "pred_mm": [
+   "wood",
+   "metal"
+  ],
+  "pred_pv": [
+   "wood",
+   "metal"
+  ],
+  "pred_pp": [
+   "plastic",
+   "plastic"
+  ],
+  "gt_range": 12.6,
+  "r_mm": 0.49,
+  "r_pv": 0.28,
+  "r_pp": 0.53
+ },
+ {
+  "clip": "gh_2015-10-03-14-31-56-54_0015",
+  "mat": "cloth",
+  "single": true,
+  "n": 14,
+  "f1_gt": 1.0,
+  "f1_mm": 0.16,
+  "f1_pv": 0.0,
+  "f1_pp": 0.286,
+  "pred_gt": [
+   "cloth",
+   "cloth"
+  ],
+  "pred_mm": [
+   "wood",
+   "tile"
+  ],
+  "pred_pv": [
+   "wood",
+   "tile"
+  ],
+  "pred_pp": [
+   "cloth",
+   "cloth"
+  ],
+  "gt_range": 20.1,
+  "r_mm": 0.76,
+  "r_pv": 0.75,
+  "r_pp": 0.8
+ },
+ {
+  "clip": "gh_2015-10-03-14-42-02-80_0230",
+  "mat": "glass",
+  "single": false,
+  "n": 13,
+  "f1_gt": 1.0,
+  "f1_mm": 0.19,
+  "f1_pv": 0.083,
+  "f1_pp": 0.741,
+  "pred_gt": [
+   "glass",
+   "glass"
+  ],
+  "pred_mm": [
+   "wood",
+   "metal"
+  ],
+  "pred_pv": [
+   "wood",
+   "carpet"
+  ],
+  "pred_pp": [
+   "wood",
+   "metal"
+  ],
+  "gt_range": 6.7,
+  "r_mm": 0.16,
+  "r_pv": -0.11,
+  "r_pp": 0.78
+ },
+ {
+  "clip": "gh_2015-10-04-21-04-43-1_0035",
+  "mat": "leaf",
+  "single": false,
+  "n": 13,
+  "f1_gt": 0.619,
+  "f1_mm": 0.138,
+  "f1_pv": 0.061,
+  "f1_pp": 0.516,
+  "pred_gt": [
+   "leaf",
+   "leaf"
+  ],
+  "pred_mm": [
+   "wood",
+   "rock"
+  ],
+  "pred_pv": [
+   "wood",
+   "tile"
+  ],
+  "pred_pp": [
+   "leaf",
+   "plastic"
+  ],
+  "gt_range": 11.6,
+  "r_mm": -0.21,
+  "r_pv": -0.22,
+  "r_pp": -0.22
+ },
+ {
+  "clip": "gh_2015-10-04-21-04-43-323_0040",
+  "mat": "gravel",
+  "single": true,
+  "n": 17,
+  "f1_gt": 0.683,
+  "f1_mm": 0.0,
+  "f1_pv": 0.0,
+  "f1_pp": 0.686,
+  "pred_gt": [
+   "wood",
+   "dirt"
+  ],
+  "pred_mm": [
+   "wood",
+   "wood"
+  ],
+  "pred_pv": [
+   "wood",
+   "carpet"
+  ],
+  "pred_pp": [
+   "wood",
+   "rock"
+  ],
+  "gt_range": 34.6,
+  "r_mm": 0.75,
+  "r_pv": 0.72,
+  "r_pp": 0.94
+ },
+ {
+  "clip": "gh_2015-10-04-21-04-43-530_0005",
+  "mat": "rock",
+  "single": false,
+  "n": 13,
+  "f1_gt": 0.889,
+  "f1_mm": 0.0,
+  "f1_pv": 0.0,
+  "f1_pp": 0.769,
+  "pred_gt": [
+   "rock",
+   "dirt"
+  ],
+  "pred_mm": [
+   "wood",
+   "metal"
+  ],
+  "pred_pv": [
+   "wood",
+   "wood"
+  ],
+  "pred_pp": [
+   "rock",
+   "rock"
+  ],
+  "gt_range": 6.3,
+  "r_mm": 0.64,
+  "r_pv": 0.49,
+  "r_pp": 0.77
+ },
+ {
+  "clip": "gh_2015-10-06-18-02-12-315_0000",
+  "mat": "leaf",
+  "single": true,
+  "n": 8,
+  "f1_gt": 0.615,
+  "f1_mm": 0.0,
+  "f1_pv": 0.162,
+  "f1_pp": 0.762,
+  "pred_gt": [
+   "leaf",
+   "leaf"
+  ],
+  "pred_mm": [
+   "grass",
+   "tile"
+  ],
+  "pred_pv": [
+   "plastic-bag",
+   "metal"
+  ],
+  "pred_pp": [
+   "grass",
+   "plastic"
+  ],
+  "gt_range": 11.2,
+  "r_mm": 0.42,
+  "r_pv": 0.48,
+  "r_pp": 0.44
+ },
+ {
+  "clip": "gh_2015-10-06-18-02-12-72_0105",
+  "mat": "leaf",
+  "single": false,
+  "n": 16,
+  "f1_gt": 0.941,
+  "f1_mm": 0.316,
+  "f1_pv": 0.375,
+  "f1_pp": 0.938,
+  "pred_gt": [
+   "grass",
+   "grass"
+  ],
+  "pred_mm": [
+   "wood",
+   "rock"
+  ],
+  "pred_pv": [
+   "wood",
+   "metal"
+  ],
+  "pred_pp": [
+   "leaf",
+   "paper"
+  ],
+  "gt_range": 16.5,
+  "r_mm": 0.65,
+  "r_pv": 0.76,
+  "r_pp": 0.53
+ },
+ {
+  "clip": "gh_2015-10-06-18-38-22-155_0105",
+  "mat": "leaf",
+  "single": false,
+  "n": 15,
+  "f1_gt": 0.824,
+  "f1_mm": 0.333,
+  "f1_pv": 0.529,
+  "f1_pp": 0.743,
+  "pred_gt": [
+   "leaf",
+   "leaf"
+  ],
+  "pred_mm": [
+   "wood",
+   "plastic"
+  ],
+  "pred_pv": [
+   "wood",
+   "metal"
+  ],
+  "pred_pp": [
+   "leaf",
+   "plastic"
+  ],
+  "gt_range": 13.7,
+  "r_mm": 0.15,
+  "r_pv": 0.02,
+  "r_pp": 0.4
+ },
+ {
+  "clip": "gh_2015-10-06-18-38-22-1_0005",
+  "mat": "wood",
+  "single": true,
+  "n": 15,
+  "f1_gt": 0.968,
+  "f1_mm": 0.069,
+  "f1_pv": 0.065,
+  "f1_pp": 0.848,
+  "pred_gt": [
+   "wood",
+   "rock"
+  ],
+  "pred_mm": [
+   "wood",
+   "metal"
+  ],
+  "pred_pv": [
+   "wood",
+   "metal"
+  ],
+  "pred_pp": [
+   "wood",
+   "rock"
+  ],
+  "gt_range": 13.2,
+  "r_mm": -0.12,
+  "r_pv": -0.07,
+  "r_pp": -0.35
+ },
+ {
+  "clip": "gh_2015-10-06-18-38-22-313_0120",
+  "mat": "rock",
+  "single": true,
+  "n": 15,
+  "f1_gt": 0.903,
+  "f1_mm": 0.062,
+  "f1_pv": 0.111,
+  "f1_pp": 0.581,
+  "pred_gt": [
+   "rock",
+   "rock"
+  ],
+  "pred_mm": [
+   "wood",
+   "tile"
+  ],
+  "pred_pv": [
+   "metal",
+   "tile"
+  ],
+  "pred_pp": [
+   "rock",
+   "rock"
+  ],
+  "gt_range": 8.5,
+  "r_mm": 0.32,
+  "r_pv": 0.57,
+  "r_pp": -0.38
+ },
+ {
+  "clip": "gh_2015-10-06-19-09-57-1_0060",
+  "mat": "water",
+  "single": false,
+  "n": 17,
+  "f1_gt": 0.462,
+  "f1_mm": 0.513,
+  "f1_pv": 0.389,
+  "f1_pp": 0.341,
+  "pred_gt": [
+   "water",
+   "water"
+  ],
+  "pred_mm": [
+   "wood",
+   "tile"
+  ],
+  "pred_pv": [
+   "water",
+   "water"
+  ],
+  "pred_pp": [
+   "dirt",
+   "dirt"
+  ],
+  "gt_range": 26.4,
+  "r_mm": -0.39,
+  "r_pv": -0.53,
+  "r_pp": -0.64
+ },
+ {
+  "clip": "gh_2015-10-06-20-27-19-155_0005",
+  "mat": "wood",
+  "single": true,
+  "n": 15,
+  "f1_gt": 0.757,
+  "f1_mm": 0.061,
+  "f1_pv": 0.065,
+  "f1_pp": 0.4,
+  "pred_gt": [
+   "dirt",
+   "wood"
+  ],
+  "pred_mm": [
+   "wood",
+   "wood"
+  ],
+  "pred_pv": [
+   "wood",
+   "plastic"
+  ],
+  "pred_pp": [
+   "wood",
+   "paper"
+  ],
+  "gt_range": 46.1,
+  "r_mm": 0.29,
+  "r_pv": 0.43,
+  "r_pp": 0.88
+ },
+ {
+  "clip": "gh_2015-10-06-20-33-14-54_0005",
+  "mat": "dirt",
+  "single": false,
+  "n": 13,
+  "f1_gt": 0.867,
+  "f1_mm": 0.0,
+  "f1_pv": 0.0,
+  "f1_pp": 0.387,
+  "pred_gt": [
+   "grass",
+   "grass"
+  ],
+  "pred_mm": [
+   "wood",
+   "wood"
+  ],
+  "pred_pv": [
+   "drywall",
+   "wood"
+  ],
+  "pred_pp": [
+   "grass",
+   "rock"
+  ],
+  "gt_range": 15.8,
+  "r_mm": 0.81,
+  "r_pv": 0.76,
+  "r_pp": 0.68
+ },
+ {
+  "clip": "gh_2015-10-06-21-13-36-13_0195",
+  "mat": "water",
+  "single": true,
+  "n": 22,
+  "f1_gt": 0.554,
+  "f1_mm": 0.299,
+  "f1_pv": 0.246,
+  "f1_pp": 0.431,
+  "pred_gt": [
+   "water",
+   "water"
+  ],
+  "pred_mm": [
+   "plastic",
+   "wood"
+  ],
+  "pred_pv": [
+   "water",
+   "metal"
+  ],
+  "pred_pp": [
+   "water",
+   "water"
+  ],
+  "gt_range": 23.7,
+  "r_mm": 0.36,
+  "r_pv": -0.0,
+  "r_pp": 0.31
+ },
+ {
+  "clip": "gh_2015-10-06-21-19-34-14_0055",
+  "mat": "water",
+  "single": true,
+  "n": 21,
+  "f1_gt": 0.563,
+  "f1_mm": 0.462,
+  "f1_pv": 0.394,
+  "f1_pp": 0.453,
+  "pred_gt": [
+   "water",
+   "water"
+  ],
+  "pred_mm": [
+   "water",
+   "water"
+  ],
+  "pred_pv": [
+   "water",
+   "water"
+  ],
+  "pred_pp": [
+   "water",
+   "wood"
+  ],
+  "gt_range": 28.2,
+  "r_mm": 0.47,
+  "r_pv": 0.33,
+  "r_pp": -0.23
+ },
+ {
+  "clip": "gh_2015-10-06-21-23-30-30_0000",
+  "mat": "grass",
+  "single": true,
+  "n": 11,
+  "f1_gt": 0.588,
+  "f1_mm": 0.08,
+  "f1_pv": 0.074,
+  "f1_pp": 0.636,
+  "pred_gt": [
+   "grass",
+   "leaf"
+  ],
+  "pred_mm": [
+   "wood",
+   "plastic"
+  ],
+  "pred_pv": [
+   "wood",
+   "plastic"
+  ],
+  "pred_pp": [
+   "grass",
+   "plastic"
+  ],
+  "gt_range": 38.6,
+  "r_mm": 0.5,
+  "r_pv": 0.42,
+  "r_pp": 0.83
+ },
+ {
+  "clip": "gh_2015-10-06-21-26-07-1_0000",
+  "mat": "grass",
+  "single": true,
+  "n": 10,
+  "f1_gt": 0.621,
+  "f1_mm": 0.158,
+  "f1_pv": 0.158,
+  "f1_pp": 0.5,
+  "pred_gt": [
+   "leaf",
+   "leaf"
+  ],
+  "pred_mm": [
+   "leaf",
+   "tile"
+  ],
+  "pred_pv": [
+   "leaf",
+   "plastic"
+  ],
+  "pred_pp": [
+   "grass",
+   "rock"
+  ],
+  "gt_range": 22.2,
+  "r_mm": 0.94,
+  "r_pv": 0.94,
+  "r_pp": 0.89
+ }
+]

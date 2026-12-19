@@ -1,0 +1,107 @@
+{
+ "problem_gt": {
+  "pred": [
+   "plastic",
+   "plastic"
+  ],
+  "f1": 1.0
+ },
+ "problem_zs": {
+  "pred": [
+   "carpet",
+   "carpet"
+  ],
+  "f1": 0.0
+ },
+ "vo_gt": {
+  "pred": [
+   "plastic",
+   "plastic"
+  ],
+  "f1": 0.897
+ },
+ "vo_mm": {
+  "pred": [
+   "wood",
+   "metal"
+  ],
+  "f1": 0.333
+ },
+ "vo_pv": {
+  "pred": [
+   "drywall",
+   "metal"
+  ],
+  "f1": 0.333
+ },
+ "vo_pp": {
+  "pred": [
+   "plastic",
+   "plastic"
+  ],
+  "f1": 0.514
+ },
+ "abl_mm": {
+  "pred": [
+   "wood",
+   "paper"
+  ],
+  "f1": 0.0
+ },
+ "abl_m3": {
+  "pred": [
+   "wood",
+   "rock"
+  ],
+  "f1": 0.952
+ },
+ "abl_m3b": {
+  "pred": [
+   "wood",
+   "rock"
+  ],
+  "f1": 0.976
+ },
+ "abl_w12": {
+  "pred": [
+   "dirt",
+   "dirt"
+  ],
+  "f1": 0.976
+ },
+ "given_gt": {
+  "pred": [
+   "cloth",
+   "plastic"
+  ],
+  "f1": 0.903
+ },
+ "given_mm": {
+  "pred": [
+   "cloth",
+   "paper"
+  ],
+  "f1": 0.071
+ },
+ "given_pp": {
+  "pred": [
+   "paper",
+   "plastic"
+  ],
+  "f1": 1.0
+ },
+ "shift_orig": {
+  "pred": [
+   "wood",
+   "plastic"
+  ],
+  "f1": 1.0
+ },
+ "shift_shift": {
+  "pred": [
+   "drywall",
+   "plastic"
+  ],
+  "f1": 0.167
+ }
+}
