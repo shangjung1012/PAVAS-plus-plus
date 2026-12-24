@@ -32,7 +32,7 @@
   <!-- encoder -->
   <rect x="520" y="370" width="250" height="100" rx="10" fill="#F3E1DE" stroke="#A8423A" stroke-width="3"/>
   <text x="645" y="414" text-anchor="middle" font-size="26" font-weight="700" fill="#A8423A">EventEncoder</text>
-  <text x="645" y="444" text-anchor="middle" font-size="20" fill="#8B8884">MLP, zero-init</text>
+  <text x="645" y="444" text-anchor="middle" font-size="20" fill="#8B8884">2 conv, zero-init</text>
   <path d="M422,420 L512,420" fill="none" stroke="#A8423A" stroke-width="3" marker-end="url(#ahA)"/>
   <!-- DiT -->
   <rect x="880" y="20" width="430" height="560" rx="12" fill="#FFFFFF" stroke="#1E1E1E" stroke-width="2"/>

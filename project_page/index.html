@@ -171,7 +171,7 @@
       <div class="content" style="margin-top:1.25rem">
         <ul>
           <li><b>Event tracks.</b> Every contact becomes a short bump on the <i>contact</i> track, plus its <i>action</i> (hit or scratch) and <i>material</i> (17 Greatest Hits materials, or unknown), held until the next contact. The tracks run at 31.25 fps, the rate of MMAudio's audio latents.</li>
-          <li><b>EventEncoder.</b> A small MLP whose output is added to MMAudio's frame-wise adaLN conditioning, next to the Synchformer sync features. It is the only new module; the rest is MMAudio-S-16k.</li>
+          <li><b>EventEncoder.</b> Embeddings, two 1-D convolutions and a zero-initialised linear layer (0.78 M parameters); the output is added to MMAudio's frame-wise adaLN conditioning, next to the Synchformer sync features. It is the only new module; the rest is MMAudio-S-16k.</li>
           <li><b>Zero-init that survives.</b> MMAudio's weight initialisation re-initialises every Linear layer, which overwrites PAVAS's zero-initialised adapter and makes it start as noise. We apply zero-init <i>after</i> weight init, for our encoder and for the PAVAS baseline.</li>
         </ul>
       </div>
@@ -189,7 +189,7 @@
         <div class="column is-5">
           <div class="trick"><div class="num">1</div><div><div class="card-title">Train on detector output</div><div class="body">Train-set contact curves are 5-fold cross-predicted, so the model sees real detector errors during training.</div></div></div>
           <div class="trick"><div class="num">2</div><div><div class="card-title">25% event-only samples</div><div class="body">Drop video and caption for a quarter of the samples, so the model must read the material from the events.</div></div></div>
-          <div class="trick"><div class="num">3</div><div><div class="card-title">Material guidance</div><div class="body">v + w·( v(events) − v(events, material = unknown) ). Contact times are the same in both terms, so only the material is amplified.</div></div></div>
+          <div class="trick"><div class="num">3</div><div><div class="card-title">Material guidance</div><div class="body">v∅ + 4.5·( v(events, material = unknown) − v∅ ) + w·( v(events) − v(events, material = unknown) ). Contact times are the same in both terms, so only the material is amplified.</div></div></div>
         </div>
       </div>
     </div>
@@ -205,7 +205,7 @@
           <li>All three models are fine-tuned from MMAudio-S-16k with the same recipe and captions that name the main material.</li>
           <li>PAVAS uses PPE mass, velocity and segmentation, with the paper's learning rate and our zero-init fix.</li>
           <li>PAVAS++ uses its detected contacts and the caption's material; no annotated hit times at inference.</li>
-          <li>3 seeds per model. The material is judged by two classifiers trained on real Greatest Hits audio (PaSST + LR and LAION-CLAP + LR).</li>
+          <li>3 sampling seeds of one trained model each. The material is judged by two classifiers trained on real Greatest Hits audio (PaSST + LR and LAION-CLAP + LR).</li>
         </ul>
       </div>
       <div class="table-wrap">
@@ -313,7 +313,7 @@
             <div data-label="EQ transfer (DSP)" data-v="7.9" data-t="+7.9"></div>
             <div data-label="PAVAS, caption" data-v="7.4" data-t="+7.4"></div>
           </div>
-          <p class="small-note">Net flip: share of clips judged as the target after the change, minus the share judged as the target before it.</p>
+          <p class="small-note">Net flip: share of clips judged as the target after the change, minus the share judged as the target before it. Ours uses detected contact times and w = 12; the hit / scratch label of each detected contact comes from the nearest annotation.</p>
         </div>
       </div>
     </div>
@@ -369,7 +369,7 @@
           <table class="table result-table is-narrow">
             <thead><tr><th>w</th><th>Material (PaSST)</th><th>FD-PaSST</th></tr></thead>
             <tbody>
-              <tr><td>0</td><td>41.7</td><td>220.5</td></tr>
+              <tr><td>4.5 (standard guidance)</td><td>41.7</td><td>220.5</td></tr>
               <tr><td>6</td><td>46.3</td><td>219.6</td></tr>
               <tr class="ours"><td>12 (used)</td><td>53.7</td><td>220.4</td></tr>
               <tr><td>18</td><td>55.4</td><td>227.8</td></tr>
